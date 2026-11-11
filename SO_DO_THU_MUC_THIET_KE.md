@@ -1,7 +1,7 @@
 # SƠ ĐỒ TOÀN BỘ CẤU TRÚC THƯ MỤC THIẾT KẾ WEBSITE HOCLAMONLINE.COM
 
 > **Đường dẫn thư mục dự án:** `D:\THIẾT KẾ WEBSITE\hoclamonline`  
-> **Phiên bản:** v0.2.0 (Updated UI, 9 Curated Tools + Before/After Cards, AI Script Generator, CapCut Sound Effects Studio)  
+> **Phiên bản:** v0.3.0 (Modern Gitiho-Style Midnight/Coral Layout + Gen-Z Editorial UI, Keeping All Content & Tools Intact; Rollback Tag: `v0.2.0`)  
 > **Công nghệ nền tảng:** Next.js 16.3.5 (Turbopack), React 19.2.8, Tailwind CSS v4, ONNX Runtime AI, Python 3.12 Engine.
 
 ---

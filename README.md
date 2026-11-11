@@ -1,35 +1,29 @@
-# Học Làm Online — Website v0.2.0 (`hoclamonline`)
+# Học Làm Online — Website v0.3.0 (`hoclamonline`)
 
 Nền tảng đào tạo AI thực chiến, bán khóa học (VietQR) và kho công cụ AI miễn phí trực tuyến tại `hoclamonline.com`.
 
-## Nội dung gói `v0.2.0`
-- **Trang chủ & Giao diện chính** (`src/components/AiAcademyWeb.tsx`): Hero carousel, 4 AI Agents, bảng so sánh, khóa học thực chiến, thanh toán VietQR, hộp quà tri ân, footer tối ưu.
-- **Kho 9 Công Cụ Miễn Phí (Tab Công Cụ)**:
-  - Tạo Kịch Bản Video Ngắn (`src/lib/ai-script-engine.ts`, `/api/tools/generate-script`)
-  - Viết Tiêu Đề Viral Giật Tít
-  - Xoá nền ảnh AI (`src/components/AiBackgroundRemoverModal.tsx`, `models/`, `scripts/remove_bg_worker.py`, `/api/tools/remove-bg`)
-  - Sound Effects Studio (`/sound-effects`, `/admin/sound-effects`, `storage/sfx-audio/`, `storage/sfx-metadata/`)
-  - Tăng độ phân giải, Gợi ý ghép font, Tạo mã QR, Trích xuất bảng màu, Tăng độ phân giải video
-  - Toàn bộ 9 thẻ công cụ có ảnh minh họa so sánh **TRƯỚC ➔ SAU** đặt dưới tên & mô tả, cùng bộ đếm danh mục/theo nghề tính động chính xác.
+## Lịch sử phiên bản & Khôi phục
+- **`v0.2.0`** (đã sao lưu trước khi đổi layout): File nén `D:\THIẾT KẾ WEBSITE\hoclamonline_v0.2.rar` và Git tag `v0.2.0` (`git checkout v0.2.0`).
+- **`v0.3.0`** (hiện tại): Tối ưu toàn bộ bố cục giao diện hiện đại lấy cảm hứng từ `claude.gitiho.com` (Midnight Ink `#0A0317` + Warm Coral-Orange `#FF914D -> #C45050` + Blush `#FFF0ED` / `#FFF8F6`), giữ nguyên 100% nội dung các mục.
 
-## Hướng dẫn cài đặt và chạy sau khi giải nén
+## Nội dung giao diện & tính năng `v0.3.0`
+- **Header & Dark Ambient Hero**: Sticky navbar `#0A0317`, CTA pill gradient, headline nổi bật, sân khấu trình diễn 3 slide tương tác và thanh tìm kiếm nhanh.
+- **11 Section Trang Chủ tối ưu cho giới trẻ**: Thực trạng 4 vấn đề, So sánh AI 2025 vs Agentic AI 2026 (badge VS), Đội ngũ 4 AI Agent với số góc sóng `01–04` & bảng so sánh bo viền nét đứt, Đối tượng phù hợp, Kho công cụ miễn phí, Khóa học thực chiến, Lead Magnet Ebook (Conversion Split Card), Tin tức AI, Chuyên gia Huệ Nguyễn (Portrait + Quote Card + 3 Stat Boxes), FAQ Accordion, Footer `#0A0317`.
+- **Kho 9 Công Cụ Miễn Phí (Tab Công Cụ)** với minh họa **TRƯỚC ➔ SAU** dưới tên & mô tả, bộ đếm danh mục/nghề động.
 
-Yêu cầu: **Node.js >= 20** (và Python 3 nếu chạy worker tách nền phía server).
+## Hướng dẫn cài đặt & chạy
+
+Yêu cầu: **Node.js >= 20**
 
 ```bash
 cd hoclamonline
 npm install
-```
-
-Kiểm tra biến môi trường trong `.env.local` (tham khảo `.env.example` nếu chưa có), sau đó chạy môi trường phát triển:
-
-```bash
 npm run dev
 ```
 
 Mở trình duyệt tại: `http://localhost:3000`
 
-### Build & chạy bản Production
+### Kiểm tra & Build Production
 
 ```bash
 npm run typecheck

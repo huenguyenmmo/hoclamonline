@@ -36,7 +36,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className={`${beVietnamPro.variable} scroll-smooth`}>
-      <body className="min-h-screen flex flex-col font-sans bg-[#FFF9F0] text-slate-800 antialiased">
+      <body className="min-h-screen flex flex-col font-sans bg-[#FFF8F6] text-[#0A0317] antialiased">
         <AuthProvider>
           <CartProvider>{children}</CartProvider>
         </AuthProvider>
