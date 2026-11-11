@@ -608,6 +608,42 @@ function ToolBeforeAfterVisual({ tool }: { tool: CatalogTool }) {
   }
 }
 
+/** Shared Before/After tool card rendered on both Homepage Showcase and Tools Catalog. */
+function ToolCatalogCard({
+  tool,
+  onSelect,
+}: {
+  tool: CatalogTool;
+  onSelect: (tool: CatalogTool) => void;
+}) {
+  return (
+    <div
+      onClick={() => onSelect(tool)}
+      className={`${tool.bgClass} rounded-3xl p-5 sm:p-6 border border-[#F2D9D3]/80 shadow-xs hover:shadow-xl hover:border-[#D97777] transition-all duration-300 cursor-pointer flex flex-col justify-between group hover:-translate-y-1 relative h-full overflow-hidden`}
+    >
+      <div className="z-10 relative">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-[20px] font-extrabold text-[#111827] leading-snug group-hover:text-[#C45050] transition-colors">
+            {tool.title}
+          </h3>
+          {tool.badge && (
+            <span className="bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shrink-0 mt-1">
+              {tool.badge}
+            </span>
+          )}
+        </div>
+        <p className="text-[16px] text-[#111827] font-normal leading-relaxed mt-2">
+          {tool.subtitle}
+        </p>
+      </div>
+
+      <div className="mt-5 pt-2 flex justify-center items-center relative">
+        <ToolBeforeAfterVisual tool={tool} />
+      </div>
+    </div>
+  );
+}
+
 // --- DỮ LIỆU KHÓA HỌC THỰC CHIẾN (CHUẨN 100% THEO ẢNH THAM CHIẾU SỐ 3) ---
 export interface Course {
   id: string;
@@ -791,6 +827,7 @@ const HERO_SLIDES = [
     tagBadge: 'HOT TRENDING',
     title: 'Quy Trình Xây Kênh Chuẩn SEO & AI Agent Triệu View',
     desc: 'Làm chủ công nghệ AI biến kịch bản thành video ngắn viral trên TikTok, Shorts & Reels. Tối ưu thuật toán tìm kiếm và tăng trưởng tệp khách hàng tự nhiên.',
+    shortDesc: 'Biến kịch bản thành video viral đa nền tảng, tối ưu SEO hút khách tự nhiên.',
     image: '/images/slide-ai-agent-workflow.png',
     metricBadge: { icon: '📈', text: '+300% Doanh Số', sub: 'Tăng trưởng tự động' },
     highlightPill: { icon: '🔥', text: '12.500+ Học viên thực chiến' },
@@ -803,6 +840,7 @@ const HERO_SLIDES = [
     tagBadge: 'FREE 100%',
     title: 'AI Biến Ảnh & Kịch Bản Thành Video Tự Động',
     desc: 'Tự động hóa hoàn toàn từ ảnh tĩnh sang video nói mượt mà, gõ lệnh typewriter, ghép nhạc chuẩn xác, không cần lộ mặt hay thiết bị quay đắt đỏ.',
+    shortDesc: 'Chuyển ảnh tĩnh thành video nói mượt mà, ghép nhạc tự động, không cần lộ mặt.',
     image: '/images/slide-ai-video-creator.jpg',
     metricBadge: { icon: '⚡', text: 'Xuất Video 60s', sub: 'Tiết kiệm 90% thời gian' },
     highlightPill: { icon: '✨', text: 'Trọn bộ công cụ AI miễn phí' },
@@ -815,6 +853,7 @@ const HERO_SLIDES = [
     tagBadge: 'PASSIVE INCOME',
     title: 'Đội Ngũ AI Agent Bán Hàng Tự Động 24/7 Chi Phí 0đ',
     desc: 'Xây dựng phễu bán hàng khép kín từ nội dung AI đến trang thanh toán VietQR tự động, biến đam mê công nghệ thành nguồn thu nhập thụ động bền vững.',
+    shortDesc: 'Vận hành phễu bán hàng đến thanh toán VietQR 24/7, tạo thu nhập tự động.',
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85',
     metricBadge: { icon: '💰', text: 'Cỗ Máy Tự Động 24/7', sub: 'Chốt đơn không ngưng nghỉ' },
     highlightPill: { icon: '🎯', text: 'Tối ưu quy trình X3 kết quả' },
@@ -974,7 +1013,7 @@ function SectionHeader({
           <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
           <span>{eyebrow}</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-extrabold text-[#0A0317] tracking-tight leading-[1.22]">
+        <h2 className="text-[30px] sm:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
           {title}
           {highlight && (
             <>
@@ -987,7 +1026,7 @@ function SectionHeader({
         </h2>
         {subtitle && (
           <p
-            className={`text-sm sm:text-base text-[#5E4E56] leading-relaxed font-normal ${
+            className={`text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal ${
               align === 'center' ? 'max-w-2xl mx-auto' : ''
             }`}
           >
@@ -1293,11 +1332,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF0ED] font-sans text-[#0A0317]">
+    <div className="min-h-screen bg-[#FFF0ED] font-sans text-[#111827]">
       
-      {/* 2. STICKY HEADER - LOGO & MENU TO HƠN, THÊM SKILL, ĐĂNG NHẬP CĂN PHẢI THẲNG MÉP NỘI DUNG DƯỚI */}
+      {/* 2. STICKY HEADER - LOGO & MENU VIẾT HOA TO RÕ, THÊM SKILL, ĐĂNG NHẬP CĂN PHẢI THẲNG MÉP */}
       <header className="sticky top-0 z-40 bg-[#0A0317]/95 backdrop-blur-md text-white border-b border-white/10 shadow-[0_10px_30px_-10px_rgba(10,3,23,0.65)] transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-[88px] flex items-center justify-between gap-3 lg:gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-[88px] flex items-center justify-between gap-2 xl:gap-6">
           
           {/* Logo & Brand to rõ hơn */}
           <div 
@@ -1307,19 +1346,19 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             <img
               src="/logo-v3.png"
               alt="HoclamOnline.com - Tự học - Tự làm - Tự chủ"
-              className="h-12 sm:h-14 md:h-[58px] w-auto object-contain transition-transform group-hover:scale-102"
+              className="h-10 sm:h-11 lg:h-12 xl:h-[58px] w-auto object-contain transition-transform group-hover:scale-102"
             />
           </div>
 
-          {/* Desktop Nav Links (to hơn + thêm SKILL) */}
-          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1.5">
+          {/* Desktop Nav Links (viết hoa hết, to rõ + SKILL, vừa vặn hoàn hảo từ lg 1024px trở lên) */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {NAV_ITEMS.map((nav) => {
               const isActive = currentTab === nav.id;
               return (
                 <button
                   key={nav.id}
                   onClick={() => setCurrentTab(nav.id)}
-                  className={`relative px-2.5 lg:px-4 py-2 rounded-full text-sm lg:text-[17px] font-bold tracking-tight transition-all cursor-pointer whitespace-nowrap ${
+                  className={`relative px-2.5 xl:px-3.5 py-2 rounded-full text-[13px] xl:text-[16px] font-bold uppercase tracking-tight transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#FF914D] bg-white/10'
                       : 'text-slate-100 hover:text-white hover:bg-white/5'
@@ -1334,22 +1373,22 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             })}
           </nav>
 
-          {/* Nút Đăng Nhập luôn hiện trên desktop/tablet (>= md) và căn phải thẳng mép max-w-7xl */}
-          <div className="hidden md:flex items-center shrink-0">
+          {/* Nút Đăng Nhập luôn căn phải thẳng mép max-w-7xl trên desktop (>= lg) */}
+          <div className="hidden lg:flex items-center shrink-0">
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white px-5 lg:px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm lg:text-[15px] shadow-[0_0_24px_rgba(255,145,77,0.35)] transition-all hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white px-4 xl:px-6 py-2.5 rounded-full font-bold uppercase text-[13px] xl:text-[15px] shadow-[0_0_24px_rgba(255,145,77,0.35)] transition-all hover:scale-[1.02] cursor-pointer whitespace-nowrap"
             >
               <User className="w-4 h-4" />
               <span>Đăng Nhập</span>
             </button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile & Tablet menu button (< 1024px) */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-bold bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white rounded-full flex items-center gap-1 shadow-sm cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-bold uppercase bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white rounded-full flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5" />
               <span>Đăng Nhập</span>
@@ -1363,9 +1402,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           </div>
         </div>
 
-        {/* Mobile Dropdown */}
+        {/* Mobile & Tablet Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0A0317] px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
+          <div className="lg:hidden border-t border-white/10 bg-[#0A0317] px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
             {NAV_ITEMS.map((nav) => (
               <button
                 key={nav.id}
@@ -1373,7 +1412,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   setCurrentTab(nav.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold uppercase transition-colors ${
                   currentTab === nav.id ? 'text-[#FF914D] bg-white/10' : 'text-white/90 hover:bg-white/10'
                 }`}
               >
@@ -1389,8 +1428,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       {/* ========================================================================= */}
       {currentTab === 'home' && (
         <>
-          {/* SECTION 1: DARK AMBIENT HERO (#0A0317) + GLASS HYBRID CAROUSEL STAGE + SINGLE GENTLE WAVE */}
-          <section className="relative overflow-hidden bg-[#0A0317] text-white pt-10 pb-20 sm:pb-24 lg:pt-14 lg:pb-28">
+          {/* SECTION 1: DARK AMBIENT HERO (#0A0317) + GLASS HYBRID CAROUSEL STAGE + SINGLE CURVED WAVE */}
+          <section className="relative overflow-hidden bg-[#0A0317] text-white pt-10 pb-28 sm:pb-32 lg:pt-14 lg:pb-36">
             {/* Ambient warm coral-orange & subtle violet bokeh auras */}
             <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[340px] bg-gradient-to-r from-[#FF914D]/25 via-[#C45050]/20 to-violet-600/20 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-20 -right-24 w-96 h-96 bg-[#FF914D]/15 rounded-full blur-3xl pointer-events-none" />
@@ -1423,7 +1462,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   Với Đội Ngũ AI Agent
                 </h1>
 
-                <p className="text-sm sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl mx-auto">
+                <p className="text-[17px] sm:text-[20px] text-slate-200 leading-relaxed font-normal max-w-2xl mx-auto">
                   Biến AI thành đội ngũ nhân sự số tự động: Từ quét từ khóa, sản xuất video ngắn triệu view đến vận hành phễu bán hàng 24/7 — hoàn toàn không cần biết code.
                 </p>
 
@@ -1453,7 +1492,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 </div>
 
                 {/* Cam kết thực tế */}
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-slate-300 font-medium">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-sm sm:text-[16px] text-slate-200 font-medium">
                   <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Tự học - Tự làm - Tự chủ</span>
                   <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Cầm tay chỉ việc 100%</span>
                   <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Ra kết quả ngay tuần đầu</span>
@@ -1506,18 +1545,15 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                             </div>
                           </div>
 
-                          {/* Bottom slide summary */}
-                          <div className="absolute bottom-14 left-4 right-4 z-20 space-y-1.5">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-[#FF914D] border border-white/15">
+                          {/* Bottom slide summary (chữ tiêu đề to hơn, bỏ mô tả thừa trên ảnh) */}
+                          <div className="absolute bottom-14 left-4 right-4 z-20 space-y-2.5">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold text-[#FF914D] border border-white/15">
                               <span>{slide.highlightPill.icon}</span>
                               <span>{slide.highlightPill.text}</span>
                             </div>
-                            <h3 className="text-base sm:text-xl font-extrabold text-white leading-snug">
+                            <h3 className="text-xl sm:text-2xl lg:text-[26px] font-black text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                               {slide.title}
                             </h3>
-                            <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
-                              {slide.desc}
-                            </p>
                           </div>
                         </div>
                       );
@@ -1563,22 +1599,22 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     </div>
                   </div>
 
-                  {/* Cột phải 5 cột: Danh sách tính năng / Slide Tabs tương tác hiện đại */}
-                  <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
+                  {/* Cột phải 5 cột: Danh sách tính năng / Slide Tabs cô đọng & chữ to rõ */}
+                  <div className="lg:col-span-5 flex flex-col justify-between gap-3">
                     {HERO_SLIDES.map((slide, idx) => {
                       const isActive = heroSlide === idx;
                       return (
                         <div
                           key={slide.id}
                           onClick={() => setHeroSlide(idx)}
-                          className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 ${
                             isActive
-                              ? 'bg-white/[0.10] border-[#FF914D]/60 shadow-[0_10px_30px_-10px_rgba(255,145,77,0.35)]'
-                              : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.07]'
+                              ? 'bg-white/[0.11] border-[#FF914D]/65 shadow-[0_10px_30px_-10px_rgba(255,145,77,0.35)]'
+                              : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08]'
                           }`}
                         >
                           <span
-                            className={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${
+                            className={`w-8 h-8 rounded-full text-xs font-black flex items-center justify-center shrink-0 mt-0.5 ${
                               isActive
                                 ? 'bg-gradient-to-br from-[#FF914D] to-[#C45050] text-white'
                                 : 'bg-white/10 text-slate-300'
@@ -1588,18 +1624,15 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF914D]">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF914D]">
                                 {slide.tag}
                               </span>
-                              <span className="text-[10px] font-semibold text-slate-300">
+                              <span className="text-[11px] font-semibold text-slate-300">
                                 {slide.metricBadge.text}
                               </span>
                             </div>
-                            <h4 className="text-sm font-bold text-white leading-snug mt-0.5 line-clamp-1">
-                              {slide.title}
-                            </h4>
-                            <p className="text-[11px] text-slate-300/90 mt-1 line-clamp-2 leading-relaxed">
-                              {slide.desc}
+                            <p className="text-sm sm:text-[16px] text-slate-100 mt-1.5 leading-snug font-medium">
+                              {slide.shortDesc}
                             </p>
                           </div>
                         </div>
@@ -1611,7 +1644,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         const target = HERO_SLIDES[heroSlide].ctaTarget;
                         document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="w-full py-3 rounded-full bg-white text-[#0A0317] hover:bg-[#FFF0ED] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
+                      className="w-full py-3.5 rounded-full bg-white text-[#0A0317] hover:bg-[#FFF0ED] font-extrabold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
                     >
                       <span>{HERO_SLIDES[heroSlide].ctaText}</span>
                       <ArrowRight className="w-4 h-4 text-[#C45050]" />
@@ -1623,16 +1656,16 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
             </div>
 
-            {/* Đường kẻ chân tạo thành 1 đường uốn lượn nhẹ chuyển sang #FFF0ED */}
+            {/* Đường kẻ chân tạo thành 1 đường uốn lượn mềm mại & cong rõ hơn chuyển sang #FFF0ED */}
             <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-20">
               <svg
-                viewBox="0 0 1440 80"
+                viewBox="0 0 1440 130"
                 preserveAspectRatio="none"
-                className="relative block w-full h-[38px] sm:h-[52px] lg:h-[64px]"
+                className="relative block w-full h-[64px] sm:h-[88px] lg:h-[112px]"
                 aria-hidden="true"
               >
                 <path
-                  d="M0,42 C360,82 1080,2 1440,46 L1440,80 L0,80 Z"
+                  d="M0,28 C240,122 480,122 720,64 S1200,6 1440,64 L1440,130 L0,130 Z"
                   fill="#FFF0ED"
                 />
               </svg>
@@ -1643,18 +1676,18 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           <section className="bg-[#FFF0ED] pt-4 sm:pt-5 pb-6 border-b border-[#F2D9D3]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-white rounded-3xl border border-[#F2D9D3] shadow-[0_14px_40px_-15px_rgba(124,58,237,0.12)] p-6 sm:p-8 text-center">
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A0317] mb-4 tracking-tight">
+                <h2 className="text-[28px] sm:text-[40px] font-extrabold text-[#111827] mb-5 tracking-tight leading-[1.2]">
                   Hôm nay bạn muốn học gì?
                 </h2>
 
-                <div className="relative flex items-center bg-[#FFF8F6] rounded-full border border-[#E9C7BF] p-1.5 max-w-lg mx-auto focus-within:border-[#C45050] focus-within:ring-2 focus-within:ring-[#FF914D]/25 transition-all">
-                  <Search className="w-4 h-4 text-[#C45050] ml-3 shrink-0" />
+                <div className="relative flex items-center bg-[#FFF8F6] rounded-full border border-[#E9C7BF] p-1.5 w-full max-w-xl mx-auto focus-within:border-[#C45050] focus-within:ring-2 focus-within:ring-[#FF914D]/25 transition-all">
+                  <Search className="w-4 h-4 text-[#C45050] ml-2.5 sm:ml-3 shrink-0" />
                   <input
                     type="text"
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     placeholder="Nhập từ khoá bạn muốn tìm..."
-                    className="flex-1 px-3 py-1.5 text-xs sm:text-sm text-[#0A0317] placeholder-[#8C7B83] focus:outline-none bg-transparent"
+                    className="flex-1 min-w-0 w-full px-2.5 sm:px-3 py-2 text-[15px] sm:text-[16px] text-[#111827] placeholder-[#6B7280] focus:outline-none bg-transparent"
                   />
                   <button
                     type="button"
@@ -1663,14 +1696,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         setCurrentTab('courses');
                       }
                     }}
-                    className="bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white font-bold px-5 py-2 rounded-full text-xs sm:text-sm transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
+                    className="bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white font-bold px-4 sm:px-6 py-2.5 rounded-full text-sm sm:text-[15px] transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Tìm kiếm
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-5 text-xs sm:text-sm font-medium">
-                  <span className="font-bold text-[#0A0317] text-xs uppercase tracking-wide mr-1">Tìm nhiều nhất:</span>
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-5 text-[15px] font-medium">
+                  <span className="font-bold text-[#111827] text-sm uppercase tracking-wide mr-1">Tìm nhiều nhất:</span>
                   {[
                     'Quy trình Xây kênh',
                     'Tạo video từ ảnh',
@@ -1681,7 +1714,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <button
                       key={kw}
                       onClick={() => setCurrentTab('courses')}
-                      className="px-3 py-1 rounded-full bg-[#FFF0ED] hover:bg-[#D97777]/15 border border-[#F2D9D3] text-[#C45050] font-semibold text-xs transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#FFF0ED] hover:bg-[#D97777]/15 border border-[#F2D9D3] text-[#C45050] font-semibold text-sm transition-colors cursor-pointer"
                     >
                       {kw}
                     </button>
@@ -1761,15 +1794,15 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     </div>
                     <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                       <div>
-                        <h3 className="font-extrabold text-[#0A0317] text-base sm:text-lg leading-snug mb-2 group-hover:text-[#C45050] transition-colors">
+                        <h3 className="font-extrabold text-[#111827] text-[20px] leading-snug mb-2.5 group-hover:text-[#C45050] transition-colors">
                           {pain.title}
                         </h3>
-                        <p className="text-sm text-[#5E4E56] leading-relaxed font-normal">
+                        <p className="text-[16px] text-[#111827] leading-relaxed font-normal">
                           {pain.desc}
                         </p>
                       </div>
-                      <div className="pt-3 border-t border-[#F2D9D3]/70 flex items-center gap-1.5 text-xs font-bold text-[#C45050]">
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#FF914D] shrink-0" />
+                      <div className="pt-3 border-t border-[#F2D9D3]/70 flex items-center gap-1.5 text-sm font-bold text-[#C45050]">
+                        <AlertTriangle className="w-4 h-4 text-[#FF914D] shrink-0" />
                         <span>{pain.impact}</span>
                       </div>
                     </div>
@@ -1798,33 +1831,33 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 </div>
 
                 {/* CỘT 1: AI CŨ 2025 (Hỏi - Đáp) */}
-                <div className="p-7 sm:p-9 rounded-3xl bg-white/85 border border-slate-200/90 shadow-xs space-y-6 flex flex-col justify-between">
+                <div className="p-7 sm:p-9 rounded-3xl bg-white/95 border border-slate-200/90 shadow-xs space-y-6 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                       <div>
-                        <span className="text-[11px] font-black tracking-wider text-slate-400 uppercase">Thế Hệ Cũ</span>
-                        <h3 className="text-xl font-extrabold text-slate-700 mt-0.5">AI 2025 (Hỏi - Đáp)</h3>
+                        <span className="text-[11px] font-black tracking-wider text-slate-500 uppercase">Thế Hệ Cũ</span>
+                        <h3 className="text-[20px] font-extrabold text-[#111827] mt-0.5 leading-snug">AI 2025 (Hỏi - Đáp)</h3>
                       </div>
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-[#111827]">
                         Tốn 90% Sức Người
                       </span>
                     </div>
 
-                    <ul className="space-y-4 text-xs sm:text-sm text-slate-600 pt-6">
+                    <ul className="space-y-4 text-[16px] text-[#111827] pt-6 leading-relaxed">
                       <li className="flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-1" />
                         <span><strong>Chỉ trả lời văn bản:</strong> Người dùng phải tự nghĩ câu lệnh prompt, tự sửa câu chữ, tự copy qua ứng dụng khác.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-1" />
                         <span><strong>Rời rạc từng công đoạn:</strong> Dùng ChatGPT viết chữ, Midjourney làm ảnh, CapCut tự cắt ghép, mọi khâu đều thủ công.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-1" />
                         <span><strong>Không có tính kết nối:</strong> Không thể tự động đọc dữ liệu đơn hàng, không tự gửi video đến khách, không tự chốt đơn.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                        <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-1" />
                         <span><strong>Dừng lại khi bạn ngủ:</strong> Khi bạn tắt máy tính đi ngủ, toàn bộ cỗ máy dừng hoạt động, không sinh ra doanh số.</span>
                       </li>
                     </ul>
@@ -1841,28 +1874,28 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <div className="flex items-center justify-between pb-4 border-b border-[#F2D9D3]">
                       <div>
                         <span className="text-[11px] font-black tracking-wider text-[#C45050] uppercase">Thế Hệ Mới</span>
-                        <h3 className="text-xl font-extrabold text-[#0A0317] mt-0.5">AGENTIC AI (Giao - Thực Thi)</h3>
+                        <h3 className="text-[20px] font-extrabold text-[#111827] mt-0.5 leading-snug">AGENTIC AI (Giao - Thực Thi)</h3>
                       </div>
                       <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FFF0ED] text-[#C45050] border border-[#D97777]/40">
                         Tự Động 100%
                       </span>
                     </div>
 
-                    <ul className="space-y-4 text-xs sm:text-sm text-[#0A0317] font-medium pt-6">
+                    <ul className="space-y-4 text-[16px] text-[#111827] font-medium pt-6 leading-relaxed">
                       <li className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-1" />
                         <span><strong>Giao 1 mục tiêu duy nhất:</strong> Chỉ cần giao &quot;Xây kênh chuẩn SEO ngành thời trang&quot;, đội ngũ Agent tự động phân việc và làm.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-1" />
                         <span><strong>Tự phối hợp đa nhiệm vụ:</strong> Agent nghiên cứu quét từ khóa ➔ Agent viết kịch bản ➔ Agent render video ➔ Agent lên lịch đăng.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-1" />
                         <span><strong>Tự động xuất ra thành phẩm:</strong> Cho ra file MP4 hoàn chỉnh 1080x1920 có phụ đề karaoke, giọng đọc AI và thumbnail chuẩn SEO.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#FF914D] shrink-0 mt-1" />
                         <span><strong>Vận hành 24/7 với chi phí 0đ:</strong> Cỗ máy chạy liên tục, tự động phản hồi khách hàng và chốt đơn ngay cả khi bạn đang ngủ!</span>
                       </li>
                     </ul>
@@ -1951,18 +1984,18 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                       <div>
-                        <h3 className="text-lg font-extrabold text-[#0A0317] leading-snug group-hover:text-[#C45050] transition-colors">
+                        <h3 className="text-[20px] font-extrabold text-[#111827] leading-snug group-hover:text-[#C45050] transition-colors">
                           {agent.name}
                         </h3>
-                        <p className="text-xs text-[#C45050] font-bold mt-0.5">{agent.role}</p>
-                        <p className="text-sm text-[#5E4E56] leading-relaxed font-normal mt-2.5">
+                        <p className="text-sm text-[#C45050] font-bold mt-0.5">{agent.role}</p>
+                        <p className="text-[16px] text-[#111827] leading-relaxed font-normal mt-2.5">
                           {agent.desc}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#F2D9D3]/80 flex items-center justify-between gap-2 text-xs text-[#5E4E56]">
-                        <span>{agent.speedLabel} <strong className="text-[#0A0317]">{agent.speedValue}</strong></span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#FFF0ED] text-[#C45050] font-bold text-[11px]">{agent.badge}</span>
+                      <div className="pt-3 border-t border-[#F2D9D3]/80 flex items-center justify-between gap-2 text-sm text-[#111827]">
+                        <span>{agent.speedLabel} <strong className="text-[#111827]">{agent.speedValue}</strong></span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0ED] text-[#C45050] font-bold text-xs">{agent.badge}</span>
                       </div>
                     </div>
                   </div>
@@ -1972,23 +2005,23 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
               {/* BẢNG SO SÁNH HIỆU QUẢ (STYLE BẢNG GITIHO BO VIỀN CORAL & VẠCH ĐỨT) */}
               <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-8">
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0A0317] tracking-tight">
+                  <h3 className="text-[28px] sm:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
                     Bảng So Sánh: Nhân Sự Truyền Thống{' '}
                     <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
                       vs Đội Ngũ AI Agent
                     </span>
                   </h3>
-                  <p className="text-sm sm:text-base text-[#5E4E56] mt-2">
+                  <p className="text-[18px] sm:text-[20px] text-[#111827] mt-3 leading-relaxed">
                     Con số thực tế chứng minh lý do bạn nên sở hữu hệ thống AI Agent ngay hôm nay
                   </p>
                 </div>
 
                 <div className="rounded-[28px] border-2 border-[#D97777]/65 bg-white shadow-[0_18px_50px_-20px_rgba(196,80,80,0.2)] overflow-x-auto">
-                  <table className="w-full text-left text-sm sm:text-base border-collapse">
+                  <table className="w-full text-left text-[16px] text-[#111827] border-collapse">
                     <thead>
                       <tr className="bg-[#FFF8F6] border-b border-[#D97777]/45 font-extrabold">
-                        <th className="py-4 px-5 sm:px-6 text-[#0A0317]">Tiêu Chí So Sánh</th>
-                        <th className="py-4 px-5 sm:px-6 text-slate-600 border-l border-[#D97777]/35">Thuê Nhân Sự Truyền Thống</th>
+                        <th className="py-4 px-5 sm:px-6 text-[#111827]">Tiêu Chí So Sánh</th>
+                        <th className="py-4 px-5 sm:px-6 text-[#111827] border-l border-[#D97777]/35">Thuê Nhân Sự Truyền Thống</th>
                         <th className="py-4 px-5 sm:px-6 border-l border-[#D97777]/35">
                           <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent font-black">
                             Đội Ngũ AI Agent (Học Làm Online)
@@ -1996,7 +2029,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-dashed divide-[#E9C7BF] text-sm sm:text-[15px] text-[#0A0317]">
+                    <tbody className="divide-y divide-dashed divide-[#E9C7BF] text-[16px] text-[#111827]">
                       {[
                         {
                           criteria: 'Chi phí quỹ lương',
@@ -2026,11 +2059,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         },
                       ].map((row) => (
                         <tr key={row.criteria} className="hover:bg-[#FFF8F6]/60 transition-colors">
-                          <td className="py-4 px-5 sm:px-6 font-bold text-[#0A0317]">{row.criteria}</td>
-                          <td className={`py-4 px-5 sm:px-6 border-l border-[#D97777]/35 ${row.oldHighlight ? 'text-rose-600 font-semibold' : 'text-[#5E4E56]'}`}>
+                          <td className="py-4 px-5 sm:px-6 font-bold text-[#111827]">{row.criteria}</td>
+                          <td className={`py-4 px-5 sm:px-6 border-l border-[#D97777]/35 ${row.oldHighlight ? 'text-rose-600 font-semibold' : 'text-[#111827]'}`}>
                             {row.oldWay}
                           </td>
-                          <td className="py-4 px-5 sm:px-6 border-l border-[#D97777]/35 text-[#0A0317] font-bold">
+                          <td className="py-4 px-5 sm:px-6 border-l border-[#D97777]/35 text-[#111827] font-bold">
                             <span className="inline-flex items-center gap-2">
                               <Check className="w-4 h-4 text-[#C45050] shrink-0" />
                               <span>{row.newWay}</span>
@@ -2111,17 +2144,17 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           NHÓM {aud.num}
                         </span>
                       </div>
-                      <h3 className="text-lg font-extrabold text-[#0A0317] mb-2 group-hover:text-[#C45050] transition-colors">
+                      <h3 className="text-[20px] font-extrabold text-[#111827] mb-2.5 leading-snug group-hover:text-[#C45050] transition-colors">
                         {aud.title}
                       </h3>
-                      <p className="text-sm sm:text-[15px] text-[#5E4E56] leading-relaxed font-normal mb-4">
+                      <p className="text-[16px] text-[#111827] leading-relaxed font-normal mb-4">
                         {aud.desc}
                       </p>
                     </div>
-                    <ul className="text-xs text-[#0A0317] space-y-2 font-semibold pt-3.5 border-t border-[#F2D9D3]/80">
+                    <ul className="text-[16px] text-[#111827] space-y-2 font-medium pt-4 border-t border-[#F2D9D3]/80">
                       {aud.bullets.map((b) => (
-                        <li key={b} className="flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#FF914D] shrink-0" />
+                        <li key={b} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-[#FF914D] shrink-0 mt-1" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -2162,95 +2195,13 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                {HOMEPAGE_FREE_TOOLS.map((tool) => (
-                  <div
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mb-10 items-stretch">
+                {allAvailableTools.slice(0, 4).map((tool) => (
+                  <ToolCatalogCard
                     key={tool.id}
-                    onClick={() => {
-                      const matchTool = ALL_TOOLS_CATALOG.find(t => t.id === tool.id) || ALL_TOOLS_CATALOG[0];
-                      setActiveInteractiveTool(matchTool);
-                    }}
-                    className="bg-white rounded-3xl p-6 border border-[#F2D9D3] shadow-[0_12px_34px_-14px_rgba(124,58,237,0.12)] hover:border-[#D97777] hover:shadow-[0_22px_50px_-18px_rgba(196,80,80,0.25)] transition-all duration-300 flex flex-col justify-between cursor-pointer group hover:-translate-y-1 relative"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-extrabold text-[#0A0317] leading-snug group-hover:text-[#C45050] transition-colors">
-                          {tool.title}
-                        </h3>
-                        <div className="w-8 h-8 rounded-full bg-[#FFF0ED] group-hover:bg-gradient-to-r group-hover:from-[#FF914D] group-hover:to-[#C45050] text-[#C45050] group-hover:text-white flex items-center justify-center transition-all shrink-0 shadow-2xs">
-                          <ArrowRight className="w-4 h-4" />
-                        </div>
-                      </div>
-
-                      <p className="text-xs text-[#5E4E56] font-medium leading-relaxed mt-1">
-                        {tool.subtitle}
-                      </p>
-                    </div>
-
-                    <div className="my-5 rounded-2xl overflow-hidden aspect-square w-full shadow-xs border border-[#F2D9D3]/60 group-hover:scale-[1.02] transition-transform duration-300 relative bg-[#FFF8F6] flex items-center justify-center">
-                      {tool.id === 'remove-bg' && (
-                        <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-                          <div className="absolute inset-0 opacity-45" style={CHECKERBOARD_PREVIEW_STYLE} />
-                          <img
-                            src="/images/tool-cutout-product.jpg"
-                            alt="Xóa nền ảnh"
-                            className="w-4/5 h-4/5 object-cover rounded-xl shadow-lg relative z-10"
-                          />
-                        </div>
-                      )}
-
-                      {tool.id === 'color-wheel' && (
-                        <div className="relative w-full h-full flex items-center justify-center p-3 bg-white">
-                          <div 
-                            className="w-36 h-36 rounded-full shadow-inner flex items-center justify-center"
-                            style={{
-                              background: 'conic-gradient(from 0deg, #ff0000, #ff9500, #ffcc00, #34c759, #007aff, #5856d6, #af52de, #ff2d55, #ff0000)'
-                            }}
-                          >
-                            <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center" />
-                          </div>
-                          <div className="absolute left-4 top-4 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md shadow-2xs border border-slate-200 text-[10px] font-bold text-slate-800 flex items-center gap-1">
-                            <span className="w-2 h-2 rounded-full bg-[#FF9500]"></span>
-                            <span>#FF9500</span>
-                          </div>
-                          <div className="absolute left-4 top-11 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md shadow-2xs border border-slate-200 text-[10px] font-bold text-slate-800 flex items-center gap-1">
-                            <span className="w-2 h-2 rounded-full bg-[#34C759]"></span>
-                            <span>#34C759</span>
-                          </div>
-                          <div className="absolute left-4 top-18 bg-white/95 backdrop-blur-xs px-2 py-0.5 rounded-md shadow-2xs border border-slate-200 text-[10px] font-bold text-slate-800 flex items-center gap-1">
-                            <span className="w-2 h-2 rounded-full bg-[#5856D6]"></span>
-                            <span>#5856D6</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {tool.id === 'photobooth' && (
-                        <div className="relative w-full h-full p-2.5 flex items-center justify-center bg-gradient-to-tr from-amber-200 via-rose-300 to-violet-300 overflow-hidden">
-                          <div className="w-24 bg-white p-1 rounded-lg shadow-xl -rotate-6 space-y-1">
-                            <img src="/images/tool-personal-color.jpg" alt="Photobooth 1" className="w-full h-9 object-cover rounded-xs" />
-                            <img src="/images/pain-ref-2.jpg" alt="Photobooth 2" className="w-full h-9 object-cover rounded-xs" />
-                            <img src="/images/pain-ref-4.jpg" alt="Photobooth 3" className="w-full h-9 object-cover rounded-xs" />
-                          </div>
-                        </div>
-                      )}
-
-                      {tool.id === 'personal-color' && (
-                        <div className="relative w-full h-full flex items-center justify-center p-2 bg-gradient-to-br from-[#FFF0ED] to-violet-50">
-                          <img
-                            src="/images/tool-personal-color.jpg"
-                            alt="Màu cá nhân"
-                            className="w-4/5 h-4/5 object-cover rounded-xl shadow-md rotate-2"
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="pt-1 text-right">
-                      <span className="text-xs font-bold text-[#C45050] group-hover:underline">
-                        Dùng thử ngay →
-                      </span>
-                    </div>
-                  </div>
+                    tool={tool}
+                    onSelect={setActiveInteractiveTool}
+                  />
                 ))}
               </div>
 
@@ -2307,11 +2258,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       Khóa học thực chiến nổi bật nhất
                     </span>
 
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0A0317] tracking-tight">
+                    <h3 className="text-[20px] font-extrabold text-[#111827] tracking-tight leading-snug">
                       {COURSES_DATA[0].title}
                     </h3>
 
-                    <p className="text-[#5E4E56] text-sm sm:text-base leading-relaxed font-normal">
+                    <p className="text-[#111827] text-[16px] leading-relaxed font-normal">
                       {COURSES_DATA[0].shortDesc}
                     </p>
 
@@ -2343,10 +2294,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
-                      <h3 className="text-lg font-extrabold text-[#0A0317] mb-2 leading-snug group-hover:text-[#C45050] transition-colors">
+                      <h3 className="text-[20px] font-extrabold text-[#111827] mb-2.5 leading-snug group-hover:text-[#C45050] transition-colors">
                         {course.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-[#5E4E56] leading-relaxed font-normal mb-5">
+                      <p className="text-[16px] text-[#111827] leading-relaxed font-normal mb-5">
                         {course.shortDesc}
                       </p>
                     </div>
@@ -2354,7 +2305,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <div className="pt-3 border-t border-[#F2D9D3]/70">
                       <button
                         onClick={() => setSelectedCourseForDetail(course)}
-                        className="text-sm font-bold text-[#C45050] hover:underline flex items-center gap-1.5 cursor-pointer"
+                        className="text-[15px] font-bold text-[#C45050] hover:underline flex items-center gap-1.5 cursor-pointer"
                       >
                         <span>Vào khoá học</span>
                         <ArrowRight className="w-4 h-4" />
@@ -2392,7 +2343,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         <span className="inline-block bg-[#FFF0ED] text-[#C45050] font-bold text-xs px-3 py-1 rounded-full border border-[#D97777]/40 mb-2">
                           🎁 QUÀ TẶNG THỰC CHIẾN 2026
                         </span>
-                        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-[#0A0317] leading-tight">
+                        <h2 className="text-[30px] sm:text-[40px] font-black tracking-tight text-[#111827] leading-[1.2]">
                           Ebook Quy Trình Xây Kênh
                           <br />
                           <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
@@ -2402,7 +2353,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       </div>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[#5E4E56] leading-relaxed font-normal">
+                    <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal">
                       Toàn bộ quy trình từng bước làm chủ kênh video ngắn từ con số 0:
                     </p>
 
@@ -2414,7 +2365,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         'Kịch bản nội dung chuyển đổi cao',
                         'Kỹ thuật tối ưu hóa thuật toán lên xu hướng',
                       ].map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-3 text-[#0A0317] text-sm sm:text-[15px] font-semibold">
+                        <div key={idx} className="flex items-center gap-3 text-[#111827] text-[16px] font-semibold">
                           <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
@@ -2423,7 +2374,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-xs sm:text-sm text-[#5E4E56] font-semibold">
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1 text-sm sm:text-[16px] text-[#111827] font-semibold">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-[#C45050]" /> File PDF + Notion
                       </div>
@@ -2437,14 +2388,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   </div>
 
                   {/* CỘT PHẢI 5 CỘT: Form viền coral chuẩn conversion card */}
-                  <div className="lg:col-span-5 bg-[#FFF8F6] text-[#0A0317] p-6 sm:p-8 rounded-3xl border border-[#D97777]/50 shadow-sm">
+                  <div className="lg:col-span-5 bg-[#FFF8F6] text-[#111827] p-6 sm:p-8 rounded-3xl border border-[#D97777]/50 shadow-sm">
                     {leadDownloaded ? (
                       <div className="text-center py-6 space-y-3">
                         <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                           <Check className="w-8 h-8" />
                         </div>
-                        <h4 className="text-lg font-extrabold text-[#0A0317]">Gửi Ebook Thành Công!</h4>
-                        <p className="text-sm text-[#5E4E56] leading-relaxed font-normal">
+                        <h4 className="text-[20px] font-extrabold text-[#111827]">Gửi Ebook Thành Công!</h4>
+                        <p className="text-[16px] text-[#111827] leading-relaxed font-normal">
                           Bộ tài liệu Ebook Quy Trình Xây Kênh Chuẩn SEO đã được gửi vào Zalo/Email của bạn.
                         </p>
                       </div>
@@ -2456,36 +2407,36 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         }}
                         className="space-y-4"
                       >
-                        <h4 className="font-extrabold text-[#0A0317] text-base">Điền thông tin để nhận Ebook tức thì:</h4>
+                        <h4 className="font-extrabold text-[#111827] text-[20px] leading-snug">Điền thông tin để nhận Ebook tức thì:</h4>
                         <div>
-                          <label className="block text-xs font-bold text-[#0A0317] mb-1">Họ và tên của bạn</label>
+                          <label className="block text-sm font-bold text-[#111827] mb-1">Họ và tên của bạn</label>
                           <input
                             type="text"
                             required
                             placeholder="Ví dụ: Huệ Nguyễn"
-                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-[16px] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#0A0317] mb-1">Số điện thoại (Nhận qua Zalo)</label>
+                          <label className="block text-sm font-bold text-[#111827] mb-1">Số điện thoại (Nhận qua Zalo)</label>
                           <input
                             type="tel"
                             required
                             value={leadPhone}
                             onChange={(e) => setLeadPhone(e.target.value)}
                             placeholder="0988xxxxxx"
-                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-[16px] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#0A0317] mb-1">Email nhận file PDF</label>
+                          <label className="block text-sm font-bold text-[#111827] mb-1">Email nhận file PDF</label>
                           <input
                             type="email"
                             required
                             value={leadEmail}
                             onChange={(e) => setLeadEmail(e.target.value)}
                             placeholder="email@cuaban.com"
-                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-sm focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
+                            className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#D97777]/60 text-[16px] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#FF914D]"
                           />
                         </div>
                         <button
@@ -2535,17 +2486,17 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                       <div>
-                        <h3 className="font-extrabold text-[#0A0317] text-base group-hover:text-[#C45050] transition-colors line-clamp-2">
+                        <h3 className="font-extrabold text-[#111827] text-[20px] leading-snug group-hover:text-[#C45050] transition-colors line-clamp-2">
                           {post.title}
                         </h3>
-                        <p className="text-sm text-[#5E4E56] mt-2 line-clamp-3 leading-relaxed font-normal">
+                        <p className="text-[16px] text-[#111827] mt-2.5 line-clamp-3 leading-relaxed font-normal">
                           {post.summary}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#F2D9D3]/70 flex items-center justify-between text-xs font-bold text-[#C45050]">
+                      <div className="pt-3 border-t border-[#F2D9D3]/70 flex items-center justify-between text-sm font-bold text-[#C45050]">
                         <span>Đọc tiếp →</span>
-                        <span className="text-[#8C7B83] font-normal">{post.views} lượt xem</span>
+                        <span className="text-[#111827] font-normal">{post.views} lượt xem</span>
                       </div>
                     </div>
                   </article>
@@ -2582,9 +2533,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       />
                     </div>
 
-                    <div className="mx-auto max-w-sm rounded-r-2xl bg-[#FFF0ED] border-l-4 border-[#C45050] p-4 text-xs sm:text-sm italic text-[#0A0317] leading-relaxed">
+                    <div className="mx-auto max-w-sm rounded-r-2xl bg-[#FFF0ED] border-l-4 border-[#C45050] p-4 text-[16px] italic text-[#111827] leading-relaxed">
                       &ldquo;Tự học - Tự làm - Tự chủ — xây dựng cỗ máy Marketing Automation giúp bạn vận hành hệ thống kinh doanh bền vững.&rdquo;
-                      <div className="mt-1.5 not-italic font-bold text-[#C45050] text-xs">— Huệ Nguyễn</div>
+                      <div className="mt-1.5 not-italic font-bold text-[#C45050] text-sm">— Huệ Nguyễn</div>
                     </div>
                   </div>
 
@@ -2595,7 +2546,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       <span>Người Đồng Hành Cùng Bạn</span>
                     </div>
 
-                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A0317] tracking-tight leading-snug">
+                    <h2 className="text-[30px] sm:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
                       Tôi là{' '}
                       <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
                         Huệ Nguyễn
@@ -2605,17 +2556,17 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       tôi là &ldquo;bộ não&rdquo; phía sau website này!
                     </h2>
 
-                    <p className="text-[15px] sm:text-base text-[#5E4E56] leading-relaxed font-normal">
+                    <p className="text-[16px] text-[#111827] leading-relaxed font-normal">
                       Năm 2023 tôi rời môi trường công sở, từ bỏ công việc kĩ sư kiểm thử phần mềm tại tập đoàn hàng đầu Việt Nam, để theo đuổi ước mơ tự chủ, tự do.
                     </p>
 
-                    <p className="text-[15px] sm:text-base text-[#5E4E56] leading-relaxed font-normal">
+                    <p className="text-[16px] text-[#111827] leading-relaxed font-normal">
                       Với mong muốn xây dựng nên cỗ máy Marketing Automation (Tự động hóa tiếp thị), tôi đã không ngừng học hỏi và nghiên cứu, tôi lập nên website{' '}
                       <a
                         href="https://hoclamonline.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#0A0317] font-bold underline decoration-[#FF914D] hover:text-[#C45050] transition-colors"
+                        className="text-[#111827] font-bold underline decoration-[#FF914D] hover:text-[#C45050] transition-colors"
                       >
                         hoclamonline.com
                       </a>{' '}
@@ -2633,10 +2584,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           key={stat.title}
                           className="p-4 rounded-2xl bg-[#FFF8F6] border border-[#F2D9D3] shadow-2xs hover:border-[#D97777] transition-all text-center"
                         >
-                          <div className="text-base font-extrabold bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent whitespace-nowrap mb-0.5">
+                          <div className="text-[20px] font-extrabold bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent leading-snug mb-1">
                             {stat.title}
                           </div>
-                          <p className="text-xs sm:text-sm text-[#5E4E56] whitespace-nowrap font-medium">{stat.sub}</p>
+                          <p className="text-[16px] text-[#111827] font-medium">{stat.sub}</p>
                         </div>
                       ))}
                     </div>
@@ -2672,7 +2623,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     >
                       <button
                         onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#0A0317] hover:text-[#C45050] transition-colors cursor-pointer"
+                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-[18px] sm:text-[20px] text-[#111827] hover:text-[#C45050] transition-colors cursor-pointer leading-snug"
                       >
                         <span className="flex items-center gap-3">
                           <span className="w-8 h-8 rounded-full bg-[#FFF0ED] text-[#C45050] border border-[#F2D9D3] flex items-center justify-center text-xs font-black shrink-0">
@@ -2686,7 +2637,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       </button>
 
                       {isOpen && (
-                        <div className="px-5 sm:px-6 pb-6 text-xs sm:text-sm text-[#5E4E56] leading-relaxed font-normal border-t border-[#F2D9D3]/60 pt-3.5 animate-in fade-in duration-200">
+                        <div className="px-5 sm:px-6 pb-6 text-[16px] text-[#111827] leading-relaxed font-normal border-t border-[#F2D9D3]/60 pt-3.5 animate-in fade-in duration-200">
                           {item.a}
                         </div>
                       )}
@@ -2710,10 +2661,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             {/* Header: Tiêu đề lớn + Nút Tạo Công Cụ */}
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0A0317] tracking-tight">
+                <h1 className="text-[30px] sm:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
                   Tất cả công cụ miễn phí
                 </h1>
-                <p className="text-[#5E4E56] text-xs sm:text-sm mt-1">
+                <p className="text-[#111827] text-[18px] sm:text-[20px] mt-1.5 leading-relaxed">
                   Trải nghiệm trực tiếp hoặc tự thiết lập công cụ AI riêng biệt cho quy trình của bạn
                 </p>
               </div>
@@ -2726,7 +2677,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             </div>
 
             {/* Hàng filter 1: Danh mục với số lượng thực tế */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4 text-xs sm:text-sm text-slate-600 font-medium">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4 text-sm text-[#111827] font-medium">
               {TOOL_CATEGORY_FILTERS.map((cat) => {
                 const count = allAvailableTools.filter((tool) => matchesToolCategory(tool, cat.id)).length;
                 const isActive = toolFilterCategory === cat.id;
@@ -2737,12 +2688,12 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
                       isActive
                         ? 'bg-slate-900 text-white font-bold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        : 'text-[#111827] hover:bg-slate-100'
                     }`}
                   >
                     {cat.id === 'all' && <span className="text-xs">•</span>}
                     <span>{cat.label}</span>
-                    <span className={`text-[11px] ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>
+                    <span className={`text-[11px] ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
                       {count}
                     </span>
                   </button>
@@ -2751,8 +2702,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             </div>
 
             {/* Hàng filter 2: Theo nghề với số lượng thực tế */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-10 text-xs sm:text-sm text-slate-500 font-medium pb-4 border-b border-slate-100">
-              <span className="text-slate-400 text-xs mr-1">Theo nghề</span>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-10 text-sm text-[#111827] font-medium pb-4 border-b border-slate-100">
+              <span className="text-slate-500 text-xs mr-1">Theo nghề</span>
               {TOOL_PROFESSION_FILTERS.map((prof) => {
                 const count =
                   prof.id === 'all'
@@ -2763,57 +2714,35 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <button
                     key={prof.id}
                     onClick={() => setToolFilterProfession(prof.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm transition-all ${
                       isActive
-                        ? 'bg-slate-200 text-slate-900 font-bold'
+                        ? 'bg-slate-200 text-[#111827] font-bold'
                         : count === 0
                           ? 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                          : 'text-[#111827] hover:bg-slate-50'
                     }`}
                   >
                     <span>{prof.label}</span>
-                    <span className="text-[10px] text-slate-400">{count}</span>
+                    <span className="text-[10px] text-slate-500">{count}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Lưới công cụ thực tế */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mb-12 items-stretch">
               {filteredTools.map((tool) => (
-                  <div
-                    key={tool.id}
-                    onClick={() => setActiveInteractiveTool(tool)}
-                    className={`${tool.bgClass} rounded-3xl p-5 border border-slate-100 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between group hover:-translate-y-1 relative min-h-[255px] overflow-hidden`}
-                  >
-                    {/* Header card: Tên công cụ & Mô tả */}
-                    <div className="z-10 relative">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug group-hover:text-indigo-600 transition-colors">
-                          {tool.title}
-                        </h3>
-                        {tool.badge && (
-                          <span className="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0">
-                            {tool.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-1">
-                        {tool.subtitle}
-                      </p>
-                    </div>
-
-                    {/* Ảnh minh họa Trước / Sau đặt ngay dưới tên & mô tả */}
-                    <div className="mt-4 pt-1 flex justify-center items-center relative">
-                      <ToolBeforeAfterVisual tool={tool} />
-                    </div>
-                  </div>
-                ))}
+                <ToolCatalogCard
+                  key={tool.id}
+                  tool={tool}
+                  onSelect={setActiveInteractiveTool}
+                />
+              ))}
             </div>
 
             {filteredTools.length === 0 && (
               <div className="text-center py-10 px-4 mb-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70">
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-[16px] font-medium text-[#111827]">
                   Hiện chưa có công cụ nào trong mục đã chọn.
                 </p>
               </div>
@@ -2897,16 +2826,16 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         <span className="px-3 py-1 rounded-full bg-[#FFF0ED] border border-[#D97777]/40 text-[#C45050] text-[11px] font-black tracking-wide">
                           {skill.badge}
                         </span>
-                        <span className="text-xs font-semibold text-[#5E4E56]">
+                        <span className="text-sm font-semibold text-[#111827]">
                           • {skill.category}
                         </span>
                       </div>
 
-                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#0A0317] leading-snug">
+                      <h3 className="text-[20px] font-extrabold text-[#111827] leading-snug">
                         {skill.title}
                       </h3>
 
-                      <p className="text-sm text-[#5E4E56] leading-relaxed">
+                      <p className="text-[16px] text-[#111827] leading-relaxed">
                         {skill.summary}
                       </p>
 
@@ -2976,8 +2905,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <span className="inline-block bg-[#FFF0ED] text-[#C45050] border border-[#D97777]/40 text-xs font-black px-3 py-1 rounded-full">
                     {activeSkillDetail.badge} • {activeSkillDetail.category}
                   </span>
-                  <h3 className="text-2xl font-black text-[#0A0317]">{activeSkillDetail.title}</h3>
-                  <p className="text-sm text-[#5E4E56] leading-relaxed">{activeSkillDetail.summary}</p>
+                  <h3 className="text-[20px] font-black text-[#111827]">{activeSkillDetail.title}</h3>
+                  <p className="text-[16px] text-[#111827] leading-relaxed">{activeSkillDetail.summary}</p>
                 </div>
 
                 <div>
@@ -3043,12 +2972,12 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <div className="rounded-2xl overflow-hidden aspect-video w-full mb-4 border border-[#F2D9D3]/60">
                       <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
                     </div>
-                    <h3 className="text-xl font-extrabold text-[#0A0317] mb-2">{course.title}</h3>
-                    <p className="text-[#5E4E56] text-xs sm:text-sm mb-4 leading-relaxed">{course.shortDesc}</p>
+                    <h3 className="text-[20px] font-extrabold text-[#111827] mb-2 leading-snug">{course.title}</h3>
+                    <p className="text-[#111827] text-[16px] mb-4 leading-relaxed">{course.shortDesc}</p>
                   </div>
                   <div className="pt-4 border-t border-[#F2D9D3]/70 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#C45050]">{course.duration}</span>
-                    <button onClick={() => setSelectedCourseForDetail(course)} className="px-6 py-2.5 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white rounded-full text-xs font-bold shadow-sm cursor-pointer">
+                    <span className="text-sm font-bold text-[#C45050]">{course.duration}</span>
+                    <button onClick={() => setSelectedCourseForDetail(course)} className="px-6 py-2.5 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white rounded-full text-sm font-bold shadow-sm cursor-pointer">
                       Vào Khóa Học
                     </button>
                   </div>
@@ -3074,8 +3003,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-3">
                     <div>
                       <span className="inline-block bg-[#FFF0ED] text-[#C45050] text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">{post.category}</span>
-                      <h3 className="font-extrabold text-[#0A0317] text-lg leading-snug">{post.title}</h3>
-                      <p className="text-[#5E4E56] text-xs sm:text-sm mt-2 leading-relaxed">{post.summary}</p>
+                      <h3 className="font-extrabold text-[#111827] text-[20px] leading-snug">{post.title}</h3>
+                      <p className="text-[#111827] text-[16px] mt-2 leading-relaxed">{post.summary}</p>
                     </div>
                   </div>
                 </div>
@@ -3101,8 +3030,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 <div className="w-14 h-14 rounded-2xl bg-[#FFF0ED] text-[#C45050] flex items-center justify-center border border-[#F2D9D3]">
                   <MessageCircle className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-extrabold text-[#0A0317]">Nhóm Zalo Trao Đổi Thực Chiến (Free)</h3>
-                <p className="text-[#5E4E56] text-sm leading-relaxed">
+                <h3 className="text-[20px] font-extrabold text-[#111827] leading-snug">Nhóm Zalo Trao Đổi Thực Chiến (Free)</h3>
+                <p className="text-[#111827] text-[16px] leading-relaxed">
                   Nhận thông báo cập nhật công cụ AI mới nhất, được Huệ Nguyễn và các trợ giảng hỗ trợ kỹ thuật trực tiếp khi làm video hoặc kịch bản.
                 </p>
                 <a
@@ -3120,8 +3049,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 <div className="w-14 h-14 rounded-2xl bg-[#FFF0ED] text-[#C45050] flex items-center justify-center border border-[#F2D9D3]">
                   <Users className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-extrabold text-[#0A0317]">Group Facebook: AI Cho Chủ Shop &amp; Creator</h3>
-                <p className="text-[#5E4E56] text-sm leading-relaxed">
+                <h3 className="text-[20px] font-extrabold text-[#111827] leading-snug">Group Facebook: AI Cho Chủ Shop &amp; Creator</h3>
+                <p className="text-[#111827] text-[16px] leading-relaxed">
                   Nơi đăng tải các bài phân tích sâu, chữa kênh TikTok, nhận xét video của học viên và kho tài liệu Ebook, Template miễn phí.
                 </p>
                 <a
@@ -3923,18 +3852,18 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   />
                 </div>
 
-                <h3 className="text-lg font-black text-white uppercase tracking-tight">
+                <h3 className="text-[20px] font-black text-white uppercase tracking-tight">
                   HỌC LÀM ONLINE MỖI NGÀY
                 </h3>
 
                 {/* Vạch gradient Coral-Orange */}
                 <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
 
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal max-w-sm">
+                <p className="text-[16px] text-slate-200 leading-relaxed font-normal max-w-sm">
                   Nền tảng chia sẻ AI ứng dụng cho người kinh doanh online, tự động hóa quy trình, X3 doanh số. Tự học - Tự làm - Tự chủ.
                 </p>
 
-                <div className="space-y-2.5 text-sm text-slate-300 pt-1">
+                <div className="space-y-2.5 text-[16px] text-slate-200 pt-1">
                   {/* Email */}
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-[#FF914D] shrink-0 border border-white/10">
