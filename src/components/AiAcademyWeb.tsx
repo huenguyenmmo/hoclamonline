@@ -1143,8 +1143,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
   return (
     <div className="min-h-screen bg-[#FFF0ED] font-sans text-[#0A0317]">
       
-      {/* 2. STICKY HEADER - TWILIGHT INDIGO-PLUM & GRADIENT CORAL-ORANGE PILL CTA */}
-      <header className="sticky top-0 z-40 bg-[#1B1438]/92 backdrop-blur-md text-white border-b border-white/15 shadow-[0_10px_30px_-10px_rgba(27,20,56,0.45)] transition-all">
+      {/* 2. STICKY HEADER - MIDNIGHT INK #0A0317 & GRADIENT CORAL-ORANGE PILL CTA (PHONG CÁCH GITIHO) */}
+      <header className="sticky top-0 z-40 bg-[#0A0317]/95 backdrop-blur-md text-white border-b border-white/10 shadow-[0_10px_30px_-10px_rgba(10,3,23,0.65)] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-4">
           
           {/* Logo & Brand */}
@@ -1219,7 +1219,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#1B1438] px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
+          <div className="md:hidden border-t border-white/10 bg-[#0A0317] px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
             {[
               { id: 'home', label: 'Trang Chủ' },
               { id: 'tools', label: 'Công Cụ' },
@@ -1249,68 +1249,25 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       {/* ========================================================================= */}
       {currentTab === 'home' && (
         <>
-          {/* SECTION 1: SOFT EDITORIAL TWILIGHT HERO + ARTISTIC MESH & SILK WAVE DIVIDER */}
-          <section className="relative overflow-hidden bg-[linear-gradient(135deg,#1E163B_0%,#2C1F52_42%,#3D244C_74%,#4E2B4B_100%)] text-white pt-10 pb-24 sm:pb-28 lg:pt-14 lg:pb-32">
-            {/* Soft warm executive aurora lights */}
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[380px] bg-gradient-to-b from-[#FF914D]/35 via-[#D97777]/22 to-transparent rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute top-1/3 -left-24 w-96 h-96 bg-violet-400/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-16 -right-20 w-[440px] h-[440px] bg-[#FF914D]/22 rounded-full blur-3xl pointer-events-none" />
-
-            {/* Artistic diagonal diamond lattice mesh + flowing silk contour curves */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none opacity-90 [mask-image:radial-gradient(ellipse_92%_86%_at_50%_46%,black_62%,transparent_100%)]"
-              viewBox="0 0 1440 860"
-              preserveAspectRatio="xMidYMid slice"
-              aria-hidden="true"
-            >
-              <defs>
-                <pattern id="artistic-diamond-mesh" width="56" height="56" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 28 0 L 56 28 L 28 56 L 0 28 Z"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.13)"
-                    strokeWidth="0.9"
-                  />
-                  <circle cx="28" cy="0" r="1.3" fill="rgba(255,180,140,0.28)" />
-                  <circle cx="0" cy="28" r="1.3" fill="rgba(196,181,253,0.26)" />
-                </pattern>
-                <linearGradient id="hero-silk-wave-1" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="rgba(196,181,253,0.08)" />
-                  <stop offset="50%" stopColor="rgba(255,165,120,0.34)" />
-                  <stop offset="100%" stopColor="rgba(244,114,182,0.12)" />
-                </linearGradient>
-                <linearGradient id="hero-silk-wave-2" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="rgba(255,145,77,0.12)" />
-                  <stop offset="55%" stopColor="rgba(255,255,255,0.22)" />
-                  <stop offset="100%" stopColor="rgba(167,139,250,0.15)" />
-                </linearGradient>
-              </defs>
-              <rect width="1440" height="860" fill="url(#artistic-diamond-mesh)" />
-              <path
-                d="M -60 540 C 260 410, 520 670, 860 520 C 1140 395, 1310 510, 1500 440"
-                fill="none"
-                stroke="url(#hero-silk-wave-1)"
-                strokeWidth="1.6"
-              />
-              <path
-                d="M -60 610 C 300 480, 560 730, 900 580 C 1160 465, 1330 570, 1500 510"
-                fill="none"
-                stroke="url(#hero-silk-wave-2)"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M -60 220 C 310 310, 630 120, 980 230 C 1220 305, 1360 190, 1500 220"
-                fill="none"
-                stroke="rgba(255,255,255,0.11)"
-                strokeWidth="1"
-              />
-            </svg>
+          {/* SECTION 1: DARK AMBIENT HERO (#0A0317) + GLASS HYBRID CAROUSEL STAGE + SINGLE GENTLE WAVE */}
+          <section className="relative overflow-hidden bg-[#0A0317] text-white pt-10 pb-20 sm:pb-24 lg:pt-14 lg:pb-28">
+            {/* Ambient warm coral-orange & subtle violet bokeh auras */}
+            <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[340px] bg-gradient-to-r from-[#FF914D]/25 via-[#C45050]/20 to-violet-600/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-20 -right-24 w-96 h-96 bg-[#FF914D]/15 rounded-full blur-3xl pointer-events-none" />
+            <div
+              className="absolute inset-0 opacity-[0.04] pointer-events-none"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+                backgroundSize: '42px 42px',
+              }}
+            />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               
               {/* HERO COPY STACK (CĂN GIỮA NỔI BẬT PHONG CÁCH CLAUDE.GITIHO) */}
               <div className="max-w-4xl mx-auto text-center space-y-5 mb-10 sm:mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.11] border border-white/20 backdrop-blur-md text-[#FFB076] text-xs sm:text-sm font-bold tracking-wide shadow-sm">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[#FF914D] text-xs sm:text-sm font-bold tracking-wide shadow-sm">
                   <span className="flex h-2 w-2 relative">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF914D] opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF914D]"></span>
@@ -1318,15 +1275,15 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <span>🤖 AGENTIC AI 2026 • ĐỘI NGŨ NHÂN SỰ SỐ CHI PHÍ 0Đ</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black text-white tracking-tight leading-[1.16] drop-shadow-xs">
+                <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black text-white tracking-tight leading-[1.16]">
                   Tự Động Hóa Quy Trình &amp;{' '}
-                  <span className="whitespace-nowrap bg-gradient-to-r from-[#FF9E5E] via-[#FF8566] to-[#F48B8B] bg-clip-text text-transparent underline decoration-[#F48B8B]/80 decoration-4 underline-offset-8">
+                  <span className="whitespace-nowrap bg-gradient-to-r from-[#FF914D] via-[#FF7A59] to-[#D97777] bg-clip-text text-transparent underline decoration-[#D97777]/80 decoration-4 underline-offset-8">
                     X3 Doanh Số
                   </span>{' '}
                   Với Đội Ngũ AI Agent
                 </h1>
 
-                <p className="text-sm sm:text-lg text-slate-100/90 leading-relaxed font-normal max-w-2xl mx-auto">
+                <p className="text-sm sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl mx-auto">
                   Biến AI thành đội ngũ nhân sự số tự động: Từ quét từ khóa, sản xuất video ngắn triệu view đến vận hành phễu bán hàng 24/7 — hoàn toàn không cần biết code.
                 </p>
 
@@ -1348,31 +1305,31 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       const el = document.getElementById('ai-agent-team-section');
                       el?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.12] hover:bg-white/[0.20] text-white border border-white/25 px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base backdrop-blur-md transition-all cursor-pointer"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/20 px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base backdrop-blur-md transition-all cursor-pointer"
                   >
                     <span>Khám Phá Đội Ngũ AI Agent</span>
-                    <ArrowRight className="w-5 h-5 text-[#FFB076]" />
+                    <ArrowRight className="w-5 h-5 text-[#FF914D]" />
                   </button>
                 </div>
 
                 {/* Cam kết thực tế */}
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-slate-100/85 font-medium">
-                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FFB076]" /> Tự học - Tự làm - Tự chủ</span>
-                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FFB076]" /> Cầm tay chỉ việc 100%</span>
-                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FFB076]" /> Ra kết quả ngay tuần đầu</span>
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-slate-300 font-medium">
+                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Tự học - Tự làm - Tự chủ</span>
+                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Cầm tay chỉ việc 100%</span>
+                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-[#FF914D]" /> Ra kết quả ngay tuần đầu</span>
                 </div>
               </div>
 
-              {/* HYBRID GLASSMORPHIC SHOWCASE STAGE */}
+              {/* HYBRID GLASSMORPHIC SHOWCASE STAGE (CHỌN SLIDE HOẶC AUTO CHẠY) */}
               <div
-                className="rounded-3xl bg-white/[0.08] border border-white/20 p-3 sm:p-4 backdrop-blur-xl shadow-[0_28px_75px_-20px_rgba(27,20,56,0.45)] mb-2"
+                className="rounded-3xl bg-white/[0.04] border border-white/15 p-3 sm:p-4 backdrop-blur-xl shadow-[0_30px_80px_-20px_rgba(255,145,77,0.22)] mb-4"
                 onMouseEnter={() => setIsHeroHovered(true)}
                 onMouseLeave={() => setIsHeroHovered(false)}
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                   
                   {/* Cột trái 7 cột: Visual Stage 3 Slide */}
-                  <div className="lg:col-span-7 relative rounded-2xl overflow-hidden bg-[#241A47] min-h-[290px] sm:min-h-[340px] lg:aspect-16/10 border border-white/15">
+                  <div className="lg:col-span-7 relative rounded-2xl overflow-hidden bg-[#140928] min-h-[290px] sm:min-h-[340px] lg:aspect-16/10 border border-white/10">
                     {HERO_SLIDES.map((slide, idx) => {
                       const isActive = heroSlide === idx;
                       return (
@@ -1387,11 +1344,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                             alt={slide.title}
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#1E163B]/95 via-[#281E4C]/50 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0317] via-[#0A0317]/55 to-black/25" />
 
                           {/* Top-left tag */}
                           <div className="absolute top-3.5 left-3.5 z-20 flex items-center gap-2">
-                            <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider bg-[#1E163B]/80 backdrop-blur-md text-[#FFB076] border border-[#FF914D]/45 flex items-center gap-1.5">
+                            <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider bg-[#0A0317]/85 backdrop-blur-md text-[#FF914D] border border-[#FF914D]/40 flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#FF914D] animate-pulse" />
                               {slide.tag}
                             </span>
@@ -1411,14 +1368,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
                           {/* Bottom slide summary */}
                           <div className="absolute bottom-14 left-4 right-4 z-20 space-y-1.5">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-[#FFB076] border border-white/20">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-[#FF914D] border border-white/15">
                               <span>{slide.highlightPill.icon}</span>
                               <span>{slide.highlightPill.text}</span>
                             </div>
                             <h3 className="text-base sm:text-xl font-extrabold text-white leading-snug">
                               {slide.title}
                             </h3>
-                            <p className="text-xs text-slate-100 line-clamp-2 leading-relaxed">
+                            <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
                               {slide.desc}
                             </p>
                           </div>
@@ -1438,7 +1395,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                               className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                 isActive
                                   ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white shadow-md'
-                                  : 'bg-white/20 hover:bg-white/30 text-white/90'
+                                  : 'bg-white/15 hover:bg-white/25 text-white/85'
                               }`}
                             >
                               0{idx + 1}
@@ -1450,14 +1407,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => setHeroSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-                          className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-all cursor-pointer"
+                          className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-all cursor-pointer"
                           title="Slide trước"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                          className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-all cursor-pointer"
+                          className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-all cursor-pointer"
                           title="Slide kế tiếp"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -1476,32 +1433,32 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           onClick={() => setHeroSlide(idx)}
                           className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                             isActive
-                              ? 'bg-white/[0.14] border-[#FF914D]/70 shadow-[0_10px_30px_-10px_rgba(255,145,77,0.35)]'
-                              : 'bg-white/[0.06] border-white/15 hover:bg-white/[0.11]'
+                              ? 'bg-white/[0.10] border-[#FF914D]/60 shadow-[0_10px_30px_-10px_rgba(255,145,77,0.35)]'
+                              : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.07]'
                           }`}
                         >
                           <span
                             className={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${
                               isActive
                                 ? 'bg-gradient-to-br from-[#FF914D] to-[#C45050] text-white'
-                                : 'bg-white/15 text-slate-200'
+                                : 'bg-white/10 text-slate-300'
                             }`}
                           >
                             0{idx + 1}
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFB076]">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF914D]">
                                 {slide.tag}
                               </span>
-                              <span className="text-[10px] font-semibold text-slate-200">
+                              <span className="text-[10px] font-semibold text-slate-300">
                                 {slide.metricBadge.text}
                               </span>
                             </div>
                             <h4 className="text-sm font-bold text-white leading-snug mt-0.5 line-clamp-1">
                               {slide.title}
                             </h4>
-                            <p className="text-[11px] text-slate-200/85 mt-1 line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-slate-300/90 mt-1 line-clamp-2 leading-relaxed">
                               {slide.desc}
                             </p>
                           </div>
@@ -1514,7 +1471,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         const target = HERO_SLIDES[heroSlide].ctaTarget;
                         document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="w-full py-3 rounded-full bg-white text-[#1E163B] hover:bg-[#FFF0ED] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
+                      className="w-full py-3 rounded-full bg-white text-[#0A0317] hover:bg-[#FFF0ED] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
                     >
                       <span>{HERO_SLIDES[heroSlide].ctaText}</span>
                       <ArrowRight className="w-4 h-4 text-[#C45050]" />
@@ -1526,26 +1483,16 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
             </div>
 
-            {/* Đường viền sóng uốn lượn mềm mại chuyển tiếp sang nền #FFF0ED */}
+            {/* Đường kẻ chân tạo thành 1 đường uốn lượn nhẹ chuyển sang #FFF0ED */}
             <div className="absolute -bottom-px left-0 right-0 w-full overflow-hidden leading-none pointer-events-none z-20">
               <svg
-                viewBox="0 0 1440 120"
+                viewBox="0 0 1440 80"
                 preserveAspectRatio="none"
-                className="relative block w-full h-[54px] sm:h-[78px] lg:h-[96px]"
+                className="relative block w-full h-[38px] sm:h-[52px] lg:h-[64px]"
                 aria-hidden="true"
               >
                 <path
-                  d="M0,48 C220,104 460,4 740,56 C1020,108 1240,18 1440,52 L1440,120 L0,120 Z"
-                  fill="#FFF0ED"
-                  fillOpacity="0.22"
-                />
-                <path
-                  d="M0,74 C280,18 540,108 860,54 C1120,10 1300,82 1440,62 L1440,120 L0,120 Z"
-                  fill="#FFF0ED"
-                  fillOpacity="0.48"
-                />
-                <path
-                  d="M0,84 C320,128 580,34 920,76 C1160,106 1320,56 1440,74 L1440,120 L0,120 Z"
+                  d="M0,42 C360,82 1080,2 1440,46 L1440,80 L0,80 Z"
                   fill="#FFF0ED"
                 />
               </svg>
@@ -1553,7 +1500,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           </section>
 
           {/* THANH TÌM KIẾM NHANH TRÊN NỀN SÁNG #FFF0ED */}
-          <section className="bg-[#FFF0ED] pt-3 sm:pt-4 pb-6 border-b border-[#F2D9D3]">
+          <section className="bg-[#FFF0ED] pt-4 sm:pt-5 pb-6 border-b border-[#F2D9D3]">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-white rounded-3xl border border-[#F2D9D3] shadow-[0_14px_40px_-15px_rgba(124,58,237,0.12)] p-6 sm:p-8 text-center">
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A0317] mb-4 tracking-tight">
@@ -3629,7 +3576,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
         </div>
       )}
 
-      <footer className="bg-[linear-gradient(135deg,#1B1438_0%,#251B47_60%,#331E3E_100%)] text-white border-t border-white/15 pt-10 pb-6 relative overflow-hidden">
+      <footer className="bg-[#0A0317] text-white border-t border-white/10 pt-10 pb-6 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             
