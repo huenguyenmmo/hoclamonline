@@ -1,0 +1,24 @@
+{
+  "heroBanner": {
+    "title": "Đột Phá Kỷ Nguyên Số Cùng AI Trong Giáo Dục",
+    "subtitle": "Cung cấp khóa học công nghệ giáo dục, học liệu chuẩn SGK và bộ công cụ AI toàn diện cho giáo viên.",
+    "imageUrl": "/images/hero-banner.jpg"
+  },
+  "contacts": {
+    "hotline": "0988.123.456",
+    "email": "hotro@giaoviencongnghe.vn",
+    "address": "Tầng 5, Tòa nhà Công Nghệ, Quận Cầu Giấy, Hà Nội",
+    "facebookUrl": "https://facebook.com/giaoviencongnghe",
+    "youtubeUrl": "https://youtube.com/@giaoviencongnghe",
+    "zaloNumber": "0988.123.456",
+    "copyrightText": "© 2026 Giáo Viên Công Nghệ. All rights reserved."
+  },
+  "features": {
+    "courses": true,
+    "learning_resources": true,
+    "ai_assistants": true,
+    "cart_payment": true,
+    "blog_news": true,
+    "interactive_games": true
+  }
+}

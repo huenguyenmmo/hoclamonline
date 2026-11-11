@@ -1,0 +1,5 @@
+﻿MẪU YÊU CẦU AI HỖ TRỢ GIÁO VIÊN
+
+Hãy đề xuất một hoạt động học tập cho [môn học], [lớp], bài [tên bài], thời lượng [số phút]. Mục tiêu: [yêu cầu cần đạt]. Trình bày: chuẩn bị, các bước, câu hỏi đánh giá và cách điều chỉnh cho học sinh cần hỗ trợ. Chỉ dùng thông tin đã cung cấp; nêu rõ điểm cần giáo viên kiểm chứng.
+
+Thay các phần trong ngoặc vuông trước khi sử dụng. Kiểm tra nội dung trước khi dạy. Không nhập thông tin cá nhân học sinh.

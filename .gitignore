@@ -1,0 +1,82 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+*.bak
+*.tmp
+
+# backups
+*-backup*
+.*-backup*
+*backup*
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env*
+!.env.local.example
+!.env.example
+
+# vercel
+.vercel
+
+# scratch directory
+scratch/
+supabase/.temp/
+
+*.tsbuildinfo
+next-env.d.ts
+
+.vercel
+
+# Local API credential file
+/key
+
+# Internal test results & reports
+*.jsonl
+*_results.json
+.next-build-09a/
+GVCN_*.xlsx
+GVCN_*.md
+HOC365_*.md
+HOC365_*.sql
+HOC_TAP_365_*.md
+HUONG_DAN_*.md
+BO_QUY_TAC_*.md
+MIGRATION_CHAIN_*.md
+PRE_MIGRATION_*.md
+PRODUCTION_SCHEMA_*.md
+RESTORE_VERIFICATION_*.md
+*ch*c d*li*u*
+*tổ chức dữ liệu*
+scripts/*
+!scripts/patch_next_build.js
+
+
+
+

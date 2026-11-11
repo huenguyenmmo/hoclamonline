@@ -1,0 +1,3 @@
+import Link from "next/link";import { ContentPage } from "@/components/layout/ContentPage";import {GUIDES} from "@/data/guides";
+const guide=GUIDES["huong-dan"];export const metadata={title:guide.title+" | Giáo Viên Công Nghệ",description:guide.intro,alternates:{canonical:"/huong-dan"}};
+export default function Page(){return <ContentPage title={guide.title} intro={guide.intro}><article className="reading-panel guide-article">{guide.sections.map((s)=><section key={s.title}><h2>{s.title}</h2><p>{s.text}</p></section>)}<div className="guide-actions"><Link className="action-primary" href="/tai-nguyen">Khám phá tài nguyên miễn phí</Link><Link className="action-outline" href="/hoc-lieu">Xem kho học liệu</Link></div></article></ContentPage>}

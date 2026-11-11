@@ -1,0 +1,11 @@
+import { UserRound, Heart, Activity, Brain, Sparkles, PawPrint } from "lucide-react";
+import type { ResourceItem } from "@/types";
+
+/** Code-rendered sample covers; labels remain crisp and accessible at every size. */
+export function ResourcePreview({ resource }: { resource: ResourceItem }) {
+  if (resource.slug.includes("o-cua")) return <div className="resource-preview preview-game" aria-hidden="true"><span className="preview-kicker">CÙNG NHAU KHÁM PHÁ</span><strong>Ô CỬA BÍ MẬT</strong><div className="game-doors">{[1,2,3,4,5,6].map(n => <span key={n}>{n === 2 ? <PawPrint /> : n}</span>)}</div><small>THẾ GIỚI ĐỘNG VẬT</small></div>;
+  if (resource.thumbnailType === "worksheet") return <div className="resource-preview preview-worksheet" aria-hidden="true"><div className="worksheet-paper"><span>TOÁN HỌC THẬT VUI</span><strong>Em luyện phép cộng</strong><small>Họ và tên: ................................</small><div className="worksheet-sums">{["25 + 14 =", "32 + 26 =", "46 + 12 =", "51 + 18 =", "63 + 25 =", "72 + 16 ="].map(s => <span key={s}>{s} <i /></span>)}</div><b>✦ Cố lên, em làm được! ✦</b></div></div>;
+  if (resource.thumbnailType === "flashcard") return <div className="resource-preview preview-flashcard" aria-hidden="true"><span className="preview-kicker">LET’S LEARN ENGLISH</span><strong>My lovely family</strong><div className="family-cards">{["Father", "Mother", "Baby"].map((s,i) => <div key={s}><UserRound className={`family-${i}`} /><span>{s}</span></div>)}</div></div>;
+  if (resource.thumbnailType === "mindmap") return <div className="resource-preview preview-mindmap" aria-hidden="true"><span className="preview-kicker">TIẾNG VIỆT THẬT THÚ VỊ</span><div className="mindmap"><div><span>Con người</span><b>Danh từ</b><span>Sự vật</span></div><strong>TỪ LOẠI</strong><div><span>Hoạt động</span><b>Động từ</b><span>Trạng thái</span></div></div><small><b>Tính từ</b> · Đặc điểm · Tính chất</small></div>;
+  return <div className="resource-preview preview-body" aria-hidden="true"><span className="preview-kicker">KHÁM PHÁ KHOA HỌC</span><strong>Cơ thể thật diệu kỳ</strong><div className="body-diagram"><span><Brain />Suy nghĩ<Heart />Nhịp tim</span><UserRound /><span><Activity />Vận động<Sparkles />Lớn khôn</span></div></div>;
+}

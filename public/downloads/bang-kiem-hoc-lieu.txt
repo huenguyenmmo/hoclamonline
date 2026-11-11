@@ -1,0 +1,10 @@
+﻿BẢNG KIỂM HỌC LIỆU
+
+[ ] Đúng mục tiêu và nội dung môn học.
+[ ] Phù hợp độ tuổi và thời lượng.
+[ ] Chữ dễ đọc, hình ảnh rõ ràng.
+[ ] Đã kiểm tra đáp án và nguồn thông tin.
+[ ] Không chứa thông tin riêng của học sinh.
+[ ] Đã thử mở trên thiết bị sử dụng khi dạy.
+
+Điều cần điều chỉnh: ........................................
