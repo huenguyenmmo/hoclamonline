@@ -823,6 +823,124 @@ const HERO_SLIDES = [
   },
 ];
 
+const NAV_ITEMS: Array<{
+  id: 'home' | 'tools' | 'skills' | 'courses' | 'blog' | 'community';
+  label: string;
+}> = [
+  { id: 'home', label: 'Trang Chủ' },
+  { id: 'tools', label: 'Công Cụ' },
+  { id: 'skills', label: 'SKILL' },
+  { id: 'courses', label: 'Khóa Học' },
+  { id: 'blog', label: 'Tin Tức' },
+  { id: 'community', label: 'Cộng Đồng' },
+];
+
+interface AiSkillItem {
+  id: string;
+  num: string;
+  title: string;
+  category: 'Video & Kịch bản' | 'Thiết kế & Ảnh' | 'Bán hàng 24/7';
+  badge: string;
+  toolId: string;
+  summary: string;
+  outputs: string[];
+  markdownContent: string;
+}
+
+const AI_SKILLS_DATA: AiSkillItem[] = [
+  {
+    id: 'skill-viral-script',
+    num: '01',
+    title: 'Skill Tạo Kịch Bản Viral Triệu View',
+    category: 'Video & Kịch bản',
+    badge: 'HOT • 3s HOOK',
+    toolId: 'script-generator-pro',
+    summary:
+      'Đóng gói sẵn tư duy viết kịch bản video ngắn theo đúng thời lượng yêu cầu (15s/30s/45s/60s), tự chia từng cảnh giây và chèn CTA bán hàng tự nhiên.',
+    outputs: ['Kịch bản chia giây chuẩn xác', 'Hook 3s giữ chân người xem', 'Gợi ý góc quay & B-roll'],
+    markdownContent: `---
+name: viral-short-video-script
+description: Tạo kịch bản video ngắn TikTok/Reels/Shorts bám sát chủ đề, thời lượng và mục tiêu bán hàng.
+---
+
+# SKILL: TẠO KỊCH BẢN VIDEO NGẮN CHUYỂN ĐỔI CAO
+
+## Quy trình thực thi bắt buộc
+1. Trích xuất chính xác chủ đề/sản phẩm, thời lượng mong muốn (15s, 30s, 45s, 60s), nhân vật và CTA từ người dùng.
+2. Chia bố cục thời gian khớp 100% tổng thời lượng:
+   - Cảnh 1 (00:00 - 00:03): Hook gây tò mò / đánh thẳng nỗi đau.
+   - Cảnh 2-3: Triển khai giá trị, minh họa sản phẩm, bằng chứng thực tế.
+   - Cảnh cuối: CTA kêu gọi hành động tự nhiên.
+3. Xuất kèm cột Lời thoại + Gợi ý cảnh quay + Text hiển thị trên màn hình.`,
+  },
+  {
+    id: 'skill-design-cutout',
+    num: '02',
+    title: 'Skill Thiết Kế & Xóa Nền Ảnh Studio',
+    category: 'Thiết kế & Ảnh',
+    badge: 'STUDIO AI • PNG',
+    toolId: 'remove-bg',
+    summary:
+      'Tách chủ thể sản phẩm và chân dung sắc nét, khử hoàn toàn viền lem màu nền cũ, giữ nguyên 100% chi tiết tóc/vật thể và tỷ lệ khung ảnh gốc.',
+    outputs: ['Ảnh PNG nền trong suốt', 'Khử sạch viền xanh/nền cũ', 'Giữ nguyên 100% khổ ảnh gốc'],
+    markdownContent: `---
+name: studio-background-remover
+description: Xóa nền ảnh tự động độ nét cao, khử viền màu lem và xuất PNG kênh Alpha.
+---
+
+# SKILL: TÁCH NỀN ẢNH CHUẨN STUDIO
+
+## Tiêu chuẩn đầu ra
+1. Nhận diện chủ thể (người, tóc con, sản phẩm, chai lọ) không cắt phạm vật thể.
+2. Làm sạch viền halo/lem màu nền cũ xung quanh mép chủ thể.
+3. Giữ nguyên tỷ lệ dài x rộng gốc của ảnh đầu vào và xuất định dạng PNG không watermark.`,
+  },
+  {
+    id: 'skill-auto-video',
+    num: '03',
+    title: 'Skill Dựng Video AI Tự Động Hàng Loạt',
+    category: 'Video & Kịch bản',
+    badge: 'PRODUCER AGENT',
+    toolId: 'sfx-ai',
+    summary:
+      'Quy trình dựng video ngắn nhanh chóng kết hợp lồng giọng AI, phụ đề nổi bật và kho hiệu ứng âm thanh CapCut thịnh hành (ASMR, Whoosh, Ting chốt đơn).',
+    outputs: ['Kho âm thanh hot CapCut', 'Hiệu ứng chuyển cảnh mượt', 'Cấu trúc nhịp dựng giữ chân'],
+    markdownContent: `---
+name: auto-short-video-producer
+description: Tự động phối hợp voice AI, phụ đề karaoke và hiệu ứng âm thanh chuẩn TikTok/CapCut.
+---
+
+# SKILL: DỰNG VIDEO AI TỰ ĐỘNG
+
+## Checklist sản xuất
+1. Cắt khoảng lặng lời thoại dưới 0.2s để nhịp video dồn dập.
+2. Chèn hiệu ứng Whoosh / Pop tại điểm chuyển cảnh và Ting khi nhấn mạnh lợi ích.
+3. Xuất chuẩn khung dọc 1080x1920, cân bằng âm lượng thoại -14 LUFS.`,
+  },
+  {
+    id: 'skill-sales-funnel',
+    num: '04',
+    title: 'Skill Bán Hàng & Chốt Đơn Phễu 24/7',
+    category: 'Bán hàng 24/7',
+    badge: 'SALES FUNNEL',
+    toolId: 'qr-code',
+    summary:
+      'Đóng gói kịch bản dẫn dắt khách hàng từ video ngắn sang quà tặng Ebook mồi câu, chăm sóc tự động và tạo mã QR thanh toán VietQR tức thì.',
+    outputs: ['Kịch bản phễu chốt đơn 24/7', 'Tạo mã QR thương hiệu có logo', 'Quy trình tặng Ebook Lead Magnet'],
+    markdownContent: `---
+name: automated-sales-funnel-247
+description: Tự động dẫn dắt khách hàng từ nội dung ngắn vào phễu tư vấn và tạo QR thanh toán.
+---
+
+# SKILL: VẬN HÀNH PHỄU BÁN HÀNG TỰ ĐỘNG 24/7
+
+## Các bước vận hành
+1. Thu hút bằng nội dung giá trị + CTA nhận tài liệu miễn phí.
+2. Gửi quà tặng tự động kèm giải pháp phù hợp nhu cầu khách hàng.
+3. Tạo mã QR chuyển khoản tức thì với nội dung đơn hàng rõ ràng.`,
+  },
+];
+
 /** Unified section heading block modeled after modern editorial SaaS rhythm. */
 function SectionHeader({
   eyebrow,
@@ -883,9 +1001,43 @@ function SectionHeader({
 }
 
 export function AiAcademyWeb() {
-  // Navigation: home | tools | courses | blog | community
-  const [currentTab, setCurrentTab] = useState<'home' | 'tools' | 'courses' | 'blog' | 'community'>('home');
+  // Navigation: home | tools | skills | courses | blog | community
+  const [currentTab, setCurrentTab] = useState<'home' | 'tools' | 'skills' | 'courses' | 'blog' | 'community'>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Skill tab state
+  const [skillCategoryFilter, setSkillCategoryFilter] = useState<string>('all');
+  const [activeSkillDetail, setActiveSkillDetail] = useState<AiSkillItem | null>(null);
+  const [copiedSkillId, setCopiedSkillId] = useState<string | null>(null);
+
+  const handleCopySkill = (skill: AiSkillItem) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(skill.markdownContent);
+      setCopiedSkillId(skill.id);
+      setTimeout(() => setCopiedSkillId(null), 2000);
+    }
+  };
+
+  const handleDownloadSkillFile = (skill: AiSkillItem) => {
+    const blob = new Blob([skill.markdownContent], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${skill.id}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleRunSkill = (skill: AiSkillItem) => {
+    const matchedTool = [...customTools, ...ALL_TOOLS_CATALOG].find((t) => t.id === skill.toolId);
+    if (matchedTool) {
+      setActiveInteractiveTool(matchedTool);
+    } else {
+      setCurrentTab('tools');
+    }
+  };
 
   // Search input state
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -1143,11 +1295,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
   return (
     <div className="min-h-screen bg-[#FFF0ED] font-sans text-[#0A0317]">
       
-      {/* 2. STICKY HEADER - MIDNIGHT INK #0A0317 & GRADIENT CORAL-ORANGE PILL CTA (PHONG CÁCH GITIHO) */}
+      {/* 2. STICKY HEADER - LOGO & MENU TO HƠN, THÊM SKILL, ĐĂNG NHẬP CĂN PHẢI THẲNG MÉP NỘI DUNG DƯỚI */}
       <header className="sticky top-0 z-40 bg-[#0A0317]/95 backdrop-blur-md text-white border-b border-white/10 shadow-[0_10px_30px_-10px_rgba(10,3,23,0.65)] transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-[88px] flex items-center justify-between gap-3 lg:gap-6">
           
-          {/* Logo & Brand */}
+          {/* Logo & Brand to rõ hơn */}
           <div 
             onClick={() => setCurrentTab('home')}
             className="flex items-center cursor-pointer group py-1 shrink-0"
@@ -1155,28 +1307,22 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             <img
               src="/logo-v3.png"
               alt="HoclamOnline.com - Tự học - Tự làm - Tự chủ"
-              className="h-9 sm:h-11 w-auto object-contain transition-transform group-hover:scale-102"
+              className="h-12 sm:h-14 md:h-[58px] w-auto object-contain transition-transform group-hover:scale-102"
             />
           </div>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-            {[
-              { id: 'home', label: 'Trang Chủ' },
-              { id: 'tools', label: 'Công Cụ' },
-              { id: 'courses', label: 'Khóa Học' },
-              { id: 'blog', label: 'Tin Tức' },
-              { id: 'community', label: 'Cộng Đồng' },
-            ].map((nav) => {
+          {/* Desktop Nav Links (to hơn + thêm SKILL) */}
+          <nav className="hidden md:flex items-center gap-0.5 lg:gap-1.5">
+            {NAV_ITEMS.map((nav) => {
               const isActive = currentTab === nav.id;
               return (
                 <button
                   key={nav.id}
-                  onClick={() => setCurrentTab(nav.id as typeof currentTab)}
-                  className={`relative px-3.5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  onClick={() => setCurrentTab(nav.id)}
+                  className={`relative px-2.5 lg:px-4 py-2 rounded-full text-sm lg:text-[17px] font-bold tracking-tight transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#FF914D] bg-white/10'
-                      : 'text-slate-200 hover:text-white hover:bg-white/5'
+                      : 'text-slate-100 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   {nav.label}
@@ -1188,11 +1334,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             })}
           </nav>
 
-          {/* Glowing Gradient Pill CTA */}
-          <div className="hidden lg:flex items-center shrink-0">
+          {/* Nút Đăng Nhập luôn hiện trên desktop/tablet (>= md) và căn phải thẳng mép max-w-7xl */}
+          <div className="hidden md:flex items-center shrink-0">
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white px-5 py-2 rounded-full font-bold text-xs sm:text-sm shadow-[0_0_24px_rgba(255,145,77,0.35)] transition-all hover:scale-[1.02] cursor-pointer"
+              className="flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white px-5 lg:px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm lg:text-[15px] shadow-[0_0_24px_rgba(255,145,77,0.35)] transition-all hover:scale-[1.02] cursor-pointer whitespace-nowrap"
             >
               <User className="w-4 h-4" />
               <span>Đăng Nhập</span>
@@ -1220,17 +1366,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-white/10 bg-[#0A0317] px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
-            {[
-              { id: 'home', label: 'Trang Chủ' },
-              { id: 'tools', label: 'Công Cụ' },
-              { id: 'courses', label: 'Khóa Học' },
-              { id: 'blog', label: 'Tin Tức' },
-              { id: 'community', label: 'Cộng Đồng' },
-            ].map((nav) => (
+            {NAV_ITEMS.map((nav) => (
               <button
                 key={nav.id}
                 onClick={() => {
-                  setCurrentTab(nav.id as typeof currentTab);
+                  setCurrentTab(nav.id);
                   setMobileMenuOpen(false);
                 }}
                 className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition-colors ${
@@ -1501,7 +1641,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
           {/* THANH TÌM KIẾM NHANH TRÊN NỀN SÁNG #FFF0ED */}
           <section className="bg-[#FFF0ED] pt-4 sm:pt-5 pb-6 border-b border-[#F2D9D3]">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-white rounded-3xl border border-[#F2D9D3] shadow-[0_14px_40px_-15px_rgba(124,58,237,0.12)] p-6 sm:p-8 text-center">
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A0317] mb-4 tracking-tight">
                   Hôm nay bạn muốn học gì?
@@ -2697,7 +2837,196 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       )}
 
       {/* ========================================================================= */}
-      {/* 5. CÁC TAB KHÓA HỌC, TIN TỨC, CỘNG ĐỒNG                                   */}
+      {/* 5. TAB SKILL (BỘ AI SKILLS & WORKFLOW ĐÓNG GÓI SẴN)                      */}
+      {/* ========================================================================= */}
+      {currentTab === 'skills' && (
+        <div className="bg-[#FFF8F6] min-h-[85vh] py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeader
+              eyebrow="Agentic AI Skills • Cài Đặt & Dùng Ngay"
+              title="Kho Bộ"
+              highlight="SKILL Thực Chiến"
+              subtitle="Tổng hợp các bộ AI Skill & Workflow đã đóng gói sẵn quy trình chuẩn chuyên gia. Xem hướng dẫn, sao chép cấu hình SKILL.md hoặc chạy công cụ trực tiếp chỉ với 1 click."
+            />
+
+            {/* Bộ lọc danh mục Skill động */}
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10 text-xs sm:text-sm font-semibold">
+              {(['all', 'Video & Kịch bản', 'Thiết kế & Ảnh', 'Bán hàng 24/7'] as const).map((cat) => {
+                const count =
+                  cat === 'all'
+                    ? AI_SKILLS_DATA.length
+                    : AI_SKILLS_DATA.filter((s) => s.category === cat).length;
+                const isActive = skillCategoryFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSkillCategoryFilter(cat)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0A0317] text-white shadow-md'
+                        : 'bg-white border border-[#F2D9D3] text-[#5E4E56] hover:border-[#D97777] hover:text-[#0A0317]'
+                    }`}
+                  >
+                    <span>{cat === 'all' ? 'Tất cả SKILL' : cat}</span>
+                    <span className={`text-[11px] ${isActive ? 'text-[#FF914D]' : 'text-[#8C7B83]'}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Lưới 4 AI Skills */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+              {AI_SKILLS_DATA.filter(
+                (skill) => skillCategoryFilter === 'all' || skill.category === skillCategoryFilter
+              ).map((skill) => {
+                const isCopied = copiedSkillId === skill.id;
+                return (
+                  <div
+                    key={skill.id}
+                    className="relative bg-white rounded-3xl border border-[#F2D9D3] p-6 sm:p-8 shadow-[0_12px_36px_-14px_rgba(124,58,237,0.12)] hover:border-[#D97777] hover:shadow-[0_22px_50px_-18px_rgba(196,80,80,0.25)] transition-all flex flex-col justify-between overflow-hidden"
+                  >
+                    {/* Góc số sóng kiểu Gitiho */}
+                    <div className="absolute top-0 right-0 bg-gradient-to-bl from-[#FF914D] to-[#C45050] text-white font-black text-sm px-4 py-1.5 rounded-bl-[26px] shadow-sm tracking-wider">
+                      {skill.num}
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-2 pr-12">
+                        <span className="px-3 py-1 rounded-full bg-[#FFF0ED] border border-[#D97777]/40 text-[#C45050] text-[11px] font-black tracking-wide">
+                          {skill.badge}
+                        </span>
+                        <span className="text-xs font-semibold text-[#5E4E56]">
+                          • {skill.category}
+                        </span>
+                      </div>
+
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#0A0317] leading-snug">
+                        {skill.title}
+                      </h3>
+
+                      <p className="text-sm text-[#5E4E56] leading-relaxed">
+                        {skill.summary}
+                      </p>
+
+                      {/* Outputs */}
+                      <div className="bg-[#FFF8F6] border border-[#F2D9D3] rounded-2xl p-4 space-y-2">
+                        <div className="text-[11px] font-black uppercase tracking-wider text-[#C45050]">
+                          Đầu ra chuẩn hóa:
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {skill.outputs.map((out) => (
+                            <span
+                              key={out}
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F2D9D3] text-xs font-semibold text-[#0A0317]"
+                            >
+                              <Check className="w-3.5 h-3.5 text-[#FF914D]" />
+                              <span>{out}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="pt-5 mt-5 border-t border-[#F2D9D3]/70 flex flex-wrap items-center gap-2.5">
+                      <button
+                        onClick={() => handleRunSkill(skill)}
+                        className="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-bold px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
+                      >
+                        <Zap className="w-4 h-4" />
+                        <span>Chạy Skill Ngay</span>
+                      </button>
+
+                      <button
+                        onClick={() => setActiveSkillDetail(skill)}
+                        className="inline-flex items-center gap-1.5 bg-[#0A0317] hover:bg-[#1a0b36] text-white font-bold px-4 py-2.5 rounded-full text-xs sm:text-sm transition-all cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4 text-[#FF914D]" />
+                        <span>Xem cấu hình</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleCopySkill(skill)}
+                        className="inline-flex items-center gap-1.5 bg-[#FFF0ED] hover:bg-[#D97777]/15 border border-[#F2D9D3] text-[#C45050] font-bold px-4 py-2.5 rounded-full text-xs transition-all cursor-pointer ml-auto"
+                      >
+                        {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{isCopied ? 'Đã sao chép' : 'Copy SKILL.md'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Modal Xem & Tải cấu hình SKILL.md */}
+          {activeSkillDetail && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+              <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative my-8 shadow-2xl border border-[#F2D9D3] space-y-5">
+                <button
+                  onClick={() => setActiveSkillDetail(null)}
+                  className="absolute top-5 right-5 p-2 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                <div className="pr-10 space-y-2">
+                  <span className="inline-block bg-[#FFF0ED] text-[#C45050] border border-[#D97777]/40 text-xs font-black px-3 py-1 rounded-full">
+                    {activeSkillDetail.badge} • {activeSkillDetail.category}
+                  </span>
+                  <h3 className="text-2xl font-black text-[#0A0317]">{activeSkillDetail.title}</h3>
+                  <p className="text-sm text-[#5E4E56] leading-relaxed">{activeSkillDetail.summary}</p>
+                </div>
+
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#C45050] mb-2">
+                    Nội dung tệp cấu hình ({activeSkillDetail.id}.md)
+                  </div>
+                  <pre className="bg-[#0A0317] text-slate-100 rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto max-h-64 whitespace-pre-wrap font-mono border border-white/10">
+                    {activeSkillDetail.markdownContent}
+                  </pre>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F2D9D3]/70">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => handleCopySkill(activeSkillDetail)}
+                      className="inline-flex items-center gap-1.5 bg-[#FFF0ED] hover:bg-[#D97777]/15 border border-[#F2D9D3] text-[#C45050] font-bold px-4 py-2.5 rounded-full text-xs cursor-pointer"
+                    >
+                      {copiedSkillId === activeSkillDetail.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      <span>{copiedSkillId === activeSkillDetail.id ? 'Đã sao chép ✓' : 'Sao chép SKILL.md'}</span>
+                    </button>
+                    <button
+                      onClick={() => handleDownloadSkillFile(activeSkillDetail)}
+                      className="inline-flex items-center gap-1.5 bg-[#0A0317] hover:bg-[#1a0b36] text-white font-bold px-4 py-2.5 rounded-full text-xs cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-[#FF914D]" />
+                      <span>Tải file .md</span>
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      const s = activeSkillDetail;
+                      setActiveSkillDetail(null);
+                      handleRunSkill(s);
+                    }}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-bold px-6 py-2.5 rounded-full text-xs sm:text-sm shadow-md cursor-pointer"
+                  >
+                    <Zap className="w-4 h-4" />
+                    <span>Chạy Skill Ngay</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 6. CÁC TAB KHÓA HỌC, TIN TỨC, CỘNG ĐỒNG                                   */}
       {/* ========================================================================= */}
       {currentTab === 'courses' && (
         <div className="bg-[#FFF8F6] min-h-[85vh] py-12">
@@ -3692,6 +4021,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <li><button onClick={() => setCurrentTab('blog')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Xây dựng nhân hiệu</button></li>
                   <li><button onClick={() => setCurrentTab('courses')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Khóa học trực tuyến</button></li>
                   <li><button onClick={() => setCurrentTab('tools')} className="hover:text-[#FF914D] transition-colors cursor-pointer">AI &amp; Công cụ số</button></li>
+                  <li><button onClick={() => setCurrentTab('skills')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Bộ SKILL AI Agent</button></li>
                 </ul>
               </div>
 
