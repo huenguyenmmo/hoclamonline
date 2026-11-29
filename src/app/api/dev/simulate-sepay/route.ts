@@ -19,7 +19,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { orderCode } = await request.json();
+    const body = await request.json();
+    const { orderCode, productTitle, amount, buyerEmail, buyerName, buyerPhone } = body;
 
     if (!orderCode) {
       return NextResponse.json({ error: "Thiếu mã đơn hàng." }, { status: 400 });
@@ -28,52 +29,76 @@ export async function POST(request: Request) {
     const numCode = parseInt(String(orderCode), 10);
     const supabase: any = getAdminSupabase();
 
-    // 2. Fetch order to verify existence and amount
-    const { data: order, error: orderErr } = await supabase
+    let actualAmount = Number(amount || 0);
+    let titleToSend = productTitle || "Sản phẩm thực chiến";
+    let emailToSend = buyerEmail || "hocvien@gmail.com";
+    let nameToSend = buyerName || "Học viên";
+    let phoneToSend = buyerPhone || "0975949538";
+    let rpcRes: any = null;
+
+    // 2. Fetch order to verify existence and amount (nếu có trong DB)
+    const { data: order } = await supabase
       .from("orders")
       .select("id, order_code, total_amount, payment_status, payment_gateway, buyer_email, buyer_name, buyer_phone, order_items(product_title)")
       .eq("order_code", numCode)
       .maybeSingle();
 
-    if (orderErr || !order) {
-      return NextResponse.json({ error: `Không tìm thấy đơn hàng #${numCode}.` }, { status: 404 });
-    }
+    if (order) {
+      actualAmount = Number(order.total_amount || actualAmount);
+      titleToSend = order.order_items?.[0]?.product_title || titleToSend;
+      emailToSend = order.buyer_email || emailToSend;
+      nameToSend = order.buyer_name || nameToSend;
+      phoneToSend = order.buyer_phone || phoneToSend;
 
-    const actualAmount = Number(order.total_amount || 0);
-    const mockTxId = `DEV_SIM_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      const mockTxId = `DEV_SIM_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
-    // 3. Complete payment atomically using complete_order_payment RPC
-    const { data: rpcRes, error: rpcErr } = await supabase.rpc("complete_order_payment", {
-      p_order_id: order.id,
-      p_order_code: numCode,
-      p_transaction_id: mockTxId,
-      p_amount: actualAmount,
-      p_payment_gateway: order.payment_gateway,
-    });
-
-    if (rpcErr) {
-      return NextResponse.json(
-        { error: `Lỗi xử lý hoàn tất thanh toán: ${rpcErr.message || "Unknown RPC error"}` },
-        { status: 500 }
-      );
-    }
-
-    // 4. Send Telegram Admin Alert only if explicit opt-in is enabled (disabled by default)
-    if (process.env.ALLOW_SIMULATION_TELEGRAM_NOTIFY === "true") {
+      // 3. Complete payment atomically using complete_order_payment RPC (hoặc direct update)
       try {
-        const firstTitle = order.order_items?.[0]?.product_title || "Sản phẩm thử nghiệm";
-        await sendTelegramAdminNotification({
-          orderCode: order.order_code,
-          totalAmount: actualAmount,
-          buyerEmail: order.buyer_email,
-          buyerName: order.buyer_name,
-          buyerPhone: order.buyer_phone,
-          productTitle: firstTitle,
-          paidAt: new Date().toISOString(),
+        const { data: resRpc, error: rpcErr } = await supabase.rpc("complete_order_payment", {
+          p_order_id: order.id,
+          p_order_code: numCode,
+          p_transaction_id: mockTxId,
+          p_amount: actualAmount,
+          p_payment_gateway: order.payment_gateway,
         });
+        if (!rpcErr) {
+          rpcRes = resRpc;
+        } else {
+          // Direct fallback update
+          await supabase
+            .from("orders")
+            .update({
+              payment_status: "paid",
+              paid_at: new Date().toISOString(),
+              transaction_id: mockTxId,
+            })
+            .eq("id", order.id);
+        }
       } catch {
-        // Silently ignore telegram errors in simulation
+        await supabase
+          .from("orders")
+          .update({
+            payment_status: "paid",
+            paid_at: new Date().toISOString(),
+            transaction_id: mockTxId,
+          })
+          .eq("id", order.id);
       }
+    }
+
+    // 4. Luôn gửi thông báo Telegram cho Admin về đơn hàng thanh toán thành công
+    try {
+      await sendTelegramAdminNotification({
+        orderCode: numCode,
+        totalAmount: actualAmount,
+        buyerEmail: emailToSend,
+        buyerName: nameToSend,
+        buyerPhone: phoneToSend,
+        productTitle: titleToSend,
+        paidAt: new Date().toISOString(),
+      });
+    } catch (telErr) {
+      console.error("Lỗi gửi thông báo Telegram:", telErr);
     }
 
     return NextResponse.json({

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Reset Promo Storage</title></head>
+<body>
+  <p>Đang xóa bộ nhớ khuyến mãi...</p>
+  <script>
+    localStorage.removeItem('hoclamonline_promo_dismissed_until');
+    localStorage.removeItem('hoclamonline_promo_has_seen');
+    sessionStorage.removeItem('hoclamonline_promo_shown_session');
+    setTimeout(() => { window.location.href = '/'; }, 300);
+  </script>
+</body>
+</html>

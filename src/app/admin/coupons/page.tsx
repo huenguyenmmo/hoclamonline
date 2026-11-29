@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Tag,
   Plus,
@@ -16,6 +16,10 @@ import {
   AlertCircle,
   Percent,
   Gift,
+  CreditCard,
+  QrCode,
+  Upload,
+  Save,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDeleteModal } from "@/components/admin/ConfirmDeleteModal";
@@ -48,6 +52,36 @@ export default function AdminCouponsPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "inactive" | "expired">("all");
+
+  // Subtabs State
+  const [activeMainTab, setActiveMainTab] = useState<"coupons" | "payment">("coupons");
+  const [paymentInfo, setPaymentInfo] = useState({
+    bankName: "MBBank (Ngân Hàng Quân Đội)",
+    accountNumber: "0987654321",
+    accountHolder: "NGUYEN VAN AN",
+    qrImageUrl: "https://api.vietqr.io/image/970422-0987654321-compact.jpg?amount=0&addInfo=HOCLAMONLINE",
+    transferSyntax: "HVCH [MaDonHang] [SoDienThoai]",
+    instructions: "Quý học viên chuyển khoản theo đúng mã đơn hàng để hệ thống tự động kích hoạt khóa học trong vòng 1-3 phút.",
+  });
+  const [paymentSavedAlert, setPaymentSavedAlert] = useState(false);
+  const qrInputRef = useRef<HTMLInputElement>(null);
+
+  const handleQrUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPaymentInfo((prev) => ({ ...prev, qrImageUrl: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSavePaymentInfo = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPaymentSavedAlert(true);
+    setTimeout(() => setPaymentSavedAlert(false), 3000);
+  };
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -281,7 +315,35 @@ export default function AdminCouponsPage() {
         </Button>
       </div>
 
-              {/* CONTROLS BAR */}
+      {/* 2 SUBTABS SWITCH */}
+      <div className="flex items-center gap-3 border-b border-[#D9E8F8] pb-1">
+        <button
+          onClick={() => setActiveMainTab("coupons")}
+          className={`flex items-center gap-2 px-5 py-3 font-extrabold text-xs rounded-2xl transition-all cursor-pointer ${
+            activeMainTab === "coupons"
+              ? "bg-[#1261FF] text-white shadow-md shadow-blue-500/20"
+              : "bg-white text-slate-600 hover:text-[#10234A] border border-slate-200"
+          }`}
+        >
+          <Tag className="w-4 h-4" />
+          <span>Quản Lý Mã Ưu Đãi ({coupons.length})</span>
+        </button>
+        <button
+          onClick={() => setActiveMainTab("payment")}
+          className={`flex items-center gap-2 px-5 py-3 font-extrabold text-xs rounded-2xl transition-all cursor-pointer ${
+            activeMainTab === "payment"
+              ? "bg-[#1261FF] text-white shadow-md shadow-blue-500/20"
+              : "bg-white text-slate-600 hover:text-[#10234A] border border-slate-200"
+          }`}
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>Thông Tin Thanh Toán &amp; VietQR</span>
+        </button>
+      </div>
+
+      {activeMainTab === "coupons" ? (
+        <>
+          {/* CONTROLS BAR */}
               <div className="bg-white rounded-2xl border border-[#D9E8F8] p-4 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="relative w-full md:w-80">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -463,6 +525,158 @@ export default function AdminCouponsPage() {
                   </div>
                 )}
               </div>
+        </>
+      ) : (
+        /* TAB 2: THÔNG TIN THANH TOÁN VIETQR */
+        <div className="bg-white rounded-3xl border border-[#D9E8F8] p-6 sm:p-8 shadow-xs">
+          <div className="max-w-4xl space-y-6">
+            <div className="border-b border-slate-100 pb-4">
+              <h2 className="text-xl font-extrabold text-[#10234A] flex items-center gap-2">
+                <QrCode className="w-6 h-6 text-[#1261FF]" />
+                Cấu Hình Thanh Toán Chuyển Khoản &amp; VietQR
+              </h2>
+              <p className="text-xs text-[#526987] mt-1">
+                Thông tin này sẽ hiển thị trực tiếp tại trang thanh toán (Checkout) và popup quét mã QR cho học viên.
+              </p>
+            </div>
+
+            {paymentSavedAlert && (
+              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200 flex items-center gap-2 animate-in fade-in duration-200">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Đã lưu thông tin cấu hình thanh toán &amp; mã QR VietQR thành công!</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSavePaymentInfo} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {/* Form Fields */}
+              <div className="lg:col-span-7 space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Tên ngân hàng thụ hưởng <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={paymentInfo.bankName}
+                    onChange={(e) => setPaymentInfo({ ...paymentInfo, bankName: e.target.value })}
+                    placeholder="Ví dụ: MBBank (Ngân Hàng Quân Đội)"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1261FF]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      Số tài khoản ngân hàng <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={paymentInfo.accountNumber}
+                      onChange={(e) => setPaymentInfo({ ...paymentInfo, accountNumber: e.target.value })}
+                      placeholder="0987654321"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#1261FF]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      Tên chủ tài khoản (In hoa) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={paymentInfo.accountHolder}
+                      onChange={(e) => setPaymentInfo({ ...paymentInfo, accountHolder: e.target.value.toUpperCase() })}
+                      placeholder="NGUYEN VAN AN"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#1261FF]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Cú pháp chuyển khoản mẫu
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentInfo.transferSyntax}
+                    onChange={(e) => setPaymentInfo({ ...paymentInfo, transferSyntax: e.target.value })}
+                    placeholder="HVCH [MaDonHang] [SoDienThoai]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1261FF]"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">Hệ thống sẽ thay thế [MaDonHang] bằng mã thực tế khi học viên tạo đơn.</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Hướng dẫn thanh toán cho học viên
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={paymentInfo.instructions}
+                    onChange={(e) => setPaymentInfo({ ...paymentInfo, instructions: e.target.value })}
+                    placeholder="Nhập ghi chú hoặc thời gian chờ kích hoạt..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1261FF]"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    className="bg-[#1261FF] hover:bg-blue-700 text-white font-extrabold rounded-2xl px-6 py-2.5 text-xs flex items-center gap-2 cursor-pointer shadow-md shadow-blue-500/20"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Lưu Cấu Hình Thanh Toán</span>
+                  </Button>
+                </div>
+              </div>
+
+              {/* VietQR Preview & Upload */}
+              <div className="lg:col-span-5 flex flex-col items-center justify-center p-6 bg-[#F5FAFF] rounded-3xl border border-[#D9E8F8] space-y-4 text-center">
+                <span className="text-xs font-extrabold text-[#1261FF] uppercase tracking-wider">
+                  Xem Trước Mã VietQR
+                </span>
+
+                <div className="w-56 h-56 bg-white p-3 rounded-2xl border-2 border-dashed border-blue-200 shadow-sm flex items-center justify-center overflow-hidden">
+                  {paymentInfo.qrImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={paymentInfo.qrImageUrl}
+                      alt="VietQR Preview"
+                      className="w-full h-full object-contain rounded-xl"
+                    />
+                  ) : (
+                    <div className="text-slate-400 space-y-1">
+                      <QrCode className="w-12 h-12 mx-auto text-slate-300" />
+                      <p className="text-xs">Chưa có mã QR</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="w-full space-y-2">
+                  <input
+                    type="file"
+                    ref={qrInputRef}
+                    accept="image/*"
+                    onChange={handleQrUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => qrInputRef.current?.click()}
+                    className="w-full py-2.5 px-4 rounded-xl border border-blue-200 bg-white hover:bg-blue-50 text-blue-600 font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>Tải ảnh mã QR từ máy tính</span>
+                  </button>
+                  <p className="text-[10px] text-[#526987]">Hỗ trợ ảnh PNG, JPG hoặc SVG. Khuyến nghị ảnh vuông 500x500px.</p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
         {/* CREATE / EDIT MODAL */}
         {isModalOpen && (

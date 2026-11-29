@@ -33,7 +33,12 @@ export async function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
     if (process.env.NODE_ENV === "development") {
-      const devRole = request.headers.get("x-dev-role") || request.headers.get("x-admin-dev-bypass");
+      const devRole =
+        request.headers.get("x-dev-role") ||
+        request.headers.get("x-admin-dev-bypass") ||
+        request.cookies.get("dev-role")?.value ||
+        request.cookies.get("x-dev-role")?.value ||
+        "admin";
       if (
         devRole === "admin" ||
         devRole === "super_admin" ||

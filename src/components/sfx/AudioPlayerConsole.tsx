@@ -80,10 +80,10 @@ export function AudioPlayerConsole({
   return (
     <section
       aria-label="Trình phát âm thanh trung tâm"
-      className="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden"
+      className="bg-white rounded-3xl border border-[#F2D9D3] shadow-[0_12px_34px_-16px_rgba(17,24,39,0.12)] overflow-hidden"
     >
       {/* Top thin brand stripe */}
-      <div className="h-1 bg-gradient-to-r from-[#0C4E80] via-[#F28A24] to-amber-400" />
+      <div className="h-1 bg-gradient-to-r from-[#FF914D] via-[#C45050] to-[#FF914D]" />
 
       <div className="p-4 sm:p-6 space-y-4 min-w-0">
         <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-5 min-w-0">
@@ -106,7 +106,7 @@ export function AudioPlayerConsole({
               title={isPlaying ? 'Tạm dừng' : 'Phát âm thanh'}
               className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-md transition-all cursor-pointer shrink-0 ${
                 hasAudio
-                  ? 'bg-[#F28A24] hover:bg-[#d9771a] hover:scale-105 shadow-orange-500/25'
+                  ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 hover:scale-105 shadow-[0_10px_24px_-6px_rgba(196,80,80,0.5)]'
                   : 'bg-slate-300 cursor-not-allowed'
               }`}
             >
@@ -127,7 +127,7 @@ export function AudioPlayerConsole({
               {currentSound ? (
                 <>
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#0C4E80]/10 text-[#0C4E80]">
+                    <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-orange-50 text-[#FF914D] border border-orange-200">
                       {currentSound.id}
                     </span>
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600">
@@ -148,7 +148,7 @@ export function AudioPlayerConsole({
                 </>
               ) : (
                 <div className="flex items-center gap-2 text-slate-500">
-                  <Music2 className="w-5 h-5 text-[#F28A24]" />
+                  <Music2 className="w-5 h-5 text-[#FF914D]" />
                   <div>
                     <p className="text-sm font-bold text-slate-800">Chưa chọn hiệu ứng</p>
                     <p className="text-xs text-slate-400">Nhấn vào âm thanh bất kỳ để phát thử</p>
@@ -181,7 +181,7 @@ export function AudioPlayerConsole({
                       style={{ height: `${heightPct}%` }}
                       className={`w-full max-w-[6px] rounded-full transition-colors duration-150 ${
                         isActive
-                          ? 'bg-[#F28A24]'
+                          ? 'bg-[#FF914D]'
                           : hasAudio
                             ? 'bg-slate-300 group-hover:bg-orange-300'
                             : 'bg-slate-200'
@@ -205,7 +205,7 @@ export function AudioPlayerConsole({
                 disabled={!hasAudio || effectiveDuration <= 0}
                 onChange={(e) => onSeek(parseFloat(e.target.value))}
                 aria-label="Thanh tiến trình âm thanh"
-                className="flex-1 h-1.5 accent-[#F28A24] cursor-pointer disabled:opacity-40"
+                className="flex-1 h-1.5 accent-[#FF914D] cursor-pointer disabled:opacity-40"
               />
               <span className="text-[11px] font-mono font-semibold text-slate-500 w-12 text-right shrink-0">
                 {effectiveDuration > 0 ? formatClock(effectiveDuration) : '--:--'}
@@ -224,7 +224,7 @@ export function AudioPlayerConsole({
                   onClick={() => onChangeRate(rate)}
                   className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     playbackRate === rate
-                      ? 'bg-white text-[#F28A24] shadow-xs'
+                      ? 'bg-white text-[#FF914D] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -266,7 +266,7 @@ export function AudioPlayerConsole({
                 value={isMuted ? 0 : volume}
                 onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
                 aria-label="Điều chỉnh âm lượng"
-                className="w-16 sm:w-20 h-1.5 accent-[#0C4E80] cursor-pointer"
+                className="w-16 sm:w-20 h-1.5 accent-[#FF914D] cursor-pointer"
               />
             </div>
 
@@ -294,7 +294,7 @@ export function AudioPlayerConsole({
                 disabled={!hasAudio}
                 className={`px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer ${
                   hasAudio
-                    ? 'bg-[#0C4E80] hover:bg-[#093b63] text-white'
+                    ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white'
                     : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                 }`}
               >

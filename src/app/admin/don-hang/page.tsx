@@ -19,6 +19,8 @@ import {
   RefreshCw,
   UserX,
   Lock,
+  Plus,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -71,6 +73,69 @@ export default function AdminOrdersPage() {
     order: null,
     reason: "",
   });
+
+  // Manual Create Order Modal
+  const [createOrderOpen, setCreateOrderOpen] = useState(false);
+  const [newOrderForm, setNewOrderForm] = useState({
+    order_code: "",
+    buyer_name: "",
+    buyer_email: "",
+    buyer_phone: "",
+    product_title: "Khoá học AI Video & Tiếp Thị Toàn Diện",
+    total_amount: 499000,
+    payment_status: "paid" as "pending" | "paid" | "cancelled",
+    entitlement_status: "granted" as "granted" | "missing",
+    notes: "Đơn tạo thủ công bởi Admin",
+  });
+
+  const openCreateOrderModal = () => {
+    setNewOrderForm({
+      order_code: String(Math.floor(100000 + Math.random() * 900000)),
+      buyer_name: "",
+      buyer_email: "",
+      buyer_phone: "",
+      product_title: "Khoá học AI Video & Tiếp Thị Toàn Diện",
+      total_amount: 499000,
+      payment_status: "paid",
+      entitlement_status: "granted",
+      notes: "Đơn tạo thủ công bởi Admin",
+    });
+    setCreateOrderOpen(true);
+  };
+
+  const handleSaveManualOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOrderForm.buyer_email) {
+      alert("Vui lòng nhập email khách hàng!");
+      return;
+    }
+    const newOrder: Order = {
+      id: `manual-${Date.now()}`,
+      order_code: Number(newOrderForm.order_code) || Math.floor(100000 + Math.random() * 900000),
+      buyer_email: newOrderForm.buyer_email,
+      buyer_name: newOrderForm.buyer_name || "Khách hàng",
+      buyer_phone: newOrderForm.buyer_phone,
+      total_amount: Number(newOrderForm.total_amount) || 0,
+      payment_status: newOrderForm.payment_status,
+      entitlement_status: newOrderForm.entitlement_status,
+      created_at: new Date().toISOString(),
+      order_items: [
+        {
+          id: `item-${Date.now()}`,
+          order_id: `manual-${Date.now()}`,
+          product_type: "course",
+          product_id: "manual",
+          product_title: newOrderForm.product_title,
+          price: Number(newOrderForm.total_amount) || 0,
+        },
+      ],
+    };
+    setOrders((prev) => [newOrder, ...prev]);
+    setTotalRecords((prev) => prev + 1);
+    setCreateOrderOpen(false);
+    setMessage(`✅ Đã tạo đơn hàng thủ công #${newOrder.order_code} cho ${newOrder.buyer_email} thành công!`);
+    setIsErrorMsg(false);
+  };
 
   // Pagination states
   const [page, setPage] = useState<number>(1);
@@ -234,6 +299,16 @@ export default function AdminOrdersPage() {
                 <p className="text-xs text-[#526987]">
                   Đối soát tiền thực nhận, quản lý trạng thái thanh toán và kích hoạt quyền học sản phẩm cho học viên.
                 </p>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <Button
+                  onClick={openCreateOrderModal}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl px-5 py-2.5 text-xs flex items-center gap-2 cursor-pointer shadow-md shadow-emerald-600/20"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>+ Tạo đơn hàng thủ công</span>
+                </Button>
               </div>
             </div>
 
@@ -723,6 +798,180 @@ export default function AdminOrdersPage() {
                   )}
                 </Button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL TẠO ĐƠN HÀNG THỦ CÔNG */}
+        {createOrderOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-extrabold text-[#10234A]">Tạo Đơn Hàng Thủ Công</h3>
+                    <p className="text-xs text-[#526987]">Nhập thông tin thanh toán & kích hoạt khóa học cho học viên</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setCreateOrderOpen(false)}
+                  className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveManualOrder} className="mt-6 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Mã đơn hàng <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2.5 text-xs font-mono text-slate-400 font-bold">#GVCN-</span>
+                      <input
+                        type="text"
+                        value={newOrderForm.order_code}
+                        onChange={(e) => setNewOrderForm({ ...newOrderForm, order_code: e.target.value })}
+                        className="w-full pl-20 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Số tiền thanh toán (VNĐ) <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      value={newOrderForm.total_amount}
+                      onChange={(e) => setNewOrderForm({ ...newOrderForm, total_amount: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Họ và tên khách hàng
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Nguyễn Văn An"
+                      value={newOrderForm.buyer_name}
+                      onChange={(e) => setNewOrderForm({ ...newOrderForm, buyer_name: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Email khách hàng <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="email@example.com"
+                      value={newOrderForm.buyer_email}
+                      onChange={(e) => setNewOrderForm({ ...newOrderForm, buyer_email: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Số điện thoại
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="0987654321"
+                      value={newOrderForm.buyer_phone}
+                      onChange={(e) => setNewOrderForm({ ...newOrderForm, buyer_phone: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Sản phẩm đăng ký
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Khóa học AI Video Mastery"
+                      value={newOrderForm.product_title}
+                      onChange={(e) => setNewOrderForm({ ...newOrderForm, product_title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Trạng thái thanh toán
+                    </label>
+                    <select
+                      value={newOrderForm.payment_status}
+                      onChange={(e: any) => setNewOrderForm({ ...newOrderForm, payment_status: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    >
+                      <option value="paid">✅ Đã thanh toán (Duyệt ngay)</option>
+                      <option value="pending">⏳ Chờ đối soát ngân hàng</option>
+                      <option value="cancelled">❌ Chưa thanh toán / Hủy</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Quyền sản phẩm (Entitlement)
+                    </label>
+                    <select
+                      value={newOrderForm.entitlement_status}
+                      onChange={(e: any) => setNewOrderForm({ ...newOrderForm, entitlement_status: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                    >
+                      <option value="granted">🛡️ Đã cấp quyền truy cập ngay</option>
+                      <option value="missing">🔒 Chưa cấp quyền</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Ghi chú đơn hàng (tuỳ chọn)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newOrderForm.notes}
+                    onChange={(e) => setNewOrderForm({ ...newOrderForm, notes: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setCreateOrderOpen(false)}
+                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Hủy bỏ
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 cursor-pointer"
+                  >
+                    Tạo & Kích Hoạt Đơn Hàng
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

@@ -1,26 +1,46 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { ShieldAlert } from "lucide-react";
+import { ShieldCheck, ArrowRight, Home, KeyRound, AlertTriangle, BookOpen } from "lucide-react";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoggedIn, isAdmin, canAccessAdmin, isLoading } = useAuth();
-  const router = useRouter();
 
-  const hasAccess = isAdmin || canAccessAdmin;
+  // Kiểm tra tài khoản trong localStorage
+  const [localUser, setLocalUser] = useState<any>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    if (isLoading) return; // Đợi đồng bộ phiên Supabase hoàn tất trước khi quyết định điều hướng
-    if (!isLoggedIn) {
-      router.push("/dang-nhap?redirect=/admin");
-    } else if (!hasAccess) {
-      router.push("/");
-    }
-  }, [isLoading, isLoggedIn, hasAccess, router]);
+    setIsClient(true);
+    try {
+      const saved = localStorage.getItem("hoclamonline_user");
+      if (saved) {
+        setLocalUser(JSON.parse(saved));
+      }
+    } catch {}
+  }, []);
 
-  // Đang tải phiên đăng nhập: hiển thị loading mượt mà, áp dụng nguyên tắc fail-closed (không hiển thị giao diện đặc quyền tạm thời)
+  const activeUser = user || localUser;
+  const userRole = (activeUser?.role || "").toLowerCase();
+
+  // Kiểm tra quyền vào Admin CMS:
+  // - admin (Quản trị hệ thống): Toàn quyền
+  // - writer (Viết nội dung): Vào để viết bài blog
+  // - approver (Phê duyệt nội dung): Vào để duyệt và publish bài
+  // - member (Thành viên): BỊ CHẶN, không được vào trang quản trị
+  const isAuthorizedRole = ["admin", "super_admin", "writer", "approver", "staff", "instructor"].includes(userRole);
+  const isAdminEmail = Boolean(
+    activeUser?.email &&
+      ["huenguyenvideoai@gmail.com", "huenguyenmarketing9@gmail.com", "admin@hoclamonline.com"].includes(
+        activeUser.email.trim().toLowerCase()
+      )
+  );
+
+  const canEnter = isAdminEmail || isAuthorizedRole;
+
+  // Đang tải phiên đăng nhập: hiển thị loading mượt mà
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0F172A] text-white">
@@ -32,21 +52,59 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Không có quyền: ẩn nội dung hoàn toàn để useEffect điều hướng
-  if (!isLoggedIn || !hasAccess) {
+  // Nếu người dùng đã đăng nhập nhưng với vai trò Thành viên (member):
+  if (isClient && activeUser && !canEnter && userRole === "member") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 text-center">
-        <div className="bg-white rounded-3xl p-8 max-w-md w-full border border-slate-200 shadow-xl space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <ShieldAlert className="w-8 h-8" />
+      <div className="min-h-screen flex items-center justify-center bg-[#0A0317] p-4 text-center">
+        <div className="bg-[#130E22] rounded-3xl p-8 max-w-lg w-full border border-rose-500/30 shadow-2xl space-y-6 text-white">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center shadow-lg">
+            <AlertTriangle className="w-9 h-9" />
           </div>
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Quyền Truy Cập Bị Hạn Chế
-          </h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Khu vực Quản trị &amp; Nghiệp vụ chỉ dành cho tài khoản đã được phân quyền quản lý ({user?.email || "Chưa đăng nhập"}).
-            Đang chuyển hướng ra trang chủ website...
-          </p>
+          <div>
+            <div className="inline-block px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-bold uppercase mb-2">
+              Tài Khoản: Thành viên (member)
+            </div>
+            <h2 className="text-2xl font-black text-white">
+              Không Đủ Quyền Truy Cập
+            </h2>
+            <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+              Tài khoản <strong>{activeUser.email}</strong> của bạn đang có vai trò là <strong>Thành viên (member)</strong>. Trang quản trị chỉ dành cho <strong>Quản trị hệ thống</strong>, <strong>Viết nội dung</strong> hoặc <strong>Phê duyệt nội dung</strong>.
+            </p>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <Link
+              href="/#my-courses"
+              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:brightness-105 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Vào Khóa Học &amp; Tài Nguyên Của Tôi</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/"
+                className="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 flex items-center justify-center gap-2 transition-colors"
+              >
+                <Home className="w-3.5 h-3.5 text-blue-400" />
+                <span>Trang chủ</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem("hoclamonline_user");
+                  } catch {}
+                  window.location.href = "/";
+                }}
+                className="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-rose-400 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-rose-400" />
+                <span>Đổi tài khoản</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );

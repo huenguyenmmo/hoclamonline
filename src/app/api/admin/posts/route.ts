@@ -1,24 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { Database } from "@/types/database.types";
+import { getAdminSupabase } from "@/lib/supabase/server-admin";
 import { verifyAdminAuth } from "@/lib/admin-auth";
 import { revalidatePath } from "next/cache";
-
-function getAdminSupabase() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const serviceRoleKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "";
-
-  return createClient<Database>(supabaseUrl, serviceRoleKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
-}
 
 function revalidatePostPaths(slug?: string) {
   try {
@@ -36,13 +20,41 @@ function revalidatePostPaths(slug?: string) {
 export async function GET() {
   try {
     const supabase = getAdminSupabase();
-    const { data, error } = await supabase
-      .from("posts")
+    const { data, error } = await (supabase.from("blog_posts" as any) as any)
       .select("*")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-    return NextResponse.json({ data });
+
+    const formattedPosts = (data || []).map((p: any) => {
+      let cover = p.cover_image || "/images/blog-video-automation.jpg";
+      if (cover.includes("tool-script-hook-3s.jpg")) cover = "/images/agent-2-copywriter.jpg";
+      if (cover.includes("tool-karaoke-sub-glow.jpg")) cover = "/images/slide-ai-video-creator.jpg";
+
+      return {
+        id: p.slug || p.id,
+        db_id: p.id,
+        slug: p.slug,
+        title: p.title,
+        summary: p.summary || "",
+        excerpt: p.summary || "",
+        content: p.content || "",
+        image: cover,
+        thumbnail: cover,
+        cover_image: cover,
+        category: p.category || "Bản tin AI",
+        tags: Array.isArray(p.tags) ? p.tags.join(", ") : (p.tags || "#AI, #Video"),
+        author: p.author_name || "Huệ Nguyễn AI",
+        author_avatar: p.author_avatar || "/images/hue-nguyen-portrait.jpg",
+        date: p.published_at ? new Date(p.published_at).toLocaleDateString("vi-VN") : "14/11/2026",
+        is_published: p.is_published !== false,
+        seoKeyword: p.tags?.[0] || "AI Video",
+        created_at: p.created_at,
+        updated_at: p.updated_at,
+      };
+    });
+
+    return NextResponse.json({ success: true, posts: formattedPosts, data: formattedPosts });
   } catch (err: unknown) {
     const e = err as any;
     return NextResponse.json({ error: e?.message || "Không tải được danh sách bài viết." }, { status: 500 });
@@ -66,50 +78,98 @@ async function savePost(request: Request, updating: boolean) {
     const post = await request.json();
     const db = getAdminSupabase();
 
-    if (!post.title?.trim() || !post.slug?.trim() || !post.content?.trim()) {
-      return NextResponse.json({ error: "Vui lòng nhập tiêu đề, slug và nội dung bài viết." }, { status: 400 });
+    const title = post.title?.trim();
+    const slug = (post.slug || post.id || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    if (!title || !post.content?.trim()) {
+      return NextResponse.json({ error: "Vui lòng nhập tiêu đề và nội dung bài viết." }, { status: 400 });
     }
 
-    const slug = post.slug.trim();
+    const tagsArray = typeof post.tags === "string"
+      ? post.tags.split(",").map((t: string) => t.trim()).filter(Boolean)
+      : Array.isArray(post.tags) ? post.tags : ["#AI", "#Video"];
 
-    // Slug uniqueness check
-    if (!updating) {
-      const { data: existing } = await db.from("posts").select("id").eq("slug", slug).maybeSingle();
-      if (existing) {
-        return NextResponse.json({ error: "Slug bài viết đã tồn tại. Vui lòng chọn slug khác." }, { status: 400 });
-      }
-    } else {
-      if (!post.id) {
-        return NextResponse.json({ error: "Thiếu ID bài viết cần cập nhật." }, { status: 400 });
-      }
-      const { data: existing } = await db.from("posts").select("id").eq("slug", slug).neq("id", post.id).maybeSingle();
-      if (existing) {
-        return NextResponse.json({ error: "Slug bài viết đã tồn tại. Vui lòng chọn slug khác." }, { status: 400 });
-      }
-    }
-
-    const payload = {
-      title: post.title.trim(),
-      slug,
-      summary: post.summary?.trim() || "",
+    const payload: any = {
+      title,
+      slug: slug || `bai-viet-${Date.now()}`,
+      summary: post.summary?.trim() || post.excerpt?.trim() || "",
       content: post.content,
-      thumbnail_url: post.thumbnail_url || null,
-      category: post.category || "tin-tuc-giao-duc",
+      cover_image: post.thumbnail || post.cover_image || "/images/blog-video-automation.jpg",
+      category: post.category || "Bản tin AI",
+      tags: tagsArray,
+      author_name: post.author || post.author_name || "Huệ Nguyễn",
+      author_avatar: post.author_avatar || "/images/hue-nguyen-portrait.jpg",
       is_published: post.is_published !== false,
+      published_at: post.published_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    const table = db.from("posts") as any;
-    const query = updating ? table.update(payload).eq("id", post.id) : table.insert([payload]);
-    const { data, error } = await query.select().single();
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    let targetId = post.db_id || post.id;
+    let existing: any = null;
 
-    if (error) throw error;
+    if (targetId && UUID_REGEX.test(targetId)) {
+      const { data } = await (db.from("blog_posts" as any) as any).select("id").eq("id", targetId).maybeSingle();
+      existing = data;
+    }
+    if (!existing && payload.slug) {
+      const { data } = await (db.from("blog_posts" as any) as any).select("id").eq("slug", payload.slug).maybeSingle();
+      existing = data;
+    }
+    if (!existing && targetId) {
+      const { data } = await (db.from("blog_posts" as any) as any).select("id").eq("slug", targetId).maybeSingle();
+      existing = data;
+    }
 
-    revalidatePostPaths(slug);
-    return NextResponse.json({ success: true, data });
+    let saved: any = null;
+    if (existing) {
+      const { data: updated, error: updErr } = await (db.from("blog_posts" as any) as any)
+        .update(payload)
+        .eq("id", existing.id)
+        .select()
+        .single();
+      if (updErr) throw updErr;
+      saved = updated;
+    } else {
+      const { data: inserted, error: insErr } = await (db.from("blog_posts" as any) as any)
+        .insert([payload])
+        .select()
+        .single();
+      if (insErr) throw insErr;
+      saved = inserted;
+    }
+
+    revalidatePostPaths(saved.slug);
+
+    return NextResponse.json({
+      success: true,
+      post: {
+        id: saved.slug || saved.id,
+        db_id: saved.id,
+        slug: saved.slug,
+        title: saved.title,
+        summary: saved.summary,
+        excerpt: saved.summary,
+        content: saved.content,
+        image: saved.cover_image,
+        thumbnail: saved.cover_image,
+        cover_image: saved.cover_image,
+        category: saved.category,
+        tags: Array.isArray(saved.tags) ? saved.tags.join(", ") : saved.tags,
+        author: saved.author_name,
+        date: saved.published_at ? new Date(saved.published_at).toLocaleDateString("vi-VN") : "14/11/2026",
+        is_published: saved.is_published,
+        created_at: saved.created_at,
+        updated_at: saved.updated_at,
+      },
+    });
   } catch (err: unknown) {
     const e = err as any;
-    const msg = e?.code === "23505" ? "Slug bài viết đã tồn tại. Vui lòng chọn slug khác." : e?.message || "Không lưu được bài viết.";
+    const msg = e?.code === "23505" ? "Slug bài viết đã tồn tại." : e?.message || "Không lưu được bài viết.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
@@ -124,13 +184,30 @@ export async function DELETE(request: Request) {
     if (!id) return NextResponse.json({ error: "Thiếu id bài viết." }, { status: 400 });
 
     const supabase = getAdminSupabase();
-    const { data: target } = await supabase.from("posts").select("slug").eq("id", id).maybeSingle();
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    const { error } = await supabase.from("posts").delete().eq("id", id);
+    let target: any = null;
+    if (UUID_REGEX.test(id)) {
+      const { data } = await (supabase.from("blog_posts" as any) as any).select("id, slug, title").eq("id", id).maybeSingle();
+      target = data;
+    }
+    if (!target) {
+      const { data } = await (supabase.from("blog_posts" as any) as any).select("id, slug, title").eq("slug", id).maybeSingle();
+      target = data;
+    }
+
+    if (!target) {
+      return NextResponse.json({ error: "Bài viết không còn tồn tại trên hệ thống." }, { status: 404 });
+    }
+
+    const { error } = await (supabase.from("blog_posts" as any) as any).delete().eq("id", (target as any).id);
     if (error) throw error;
 
-    revalidatePostPaths((target as any)?.slug);
-    return NextResponse.json({ success: true });
+    revalidatePostPaths((target as any).slug);
+    return NextResponse.json({
+      success: true,
+      message: `Đã xóa bài viết "${(target as any).title || id}" thành công!`,
+    });
   } catch (err: unknown) {
     const e = err as any;
     return NextResponse.json({ error: e?.message || String(err) }, { status: 500 });

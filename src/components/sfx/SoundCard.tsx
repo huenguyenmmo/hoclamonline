@@ -50,8 +50,8 @@ export function SoundCard({
       onClick={() => onSelectOnly(sound)}
       className={`group rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3.5 min-w-0 overflow-hidden ${
         isSelected
-          ? 'bg-orange-50/40 border-[#F28A24] shadow-md shadow-orange-500/10 ring-1 ring-[#F28A24]/30'
-          : 'bg-white border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300'
+          ? 'bg-orange-50/40 border-[#FF914D] shadow-md shadow-orange-500/10 ring-1 ring-[#FF914D]/30'
+          : 'bg-white border-[#F2D9D3] shadow-xs hover:shadow-md hover:border-slate-300'
       }`}
     >
       {/* Row 1: Play Button + Name & Category + Loop/Format Badges */}
@@ -69,8 +69,8 @@ export function SoundCard({
               !hasAudio
                 ? 'bg-slate-100 text-slate-400 hover:bg-slate-200'
                 : isPlaying
-                  ? 'bg-[#F28A24] text-white shadow-md shadow-orange-500/30 scale-105'
-                  : 'bg-[#0C4E80]/10 text-[#0C4E80] hover:bg-[#F28A24] hover:text-white'
+                  ? 'bg-[#FF914D] text-white shadow-md shadow-orange-500/30 scale-105'
+                  : 'bg-[#C45050]/10 text-[#C45050] hover:bg-[#FF914D] hover:text-white'
             }`}
           >
             {isPlaying ? (
@@ -83,7 +83,7 @@ export function SoundCard({
           <div className="min-w-0">
             {/* 2. Tên hiệu ứng + ID */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h4 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#0C4E80] transition-colors truncate">
+              <h4 className="font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#C45050] transition-colors truncate">
                 {sound.name}
               </h4>
               <span className="text-[10px] font-mono text-slate-400">#{sound.id.replace('SFX-', '')}</span>
@@ -92,7 +92,7 @@ export function SoundCard({
             {/* English name & 3. Danh mục */}
             <p className="text-xs text-slate-500 truncate mt-0.5">
               {sound.englishName} <span className="text-slate-300">•</span>{' '}
-              <span className="text-[#0C4E80] font-medium">{sound.categoryLabel}</span>
+              <span className="text-[#C45050] font-medium">{sound.categoryLabel}</span>
             </p>
             <p className="text-[11px] text-slate-400 truncate mt-0.5">{sound.description}</p>
           </div>
@@ -148,7 +148,7 @@ export function SoundCard({
               style={{ height: `${Math.max(16, Math.min(92, val))}%` }}
               className={`flex-1 rounded-full transition-colors duration-150 ${
                 active
-                  ? 'bg-[#F28A24]'
+                  ? 'bg-[#FF914D]'
                   : hasAudio
                     ? isSelected
                       ? 'bg-orange-200'
@@ -224,7 +224,7 @@ export function SoundCard({
             disabled={!hasAudio}
             className={`px-3 py-1.5 rounded-lg font-bold text-[11px] inline-flex items-center gap-1 transition-all cursor-pointer ${
               hasAudio
-                ? 'bg-[#0C4E80] hover:bg-[#093b63] text-white shadow-xs'
+                ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white shadow-xs'
                 : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
             }`}
           >

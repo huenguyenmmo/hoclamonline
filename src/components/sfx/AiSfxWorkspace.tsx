@@ -13,6 +13,7 @@ import {
   ArrowRight,
   RotateCcw,
   CheckCircle2,
+  Heart,
 } from 'lucide-react';
 import type {
   AISearchFilters,
@@ -20,6 +21,7 @@ import type {
   ScriptSceneMatch,
   SoundEffectItem,
 } from '@/lib/sfx/types';
+import { SoundCard } from './SoundCard';
 
 interface AiSfxWorkspaceProps {
   currentSoundId: string | null;
@@ -27,6 +29,11 @@ interface AiSfxWorkspaceProps {
   onPlaySound: (sound: SoundEffectItem) => void;
   onDownload: (sound: SoundEffectItem) => void;
   sectionRef?: React.RefObject<HTMLDivElement | null>;
+  favoriteItems?: SoundEffectItem[];
+  favoriteIds?: string[];
+  onToggleFavorite?: (soundId: string) => void;
+  currentTime?: number;
+  duration?: number;
 }
 
 const EXAMPLE_PROMPTS = [
@@ -64,8 +71,13 @@ export function AiSfxWorkspace({
   onPlaySound,
   onDownload,
   sectionRef,
+  favoriteItems = [],
+  favoriteIds = [],
+  onToggleFavorite,
+  currentTime = 0,
+  duration = 0,
 }: AiSfxWorkspaceProps) {
-  const [activeAiTab, setActiveAiTab] = useState<'finder' | 'script'>('finder');
+  const [activeAiTab, setActiveAiTab] = useState<'finder' | 'script' | 'favorites'>('finder');
 
   // AI Sound Finder State
   const [query, setQuery] = useState('');
@@ -137,36 +149,55 @@ export function AiSfxWorkspace({
       className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden"
     >
       {/* Top Dual-Mode Tabs Bar */}
-      <div className="bg-slate-50/90 border-b border-slate-200/80 px-4 sm:px-6 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-0">
-        <div className="flex items-center gap-2">
+      <div className="bg-slate-50/90 border-b border-[#F2D9D3] px-3 sm:px-6 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-0">
+        <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => setActiveAiTab('finder')}
-            className={`px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
               activeAiTab === 'finder'
-                ? 'border-[#F28A24] text-[#0C4E80] bg-white'
+                ? 'border-[#FF914D] text-[#C45050] bg-white'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-[#F28A24]" />
+            <Sparkles className="w-4 h-4 text-[#FF914D]" />
             <span>AI Tìm Âm Thanh Thông Minh</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveAiTab('script')}
-            className={`px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
               activeAiTab === 'script'
-                ? 'border-[#F28A24] text-[#0C4E80] bg-white'
+                ? 'border-[#FF914D] text-[#C45050] bg-white'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <FileText className="w-4 h-4 text-[#0C4E80]" />
+            <FileText className="w-4 h-4 text-[#FF914D]" />
             <span>AI Gợi Ý Theo Kịch Bản</span>
+          </button>
+
+          {/* MỤC YÊU THÍCH ĐƯA THÀNH 1 TAB CẠNH MỤC AI GỢI Ý THEO KỊCH BẢN */}
+          <button
+            type="button"
+            onClick={() => setActiveAiTab('favorites')}
+            className={`px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
+              activeAiTab === 'favorites'
+                ? 'border-[#FF914D] text-[#C45050] bg-white'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${activeAiTab === 'favorites' ? 'fill-rose-500 text-rose-500' : 'text-rose-500'}`} />
+            <span>Âm Thanh Yêu Thích</span>
+            {favoriteItems && favoriteItems.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-100 text-rose-600">
+                {favoriteItems.length}
+              </span>
+            )}
           </button>
         </div>
 
-        <span className="text-[11px] font-medium text-slate-500 pb-2 sm:pb-0">
+        <span className="text-[11px] font-medium text-slate-500 pb-2 sm:pb-0 hidden md:inline-block">
           100% file sẵn sàng nghe &amp; tải • Không tạo kết quả giả
         </span>
       </div>
@@ -189,7 +220,7 @@ export function AiSfxWorkspace({
                   }
                 }}
                 placeholder="Bạn đang cần âm thanh như thế nào?"
-                className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#F28A24]/30 focus:border-[#F28A24] transition-all"
+                className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#FF914D]/30 focus:border-[#FF914D] transition-all"
               />
             </div>
 
@@ -211,7 +242,7 @@ export function AiSfxWorkspace({
                 type="button"
                 onClick={() => runAiSearch()}
                 disabled={isSearching}
-                className="bg-[#F28A24] hover:bg-[#d9771a] disabled:opacity-60 text-white font-bold px-6 py-3.5 rounded-2xl text-sm shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 cursor-pointer"
+                className="bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 disabled:opacity-60 text-white font-bold px-6 py-3.5 rounded-2xl text-sm shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isSearching ? 'Đang tìm...' : 'Tìm Bằng AI'}</span>
@@ -233,7 +264,7 @@ export function AiSfxWorkspace({
                     setQuery(ex);
                     runAiSearch(ex);
                   }}
-                  className="text-xs bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-[#F28A24] border border-slate-200 hover:border-orange-200 px-3 py-1.5 rounded-full transition-colors cursor-pointer text-left"
+                  className="text-xs bg-slate-50 hover:bg-orange-50 text-slate-700 hover:text-[#FF914D] border border-slate-200 hover:border-orange-200 px-3 py-1.5 rounded-full transition-colors cursor-pointer text-left"
                 >
                   ✨ {ex}
                 </button>
@@ -424,7 +455,7 @@ export function AiSfxWorkspace({
                     return (
                       <div
                         key={sound.id}
-                        className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-[#F28A24]/50 transition-all flex flex-col justify-between gap-2.5"
+                        className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-[#FF914D]/50 transition-all flex flex-col justify-between gap-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -461,8 +492,8 @@ export function AiSfxWorkspace({
                             onClick={() => onPlaySound(sound)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                               playingThis
-                                ? 'bg-[#F28A24] text-white'
-                                : 'bg-white border border-slate-200 text-slate-700 hover:border-[#F28A24] hover:text-[#F28A24]'
+                                ? 'bg-[#FF914D] text-white'
+                                : 'bg-white border border-slate-200 text-slate-700 hover:border-[#FF914D] hover:text-[#FF914D]'
                             }`}
                           >
                             {playingThis ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
@@ -473,7 +504,7 @@ export function AiSfxWorkspace({
                             type="button"
                             disabled={!hasAudio}
                             onClick={() => onDownload(sound)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 bg-[#0C4E80] hover:bg-[#093b63] disabled:bg-slate-200 disabled:text-slate-400 text-white cursor-pointer disabled:cursor-not-allowed transition-colors"
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 disabled:bg-slate-200 disabled:text-slate-400 text-white cursor-pointer disabled:cursor-not-allowed transition-colors"
                           >
                             <Download className="w-3 h-3" />
                             <span>Tải</span>
@@ -530,7 +561,7 @@ export function AiSfxWorkspace({
                   setScriptText(DEMO_SCRIPT);
                   runScriptAnalysis(DEMO_SCRIPT);
                 }}
-                className="text-xs font-bold text-[#F28A24] hover:text-orange-700 underline cursor-pointer"
+                className="text-xs font-bold text-[#FF914D] hover:text-orange-700 underline cursor-pointer"
               >
                 Dán kịch bản mẫu &amp; phân tích thử
               </button>
@@ -541,7 +572,7 @@ export function AiSfxWorkspace({
               value={scriptText}
               onChange={(e) => setScriptText(e.target.value)}
               placeholder={`Ví dụ:\nCảnh 1: Mở cửa bước vào căn phòng tối.\nCảnh 2: Ngoài trời mưa rơi, nhân vật gõ bàn phím máy tính.\nCảnh kết: Chốt đơn thành công với tiếng tiền xu rơi và thông báo ting!`}
-              className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#0C4E80]/30 focus:border-[#0C4E80] transition-all"
+              className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#C45050]/30 focus:border-[#C45050] transition-all"
             />
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -552,7 +583,7 @@ export function AiSfxWorkspace({
                 type="button"
                 onClick={() => runScriptAnalysis()}
                 disabled={isAnalyzingScript || !scriptText.trim()}
-                className="bg-[#0C4E80] hover:bg-[#093b63] disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer shrink-0"
+                className="bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer shrink-0"
               >
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <span>{isAnalyzingScript ? 'Đang phân tích...' : 'Phân Tích Kịch Bản'}</span>
@@ -576,11 +607,11 @@ export function AiSfxWorkspace({
                     className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3"
                   >
                     <div>
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0C4E80] text-white">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#C45050] text-white">
                         {sc.sceneLabel}
                       </span>
                       <p className="text-xs text-slate-600 mt-1.5 line-clamp-2">{sc.sceneContent}</p>
-                      <p className="text-xs font-bold text-[#F28A24] mt-1">
+                      <p className="text-xs font-bold text-[#FF914D] mt-1">
                         🎯 Cần âm thanh: <span className="font-semibold text-slate-800">{sc.neededSoundsSummary}</span>
                       </p>
                     </div>
@@ -606,7 +637,7 @@ export function AiSfxWorkspace({
                                 onClick={() => onPlaySound(sound)}
                                 className={`p-1.5 rounded-lg text-xs cursor-pointer ${
                                   playingThis
-                                    ? 'bg-[#F28A24] text-white'
+                                    ? 'bg-[#FF914D] text-white'
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                 }`}
                                 title="Nghe thử"
@@ -617,7 +648,7 @@ export function AiSfxWorkspace({
                                 type="button"
                                 disabled={!hasAudio}
                                 onClick={() => onDownload(sound)}
-                                className="px-2.5 py-1.5 rounded-lg bg-[#0C4E80] hover:bg-[#093b63] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                                className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
                                 title="Tải xuống"
                               >
                                 <Download className="w-3 h-3" />
@@ -631,6 +662,63 @@ export function AiSfxWorkspace({
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PANEL 3: ÂM THANH YÊU THÍCH (ĐƯA THÀNH 1 TAB CẠNH AI GỢI Ý KỊCH BẢN) */}
+      {activeAiTab === 'favorites' && (
+        <div className="p-5 sm:p-7 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F2D9D3]">
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-[#111827] flex items-center gap-2">
+                <Heart className="w-5 h-5 text-rose-500 fill-current" />
+                <span>Kho Âm Thanh Yêu Thích Của Bạn ({favoriteItems.length})</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Các hiệu ứng âm thanh bạn đã lưu để truy cập nhanh cho các dự án video CapCut, TikTok, Reels.
+              </p>
+            </div>
+            {favoriteItems.length > 0 && (
+              <span className="text-xs text-slate-400">
+                Bấm vào biểu tượng trái tim để bỏ lưu khỏi danh sách
+              </span>
+            )}
+          </div>
+
+          {favoriteItems.length === 0 ? (
+            <div className="py-12 px-4 text-center space-y-3 bg-[#FFF8F6] rounded-2xl border border-dashed border-[#F2D9D3]">
+              <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center border border-rose-100 shadow-xs">
+                <Heart className="w-7 h-7 text-rose-400" />
+              </div>
+              <p className="font-bold text-[#111827] text-sm sm:text-base">Chưa có hiệu ứng âm thanh yêu thích nào</p>
+              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                Khi lướt thư viện âm thanh bên dưới, hãy nhấn biểu tượng <strong>trái tim ❤️</strong> ở bất kỳ âm thanh nào để lưu vào tab này và mở lại nhanh chóng!
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+              {favoriteItems.map((sound) => (
+                <SoundCard
+                  key={sound.id}
+                  sound={sound}
+                  isSelected={currentSoundId === sound.id}
+                  isPlaying={currentSoundId === sound.id && isPlaying}
+                  progressPercent={
+                    currentSoundId === sound.id && duration && duration > 0
+                      ? ((currentTime || 0) / duration) * 100
+                      : 0
+                  }
+                  isFavorite={true}
+                  isLoopingSelected={false}
+                  onSelectAndPlay={(s) => onPlaySound(s)}
+                  onSelectOnly={(s) => onPlaySound(s)}
+                  onToggleFavorite={(id) => onToggleFavorite && onToggleFavorite(id)}
+                  onToggleCardLoop={() => {}}
+                  onDownload={(s) => onDownload(s)}
+                />
+              ))}
             </div>
           )}
         </div>

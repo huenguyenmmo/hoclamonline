@@ -1,24 +1,343 @@
 {
+  "general": {
+    "siteName": "Học Làm Online Mỗi Ngày",
+    "siteTitle": "HoclamOnline.com - Tự học - Tự làm - Tự chủ",
+    "slogan": "Tự học - Tự làm - Tự chủ | AI Marketing & Kinh Doanh",
+    "description": "Nền tảng chia sẻ AI ứng dụng cho người kinh doanh online, tự động hóa quy trình, X3 doanh số. Tự học - Tự làm - Tự chủ.",
+    "logoUrl": "/logo-v3.png",
+    "faviconUrl": "/favicon.ico",
+    "hotline": "0975949538",
+    "email": "huenguyenvideoai@gmail.com",
+    "address": "Hà Nội, Việt Nam",
+    "businessLicense": "GPKD: 0123456789 do Sở KH&ĐT cấp",
+    "workingHours": "08:00 - 22:00 (Thứ 2 - Chủ Nhật)",
+    "copyrightText": "Bản quyền thuộc về © Học Làm Online",
+    "social": {
+      "zalo": "https://zalo.me/0975949538",
+      "tiktok": "https://www.tiktok.com/@xaykenhcunghue",
+      "youtube": "https://www.youtube.com/@xaykenhcunghue",
+      "facebook": "https://www.facebook.com/coach.hue.nguyen/"
+    }
+  },
+  "policies": {
+    "privacyPolicy": "## 1. Mục Đích Thu Thập Thông Tin\nHọc Làm Online (hoclamonline.com) cam kết bảo mật tuyệt đối thông tin cá nhân của học viên. Chúng tôi chỉ thu thập các thông tin cần thiết như Họ tên, Email, Số điện thoại để:\n- Kích hoạt tài khoản học tập và gửi link truy cập tài liệu khóa học, Ebook, SKILL.\n- Xác nhận trạng thái thanh toán và cấp quyền sử dụng hệ thống AI.\n- Hỗ trợ giải đáp thắc mắc và cập nhật kiến thức mới nhất trong năm 2026.\n\n## 2. Phạm Vi Sử Dụng Thông Tin\nThông tin của học viên chỉ được sử dụng trong phạm vi nội bộ nền tảng Học Làm Online. Chúng tôi cam kết KHÔNG bán, chia sẻ hoặc tiết lộ thông tin của bạn cho bất kỳ bên thứ ba nào vì mục đích thương mại.\n\n## 3. Thời Gian Lưu Trữ Thông Tin\nDữ liệu cá nhân và lịch sử học tập của học viên được lưu trữ an toàn trọn đời trên hệ thống bảo mật đám mây, đảm bảo bạn luôn có thể đăng nhập và tiếp tục học tập bất cứ lúc nào.\n\n## 4. Quyền Của Học Viên\nHọc viên có quyền yêu cầu tra cứu, điều chỉnh hoặc hủy bỏ thông tin cá nhân của mình bằng cách liên hệ ban quản trị qua Email: huenguyenvideoai@gmail.com hoặc Zalo: 0975949538.",
+    "termsOfService": "## 1. Chấp Thuận Điều Khoản\nKhi đăng ký tài khoản hoặc mua bất kỳ sản phẩm nào trên hoclamonline.com (Khóa học, Bộ SKILL, Công cụ AI, Ebook), bạn đồng ý tuân thủ toàn bộ các điều khoản sử dụng được nêu tại đây.\n\n## 2. Quyền Sở Hữu Trí Tuệ\n- Toàn bộ nội dung video bài giảng, tài liệu Ebook, mã nguồn công cụ AI và cấu hình SKILL.md thuộc quyền sở hữu trí tuệ của Học Làm Online và Huệ Nguyễn.\n- Học viên được cấp quyền sử dụng cá nhân trọn đời. Nghiêm cấm hành vi sao chép, phân phối lại hoặc bán lại tài liệu dưới mọi hình thức khi chưa có sự đồng ý bằng văn bản.\n\n## 3. Trách Nhiệm Của Người Dùng\n- Học viên có trách nhiệm bảo mật thông tin tài khoản đăng nhập và mã kích hoạt.\n- Không sử dụng các công cụ AI của nền tảng vào các mục đích vi phạm pháp luật, truyền bá văn hóa phẩm độc hại hoặc xâm phạm quyền lợi của người khác.\n\n## 4. Giới Hạn Trách Nhiệm\nHọc Làm Online nỗ lực tối đa để cung cấp kiến thức thực chiến và công nghệ mới nhất. Tuy nhiên, kết quả doanh số thực tế phụ thuộc vào sự kiên trì, nỗ lực thực hành và mô hình kinh doanh cụ thể của từng học viên.",
+    "refundPolicy": "## 1. Điều Kiện Hoàn Tiền\nHọc Làm Online áp dụng chính sách cam kết chất lượng 100%:\n- Nếu trong vòng 07 ngày kể từ ngày kích hoạt khóa học, bạn đã học và làm theo hướng dẫn nhưng nhận thấy nội dung không đúng như cam kết, bạn có quyền gửi yêu cầu hoàn tiền 100%.\n- Không áp dụng hoàn tiền đối với các sản phẩm tệp số tải về trực tiếp (như file SKILL.md, Ebook PDF đã tải về máy tính).\n\n## 2. Quy Trình Hoàn Tiền\n- Bước 1: Gửi email tới huenguyenvideoai@gmail.com kèm Mã đơn hàng (ví dụ #HVCH-XXXX) và lý do yêu cầu.\n- Bước 2: Ban quản trị xác nhận và tiến hành chuyển khoản hoàn lại tiền trong vòng 24 - 48 giờ làm việc.",
+    "paymentGuide": "## 1. Phương Thức Thanh Toán\nHọc Làm Online hỗ trợ chuyển khoản ngân hàng tự động qua mã VietQR 24/7 (hỗ trợ tất cả các ngân hàng Việt Nam và ví điện tử MoMo, ZaloPay, ViettelPay).\n\n## 2. Quy Trình Thanh Toán & Kích Hoạt\n- Bước 1: Chọn khóa học, gói SKILL hoặc công cụ AI cần mua và bấm Đặt Mua / Thanh Toán.\n- Bước 2: Quét mã VietQR hiển thị trên màn hình với đúng nội dung chuyển khoản tự động.\n- Bước 3: Hệ thống tự động xác nhận sau 30 giây và kích hoạt quyền học trọn đời ngay trong mục \"Khóa học của tôi\"."
+  },
+  "pricingBundles": [
+    {
+      "id": "bundle-free",
+      "tag": "TRẢI NGHIỆM NGAY",
+      "desc": "Sử dụng toàn bộ 7 SKILL miễn phí, sao chép file SKILL.md và chạy trực tiếp công cụ AI ngay trên trình duyệt.",
+      "title": "Gói SKILL Khởi Đầu",
+      "ctaText": "Bắt Đầu Miễn Phí",
+      "courseId": null,
+      "features": [
+        "7 SKILL cốt lõi từ Sảnh I, II & III",
+        "Copy & Tải file SKILL.md không giới hạn",
+        "Dùng trên ChatGPT, Claude, Gemini & Web",
+        "Truy cập trực tiếp 9 công cụ miễn phí"
+      ],
+      "subPrice": "Miễn phí trọn đời",
+      "priceText": "0 ₫",
+      "highlighted": false
+    },
+    {
+      "id": "bundle-12-skills",
+      "tag": "PHỔ BIẾN NHẤT • TIẾT KIỆM 65%",
+      "desc": "Sở hữu toàn bộ 12 bộ SKILL hình ảnh, kịch bản video ngắn và phễu bán hàng 24/7 kèm Ebook hướng dẫn từng bước.",
+      "title": "Combo Trọn Bộ 12 SKILL Thực Chiến",
+      "ctaText": "Mua Combo 12 SKILL",
+      "courseId": "combo-12-skill-thuc-chien",
+      "features": [
+        "Trọn bộ 12 SKILL ở Sảnh I, II & III",
+        "Kèm 30 mẫu Prompt & Poster đồng bộ",
+        "Ebook Quy Trình Xây Kênh Chuẩn SEO",
+        "Cập nhật SKILL mới miễn phí trong năm 2026"
+      ],
+      "subPrice": "Giá gốc 1.350.000 ₫ • Mở khóa toàn bộ 3 Sảnh",
+      "priceText": "490.000 ₫",
+      "highlighted": true
+    },
+    {
+      "id": "bundle-all-in-one",
+      "tag": "ĐẶC QUYỀN MENTORING 1-1",
+      "desc": "Giải pháp toàn diện cho chủ shop & doanh nghiệp muốn tự động hóa toàn bộ quy trình xây kênh và bán hàng 24/7.",
+      "title": "Hệ Thống HoclamOnline All-in-One",
+      "ctaText": "Đăng Ký All-in-One",
+      "courseId": "hoclamonline-all-in-one-system",
+      "features": [
+        "Tất cả 12 SKILL Pro & toàn bộ file nguồn",
+        "Khóa học Quy trình xây kênh chuẩn SEO (8 buổi)",
+        "Bộ cài đặt 4 AI Agent tự động chi phí 0đ",
+        "Hỗ trợ kỹ thuật trực tiếp trong nhóm Zalo VIP"
+      ],
+      "subPrice": "Trọn bộ 12 SKILL + Khóa học + 4 AI Agent",
+      "priceText": "1.990.000 ₫",
+      "highlighted": false
+    }
+  ],
+  "heroSlides": [
+    {
+      "id": 0,
+      "tag": "⚡ AI AUTOMATION",
+      "desc": "Làm chủ công nghệ AI biến kịch bản thành video ngắn viral trên TikTok, Shorts & Reels. Tối ưu thuật toán tìm kiếm và tăng trưởng tệp khách hàng tự nhiên.",
+      "image": "/images/slide-ai-agent-workflow.png",
+      "title": "Quy Trình Xây Kênh Chuẩn SEO & AI Agent Triệu View",
+      "ctaText": "Xem Khóa Học Xây Kênh",
+      "tagBadge": "HOT TRENDING",
+      "ctaTarget": "courses-section",
+      "shortDesc": "Biến kịch bản thành video viral đa nền tảng, tối ưu SEO hút khách tự nhiên.",
+      "metricBadge": {
+        "sub": "Tăng trưởng tự động",
+        "icon": "📈",
+        "text": "+300% Doanh Số"
+      },
+      "highlightPill": {
+        "icon": "🔥",
+        "text": "12.500+ Học viên thực chiến"
+      }
+    },
+    {
+      "id": 1,
+      "tag": "🤖 100% AI TECH",
+      "desc": "Tự động hóa hoàn toàn từ ảnh tĩnh sang video nói mượt mà, gõ lệnh typewriter, ghép nhạc chuẩn xác, không cần lộ mặt hay thiết bị quay đắt đỏ.",
+      "image": "/images/slide-ai-video-creator.jpg",
+      "title": "AI Biến Ảnh & Kịch Bản Thành Video Tự Động",
+      "ctaText": "Trải Nghiệm Công Cụ AI",
+      "tagBadge": "FREE 100%",
+      "ctaTarget": "tools-section",
+      "shortDesc": "Chuyển ảnh tĩnh thành video nói mượt mà, ghép nhạc tự động, không cần lộ mặt.",
+      "metricBadge": {
+        "sub": "Tiết kiệm 90% thời gian",
+        "icon": "⚡",
+        "text": "Xuất Video 60s"
+      },
+      "highlightPill": {
+        "icon": "✨",
+        "text": "Trọn bộ công cụ AI miễn phí"
+      }
+    },
+    {
+      "id": 2,
+      "tag": "💰 KIẾM TIỀN ONLINE",
+      "desc": "Xây dựng phễu bán hàng khép kín từ nội dung AI đến trang thanh toán VietQR tự động, biến đam mê công nghệ thành nguồn thu nhập thụ động bền vững.",
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85",
+      "title": "Đội Ngũ AI Agent Bán Hàng Tự Động 24/7 Chi Phí 0đ",
+      "ctaText": "Nhận Ebook Bán Hàng",
+      "tagBadge": "PASSIVE INCOME",
+      "ctaTarget": "lead-magnet-section",
+      "shortDesc": "Vận hành phễu bán hàng đến thanh toán VietQR 24/7, tạo thu nhập tự động.",
+      "metricBadge": {
+        "sub": "Chốt đơn không ngưng nghỉ",
+        "icon": "💰",
+        "text": "Cỗ Máy Tự Động 24/7"
+      },
+      "highlightPill": {
+        "icon": "🎯",
+        "text": "Tối ưu quy trình X3 kết quả"
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "a": "Hoàn toàn làm được! Khóa học được thiết kế theo phương pháp \"Cầm tay chỉ việc 100%\" dành riêng cho người kinh doanh và văn phòng. Toàn bộ hệ thống AI Agent được thiết lập qua giao diện kéo thả trực quan tiếng Việt và bộ kịch bản Template nạp sẵn 1-click. Bạn chỉ cần biết dùng máy tính cơ bản là đã có thể vận hành trơn tru.",
+      "q": "Tôi không biết lập trình / không biết code có tự xây được AI Agent không?"
+    },
+    {
+      "a": "Không bắt buộc, bạn hoàn toàn có thể tạo ra các Agent trợ lý mà không cần nâng cấp tài khoản Chat GPT hoặc Claude AI. Khóa học hướng dẫn bạn tận dụng các nền tảng và tài nguyên miễn phí sẵn có để vận hành đội ngũ Agent hiệu quả nhất.",
+      "q": "Tôi có cần cài đặt Chat GPT hay Claude AI không?"
+    },
+    {
+      "a": "Hoàn toàn được! Toàn bộ quá trình xử lý kịch bản, tạo ảnh và render video được vận hành trên nền tảng đám mây (Cloud AI). Máy tính của bạn không cần card đồ họa rời đắt tiền, chỉ cần kết nối Internet ổn định là có thể quản lý cả đội ngũ Agent.",
+      "q": "Máy tính cấu hình yếu hoặc laptop văn phòng có làm việc được không?"
+    },
+    {
+      "a": "Ngay trong tuần đầu tiên! Bạn sẽ tự tay kích hoạt được 2 Agent đầu tiên: Agent quét từ khóa xu hướng và Agent viết kịch bản video viral. Nhiều học viên đã sản xuất được 10-20 video ngắn đầu tiên và nhận đơn hàng tự nhiên ngay trong quá trình thực hành.",
+      "q": "Sau khi học bao lâu thì tôi có thể áp dụng ra kết quả thực tế?"
+    }
+  ],
+  "founder": {
+    "name": "Huệ Nguyễn",
+    "roleTag": "Người Đồng Hành Cùng Bạn",
+    "headline": "Tôi là \"bộ não\" phía sau website này!",
+    "quote": "Tự học - Tự làm - Tự chủ — xây dựng cỗ máy Marketing Automation giúp bạn vận hành hệ thống kinh doanh bền vững.",
+    "avatar": "/images/hue-nguyen-portrait.jpg",
+    "bioParagraph1": "Năm 2023 tôi rời môi trường công sở, từ bỏ công việc kĩ sư kiểm thử phần mềm tại tập đoàn hàng đầu Việt Nam, để theo đuổi ước mơ tự chủ, tự do.",
+    "bioParagraph2": "Với mong muốn xây dựng nên cỗ máy Marketing Automation (Tự động hóa tiếp thị), tôi đã không ngừng học hỏi và nghiên cứu, tôi lập nên website hoclamonline.com với mong muốn chia sẻ về hành trình này hi vọng sẽ hữu ích với ai đang vận hành hệ thống online và muốn tối ưu quy trình, thì hãy theo dõi hành trình này của tôi!",
+    "stats": [
+      {
+        "sub": "dẫn đầu xu hướng",
+        "title": "Ý Tưởng Đột Phá"
+      },
+      {
+        "sub": "Tiếp thị 24/7",
+        "title": "Tự Động Hóa"
+      },
+      {
+        "sub": "Tự do tài chính",
+        "title": "X3 Doanh Số"
+      }
+    ]
+  },
+  "painPoints": [
+    {
+      "alt": "Dùng AI rồi nhưng vẫn phải tự làm",
+      "img": "/images/pain-ref-1.jpg",
+      "num": "01",
+      "tag": "Vấn Đề 01",
+      "desc": "Hỏi AI → Copy nội dung → Chỉnh sửa → Xuất file → Lặp lại mỗi ngày. Quy trình này tốn thời gian và không tự động.",
+      "title": "Dùng AI rồi nhưng vẫn phải tự làm?",
+      "impact": "Tốn thời gian gấp đôi"
+    },
+    {
+      "alt": "Làm cả ngày vẫn không hết việc",
+      "img": "/images/pain-ref-2.jpg",
+      "num": "02",
+      "tag": "Vấn Đề 02",
+      "desc": "Email, báo cáo, Excel, PowerPoint, họp hành, tổng hợp dữ liệu. Bạn đuối sức với khối lượng công việc văn phòng.",
+      "title": "Làm cả ngày vẫn không hết việc?",
+      "impact": "Kiệt sức, không thể mở rộng"
+    },
+    {
+      "alt": "Muốn tự động hóa nhưng sợ code phức tạp",
+      "img": "/images/pain-ref-3.jpg",
+      "num": "03",
+      "tag": "Vấn Đề 03",
+      "desc": "Không biết code, không có IT, không biết bắt đầu từ đâu. Công cụ automation phức tạp không dành cho bạn.",
+      "title": "Muốn tự động hóa nhưng sợ code phức tạp?",
+      "impact": "Rào cản công nghệ"
+    },
+    {
+      "alt": "AI trả lời hay nhưng kết quả không dùng được",
+      "img": "/images/pain-ref-4.jpg",
+      "num": "04",
+      "tag": "Vấn Đề 04",
+      "desc": "Sai format, sai quy chuẩn doanh nghiệp, phải làm lại từ đầu. Output của AI chưa đạt tiêu chuẩn công việc thực tế.",
+      "title": "AI trả lời hay nhưng kết quả không dùng được?",
+      "impact": "Lãng phí thời gian sửa lỗi"
+    }
+  ],
+  "audiences": [
+    {
+      "id": "business",
+      "alt": "Người kinh doanh online người Việt",
+      "role": "1. Người Kinh Doanh Online",
+      "image": "/images/audience-vn-1-business.jpg",
+      "whyNeed": "Tự động tạo kịch bản, ảnh sản phẩm chuẩn studio và dựng video ngắn bán hàng đa kênh trong vài phút, kéo khách tự nhiên và bứt phá doanh số mà không tốn tiền ads.",
+      "subtitle": "Chủ shop Facebook, TikTok Shop, Shopee, Bán hàng đa kênh...",
+      "painPoint": "Cạn ý tưởng làm video, quay dựng mất cả ngày nhưng ít view; chi phí thuê media ngoài đắt đỏ, chạy ads tốn kém mà đơn hàng bấp bênh."
+    },
+    {
+      "id": "freelancer",
+      "alt": "Freelancer và người muốn kiếm thêm thu nhập người Việt",
+      "role": "2. Muốn Kiếm Thêm Thu Nhập",
+      "image": "/images/audience-vn-2-freelancer.jpg",
+      "whyNeed": "Nắm trọn quy trình AI Freelancer đóng gói sẵn để nhận làm video ngắn, viết bài, thiết kế ảnh theo yêu cầu, tạo nguồn thu nhập 10 - 25 triệu/tháng tại nhà.",
+      "subtitle": "Nhân viên văn phòng, Mẹ bỉm sữa, Sinh viên, Freelancer...",
+      "painPoint": "Lương cố định không đủ chi tiêu, muốn tìm việc làm thêm kiếm thu nhập nhưng không có vốn, thiếu kỹ năng đồ họa và sợ mất thời gian vô ích."
+    },
+    {
+      "id": "branding",
+      "alt": "Chuyên gia xây dựng nhân hiệu người Việt",
+      "role": "3. Xây Dựng Nhân Hiệu",
+      "image": "/images/audience-vn-3-branding.jpg",
+      "whyNeed": "Biến 1 ý tưởng thành hàng chục video ngắn đa kênh chuẩn phong cách riêng chỉ với 1 giờ/tuần, khẳng định uy tín đầu ngành và thu hút khách hàng giá cao.",
+      "subtitle": "Chuyên gia, Diễn giả, Giảng viên, Nhà sáng lập, Coach...",
+      "painPoint": "Giỏi chuyên môn nhưng bí cách làm nội dung, sợ trước ống kính và không đủ thời gian quay dựng video đều đặn mỗi ngày."
+    },
+    {
+      "id": "company",
+      "alt": "Chủ doanh nghiệp và quản lý người Việt",
+      "role": "4. Doanh Nghiệp & Vận Hành AI",
+      "image": "/images/audience-vn-4-company.jpg",
+      "whyNeed": "Thiết lập đội ngũ AI Agent vận hành 24/7 tự động hóa marketing, CSKH và xử lý dữ liệu, cắt giảm 50 - 70% chi phí và nhân x3 hiệu suất phòng ban.",
+      "subtitle": "Chủ doanh nghiệp SMEs, Quản lý phòng ban, Trưởng nhóm...",
+      "painPoint": "Gánh nặng quỹ lương lớn nhưng hiệu suất thấp, nhân sự làm thủ công hay sai sót, quy trình marketing và chăm sóc khách hàng rời rạc."
+    }
+  ],
+  "promoPopup": {
+    "enabled": true,
+    "badge": "ƯU ĐÃI RA MẮT WEBSITE",
+    "title": "Giảm ngay 50%",
+    "subtitle": "Mừng ra mắt website Hoclamonline.com",
+    "desc": "Áp dụng cho toàn bộ khóa học, gói Combo SKILL và tài khoản công cụ AI nhân dịp ra mắt website.",
+    "couponCode": "KHAITRUONG",
+    "note": "Hoặc giảm 50% trực tiếp khi nhập mã KHAITRUONG tại bước thanh toán. Chỉ áp dụng một mã cho mỗi đơn hàng.",
+    "bulletPoints": [
+      "Giảm trực tiếp 50% toàn bộ dịch vụ",
+      "Mỗi tài khoản sử dụng 1 lần",
+      "Áp dụng trong tuần lễ khai trương"
+    ]
+  },
+  "community": {
+    "eyebrow": "Kết Nối & Giao Lưu",
+    "title": "Cộng Đồng Học Làm Online &",
+    "highlight": "AI Marketing",
+    "subtitle": "Nơi quy tụ hơn 12.500+ học viên, chủ shop và freelancer cùng nhau chia sẻ case study thực chiến, mẫu prompt mới và giải đáp thắc mắc mỗi ngày.",
+    "zaloTitle": "Nhóm Zalo Trao Đổi Thực Chiến (Free)",
+    "zaloDesc": "Nhận thông báo cập nhật công cụ AI mới nhất, được Huệ Nguyễn và các trợ giảng hỗ trợ kỹ thuật trực tiếp khi làm video hoặc kịch bản.",
+    "zaloLink": "https://zalo.me/0975949538",
+    "fbTitle": "Group Facebook: AI Cho Chủ Shop & Creator",
+    "fbDesc": "Nơi đăng tải các bài phân tích sâu, chữa kênh TikTok, nhận xét video của học viên và kho tài liệu Ebook, Template miễn phí.",
+    "fbLink": "https://www.facebook.com/coach.hue.nguyen/"
+  },
+  "bank": {
+    "bankName": "Techcombank",
+    "bankAccount": "19036555515555",
+    "bankOwner": "NGUYEN THI HUE",
+    "qrImageUrl": ""
+  },
+  "taxonomies": {
+    "toolGroups": [
+      "Miễn phí 100%",
+      "Làm video bán hàng",
+      "Làm video giáo dục",
+      "Xây dựng nhân hiệu"
+    ],
+    "skillCategories": [
+      "Thiết kế & Ảnh",
+      "Video & Kịch bản",
+      "Bán hàng 24/7"
+    ],
+    "ebookCategories": [
+      "Kinh doanh & Bán hàng",
+      "Video ngắn & Kịch bản",
+      "Trợ lý AI & Tự động hóa"
+    ],
+    "courseCategories": [
+      "Xây Kênh & Video AI",
+      "Marketing & Bán Hàng",
+      "AI Agent Automation"
+    ],
+    "blogCategories": [
+      "Bản tin AI",
+      "Tự động hóa",
+      "Kiếm tiền Online",
+      "Kỹ năng Prompts"
+    ]
+  },
   "heroBanner": {
     "title": "Đột Phá Kỷ Nguyên Số Cùng AI Trong Giáo Dục",
-    "subtitle": "Cung cấp khóa học công nghệ giáo dục, học liệu chuẩn SGK và bộ công cụ AI toàn diện cho giáo viên.",
-    "imageUrl": "/images/hero-banner.jpg"
+    "imageUrl": "/images/hero-banner.jpg",
+    "subtitle": "Cung cấp khóa học công nghệ giáo dục, học liệu chuẩn SGK và bộ công cụ AI toàn diện cho giáo viên."
   },
   "contacts": {
-    "hotline": "0988.123.456",
     "email": "hotro@giaoviencongnghe.vn",
     "address": "Tầng 5, Tòa nhà Công Nghệ, Quận Cầu Giấy, Hà Nội",
-    "facebookUrl": "https://facebook.com/giaoviencongnghe",
+    "hotline": "0988.123.456",
     "youtubeUrl": "https://youtube.com/@giaoviencongnghe",
     "zaloNumber": "0988.123.456",
+    "facebookUrl": "https://facebook.com/giaoviencongnghe",
     "copyrightText": "© 2026 Giáo Viên Công Nghệ. All rights reserved."
   },
   "features": {
     "courses": true,
-    "learning_resources": true,
-    "ai_assistants": true,
-    "cart_payment": true,
     "blog_news": true,
-    "interactive_games": true
+    "cart_payment": true,
+    "ai_assistants": true,
+    "interactive_games": true,
+    "learning_resources": true
   }
 }

@@ -17,6 +17,18 @@ export function youtubeId(value: string): string {
   } catch { return ""; }
 }
 export function validImageUrl(value: string): boolean {
-  if (!value.trim()) return true;
-  try { return ["https:","http:"].includes(new URL(value).protocol); } catch { return false; }
+  const text = (value || "").trim();
+  if (!text) return true;
+  // Chấp nhận đường dẫn tương đối (như /images/..., /uploads/...)
+  if (text.startsWith("/") || text.startsWith("./")) return true;
+  // Chấp nhận ảnh base64 hoặc blob tải trực tiếp từ máy tính
+  if (text.startsWith("data:image/") || text.startsWith("blob:")) return true;
+  // Kiểm tra URL đầy đủ http/https
+  try {
+    const u = new URL(text);
+    return ["https:", "http:"].includes(u.protocol);
+  } catch {
+    // Cho phép tên tệp ảnh có đuôi hợp lệ
+    return /\.(jpg|jpeg|png|webp|gif|svg|avif)$/i.test(text);
+  }
 }

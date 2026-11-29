@@ -30,8 +30,17 @@ import {
   ChevronRight,
   RotateCcw,
   FileAudio,
+  User,
+  Mail,
+  Phone,
+  Globe,
+  ShoppingCart,
+  ChevronDown,
+  Menu,
+  LogOut,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 import { CATEGORY_TABS, SOUND_GROUPS } from '@/lib/sfx/catalog-300';
 import type {
   SoundCategorySlug,
@@ -80,6 +89,31 @@ function getCollectionIcon(iconName: string) {
 
 export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?: SoundEffectItem | null }) {
   const { canAccessAdmin, isSuperAdmin } = useAuth();
+  const { cartCount, items: cartItems } = useCart();
+  const effectiveCartCount = cartCount || (cartItems ? cartItems.length : 0);
+
+  const [currentUser, setCurrentUser] = useState<{ name: string; email: string; avatar?: string } | null>(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('hoclamonline_user');
+      if (saved) setCurrentUser(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  const isAdminUser = Boolean(
+    currentUser?.email && currentUser.email.trim().toLowerCase() === 'huenguyenvideoai@gmail.com'
+  );
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setUserMenuOpen(false);
+    try {
+      localStorage.removeItem('hoclamonline_user');
+    } catch {}
+  };
 
   const [activeNavTab, setActiveNavTab] = useState<StudioTab>('explore');
   const libraryRef = useRef<HTMLDivElement | null>(null);
@@ -475,7 +509,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-[#FFF8F6] text-[#0A0317] font-sans flex flex-col overflow-x-hidden">
       {/* Hidden Real Audio Element (`preload="none"` so we NEVER preload all 300 tracks) */}
       <audio
         ref={audioRef}
@@ -496,134 +530,212 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         }}
       />
 
-      {/* A. HEADER STUDIO */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-          {/* Left: Logo Học Làm Online + Title + Mô tả */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
-            <Link
-              href="/"
-              className="bg-[#0C4E80] px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl shadow-xs hover:bg-[#093b63] transition-colors shrink-0 flex items-center"
-              title="Về trang chủ Học Làm Online"
-            >
-              <img
-                src="/logo-v3.png"
-                alt="Học Làm Online"
-                className="h-6 sm:h-8 w-auto object-contain"
-              />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <h1 className="font-black text-xs sm:text-base tracking-tight text-slate-900 truncate">
-                  SOUND EFFECTS STUDIO
-                </h1>
-                <span className="hidden md:inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#F28A24] border border-orange-200">
-                  HOCLAMONLINE.COM
-                </span>
-              </div>
-              <p className="text-[10px] sm:text-xs text-slate-500 truncate">
-                Thư viện âm thanh dành cho nhà sáng tạo nội dung.
-              </p>
-            </div>
-          </div>
+      {/* A. HEADER CHUẨN ĐỒNG NHẤT WEBSITE (MIDNIGHT NAVY #0A0317) */}
+      <header className="sticky top-0 z-40 bg-[#0A0317]/95 backdrop-blur-md text-white border-b border-white/10 shadow-[0_10px_30px_-10px_rgba(10,3,23,0.65)] transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] lg:h-[76px] flex items-center justify-between gap-2 xl:gap-6">
+          {/* Logo & Brand */}
+          <Link
+            href="/"
+            className="flex items-center cursor-pointer group py-1 shrink-0"
+            title="Về trang chủ Học Làm Online"
+          >
+            <img
+              src="/logo-v3.png"
+              alt="HoclamOnline.com - Tự học - Tự làm - Tự chủ"
+              className="h-8 sm:h-9 lg:h-9 xl:h-10 w-auto object-contain transition-transform group-hover:scale-102"
+            />
+          </Link>
 
-          {/* Center: Menu: Khám phá | Danh mục | Yêu thích | Lịch sử | Hướng dẫn */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70">
+          {/* Desktop Nav Links (chuẩn đồng nhất giống tất cả các trang) */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {[
-              { id: 'explore', label: 'Khám phá', icon: Compass },
-              { id: 'categories', label: 'Danh mục', icon: Layers },
-              { id: 'favorites', label: 'Yêu thích', icon: Heart, badge: favoriteIds.length },
-              { id: 'history', label: 'Lịch sử', icon: History, badge: historyItems.length },
-              { id: 'guide', label: 'Hướng dẫn', icon: BookOpen },
-            ].map((nav) => {
-              const Icon = nav.icon;
-              const active = activeNavTab === nav.id;
-              return (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => setActiveNavTab(nav.id as StudioTab)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                    active
-                      ? 'bg-white text-[#F28A24] shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{nav.label}</span>
-                  {typeof nav.badge === 'number' && nav.badge > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-orange-100 text-[#F28A24]">
-                      {nav.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+              { id: 'home', label: 'TRANG CHỦ', href: '/' },
+              { id: 'tools', label: 'CÔNG CỤ', href: '/#cong-cu', isActive: true },
+              { id: 'skills', label: 'SKILL', href: '/#skills' },
+              { id: 'courses', label: 'KHÓA HỌC', href: '/#khoa-hoc' },
+              { id: 'ebook', label: 'EBOOK', href: '/#ebook' },
+              { id: 'blog', label: 'BLOG', href: '/#blog' },
+              { id: 'community', label: 'ĐỒNG HÀNH', href: '/#dong-hanh' },
+            ].map((nav) => (
+              <Link
+                key={nav.id}
+                href={nav.href}
+                className={`relative px-2 xl:px-2.5 py-1.5 rounded-full text-[12px] xl:text-[14px] font-bold uppercase tracking-tight transition-all cursor-pointer whitespace-nowrap ${
+                  nav.isActive
+                    ? 'text-[#FF914D] bg-white/10'
+                    : 'text-slate-100 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {nav.label}
+                {nav.isActive && (
+                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                )}
+              </Link>
+            ))}
           </nav>
 
-          {/* Right: Admin Shortcut + Back to Site */}
+          {/* Right: Giỏ Hàng & Tài Khoản Học Viên */}
           <div className="flex items-center gap-2 shrink-0">
-            {(canAccessAdmin || isSuperAdmin) && (
-              <Link
-                href="/admin/sound-effects"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
-              >
-                <Settings className="w-3.5 h-3.5 text-amber-400" />
-                <span>Quản trị</span>
-              </Link>
-            )}
+            {/* Nút Giỏ Hàng Desktop */}
             <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors"
+              href="/#gio-hang"
+              className="relative p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer border border-white/10 mr-1"
+              title="Xem giỏ hàng & thanh toán"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Trang chủ</span>
+              <ShoppingCart className="w-5 h-5 text-amber-300" />
+              {effectiveCartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#E11D48] text-white text-[11px] font-black flex items-center justify-center shadow-lg border border-[#0A0317] animate-pulse">
+                  {effectiveCartCount}
+                </span>
+              )}
             </Link>
+
+            {/* Tài Khoản Học Viên trên desktop (>= lg) */}
+            <div className="hidden lg:flex items-center shrink-0 relative">
+              {currentUser ? (
+                <div className="relative">
+                  <button
+                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                    className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-full font-bold text-[14px] border border-white/20 transition-all cursor-pointer"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] flex items-center justify-center text-white text-xs font-black overflow-hidden shadow-xs">
+                      {currentUser.avatar ? (
+                        <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
+                      ) : (
+                        currentUser.name.charAt(0).toUpperCase()
+                      )}
+                    </div>
+                    <span>{currentUser.name}</span>
+                    <ChevronDown className="w-4 h-4 text-slate-300" />
+                  </button>
+
+                  {userMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-4 py-2.5 border-b border-slate-100">
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <span className="text-[11px] font-bold text-slate-400">Tài khoản</span>
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                              isAdminUser
+                                ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                : 'bg-blue-50 text-blue-700 border border-blue-200'
+                            }`}
+                          >
+                            {isAdminUser ? 'QUẢN TRỊ VIÊN' : 'THÀNH VIÊN'}
+                          </span>
+                        </div>
+                        <div className="text-sm font-bold truncate text-[#111827]">{currentUser.email}</div>
+                      </div>
+                      <Link
+                        href="/#khoa-hoc-cua-toi"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="w-full text-left px-4 py-2.5 text-sm font-bold text-[#1261FF] hover:bg-blue-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        <BookOpen className="w-4 h-4 text-[#1261FF]" />
+                        <span>Khóa học của tôi</span>
+                      </Link>
+
+                      {isAdminUser && (
+                        <Link
+                          href="/admin/sound-effects"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="w-full text-left px-4 py-2.5 text-sm font-bold text-amber-600 hover:bg-amber-50 flex items-center gap-2 cursor-pointer border-t border-slate-100 mt-1"
+                        >
+                          <Settings className="w-4 h-4 text-amber-500" />
+                          <span>⚙️ Quản Trị Hệ Thống (CMS)</span>
+                        </Link>
+                      )}
+                      <div className="my-1 border-t border-slate-100" />
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Đăng xuất</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href="/dang-nhap"
+                  className="flex items-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-90 text-white px-4 xl:px-6 py-2.5 rounded-full font-bold uppercase text-[13px] xl:text-[15px] shadow-[0_0_24px_rgba(255,145,77,0.35)] transition-all hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+                >
+                  <User className="w-4 h-4" />
+                  <span>Đăng Nhập</span>
+                </Link>
+              )}
+            </div>
+
+            {/* Mobile Actions */}
+            <div className="flex lg:hidden items-center gap-2">
+              <Link
+                href="/dang-nhap"
+                className="px-3.5 py-1.5 text-xs font-bold uppercase bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white rounded-full flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{currentUser ? currentUser.name : 'Đăng Nhập'}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(!mobileNavOpen)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
+                aria-label="Menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Mobile/Tablet Secondary Nav */}
-        <div className="lg:hidden border-t border-slate-100 px-3 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none bg-white">
-          {[
-            { id: 'explore', label: 'Khám phá' },
-            { id: 'categories', label: 'Thể loại (9)' },
-            { id: 'favorites', label: `Yêu thích (${favoriteIds.length})` },
-            { id: 'history', label: `Lịch sử (${historyItems.length})` },
-            { id: 'guide', label: 'Hướng dẫn' },
-          ].map((nav) => (
-            <button
-              key={nav.id}
-              type="button"
-              onClick={() => setActiveNavTab(nav.id as StudioTab)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
-                activeNavTab === nav.id
-                  ? 'bg-[#F28A24] text-white'
-                  : 'bg-slate-100 text-slate-600'
-              }`}
-            >
-              {nav.label}
-            </button>
-          ))}
-        </div>
+        {/* Mobile Navigation Drawer */}
+        {mobileNavOpen && (
+          <div className="lg:hidden border-t border-white/10 bg-[#0A0317] px-4 py-4 space-y-2 animate-in slide-in-from-top-2">
+            {[
+              { id: 'home', label: 'TRANG CHỦ', href: '/' },
+              { id: 'tools', label: 'CÔNG CỤ', href: '/#cong-cu', isActive: true },
+              { id: 'skills', label: 'SKILL', href: '/#skills' },
+              { id: 'courses', label: 'KHÓA HỌC', href: '/#khoa-hoc' },
+              { id: 'ebook', label: 'EBOOK', href: '/#ebook' },
+              { id: 'blog', label: 'BLOG', href: '/#blog' },
+              { id: 'community', label: 'ĐỒNG HÀNH', href: '/#dong-hanh' },
+            ].map((nav) => (
+              <Link
+                key={nav.id}
+                href={nav.href}
+                onClick={() => setMobileNavOpen(false)}
+                className={`block px-4 py-2.5 rounded-xl text-sm font-bold uppercase ${
+                  nav.isActive ? 'text-[#FF914D] bg-white/10' : 'text-slate-200 hover:bg-white/5'
+                }`}
+              >
+                {nav.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </header>
 
       {/* MAIN STUDIO CONTENT */}
       <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
-        {/* B. KHU VỰC GIỚI THIỆU (Modern SaaS Asymmetric Layout — Distinct from reference hardware pads) */}
-        <section className="rounded-3xl bg-white border border-slate-200/90 shadow-xs p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+        {/* B. KHU VỰC GIỚI THIỆU (ĐỒNG NHẤT TONE MÀU & TIÊU ĐỀ MỚI THEO YÊU CẦU) */}
+        <section className="rounded-3xl bg-white border border-[#F2D9D3] shadow-[0_12px_34px_-16px_rgba(17,24,39,0.08)] p-5 sm:p-8 lg:p-10 relative overflow-hidden">
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-orange-100/50 blur-3xl pointer-events-none" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10 min-w-0">
             <div className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
-              <div className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#F28A24] text-[10px] sm:text-xs font-extrabold tracking-wide max-w-full">
-                <Headphones className="w-3.5 h-3.5 shrink-0" />
+              <div className="inline-flex flex-wrap items-center gap-1.5 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#FF914D] text-[10px] sm:text-xs font-extrabold tracking-wide max-w-full">
+                <Headphones className="w-3.5 h-3.5 shrink-0 text-[#FF914D]" />
                 <span>DÀNH CHO NHÀ SÁNG TẠO VIDEO • TIKTOK • YOUTUBE • ADS</span>
               </div>
 
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
-                Chạm đúng âm thanh – <span className="text-[#F28A24]">Nâng tầm video</span>
+              {/* Tiêu đề chuẩn theo yêu cầu: Kho hiệu ứng âm thanh FREE - Nâng tầm đẳng cấp video */}
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#111827] tracking-tight leading-[1.15]">
+                Kho hiệu ứng âm thanh FREE —{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF914D] to-[#C45050]">
+                  Nâng tầm đẳng cấp video
+                </span>
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl font-normal">
                 Tuyển chọn các hiệu ứng âm thanh có lượt sử dụng cao nhất trên CapCut &amp; TikTok: <strong>Đang thịnh hành</strong>, <strong>ASMR</strong>, <strong>Âm lướt chuyển cảnh</strong> — Không trùng lặp, nghe thử và tải MP3/WAV ngay.
               </p>
 
@@ -634,7 +746,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                     setActiveNavTab('explore');
                     setTimeout(() => libraryRef.current?.scrollIntoView({ behavior: 'smooth' }), 80);
                   }}
-                  className="bg-[#F28A24] hover:bg-[#d9771a] text-white font-bold px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl text-xs sm:text-sm shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 cursor-pointer"
+                  className="bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-bold px-6 py-3 sm:px-7 sm:py-3.5 rounded-full text-xs sm:text-sm shadow-[0_10px_24px_-6px_rgba(196,80,80,0.4)] transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Compass className="w-4 h-4" />
                   <span>Khám phá thư viện</span>
@@ -646,35 +758,35 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                     setActiveNavTab('explore');
                     setTimeout(() => aiSectionRef.current?.scrollIntoView({ behavior: 'smooth' }), 80);
                   }}
-                  className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold px-5 py-3 sm:px-6 sm:py-3.5 rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer"
+                  className="bg-white hover:bg-orange-50/60 text-[#111827] border border-[#F2D9D3] font-bold px-5 py-3 sm:px-6 sm:py-3.5 rounded-full text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                 >
-                  <Sparkles className="w-4 h-4 text-[#F28A24]" />
+                  <Sparkles className="w-4 h-4 text-[#FF914D]" />
                   <span>AI tìm âm thanh</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Studio Summary Panel (Completely distinct from reference's 3x3 drum pad grid) */}
+            {/* Right Studio Summary Panel */}
             <div className="lg:col-span-5 min-w-0 grid grid-cols-2 gap-3">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                <span className="text-2xl font-black text-[#0C4E80]">{totalCatalogCount}</span>
-                <p className="text-xs font-bold text-slate-800">Âm thanh hay dùng nhất</p>
+              <div className="p-4 rounded-2xl bg-white border border-[#F2D9D3] space-y-1 shadow-xs">
+                <span className="text-2xl font-black text-[#C45050]">{totalCatalogCount}</span>
+                <p className="text-xs font-bold text-[#111827]">Âm thanh hay dùng nhất</p>
                 <p className="text-[11px] text-slate-500">9 thể loại chuẩn CapCut • 0 trùng lặp</p>
               </div>
-              <div className="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 space-y-1">
-                <span className="text-2xl font-black text-[#F28A24]">100%</span>
-                <p className="text-xs font-bold text-slate-800">Mở &amp; tải MP3/WAV</p>
+              <div className="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 space-y-1 shadow-xs">
+                <span className="text-2xl font-black text-[#FF914D]">100%</span>
+                <p className="text-xs font-bold text-[#111827]">Mở &amp; tải MP3/WAV</p>
                 <p className="text-[11px] text-slate-500">{readyCount}/{totalCatalogCount} sẵn sàng phát ngay</p>
               </div>
-              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+              <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1 shadow-xs">
                 <div className="flex items-center gap-1.5 text-emerald-700 font-black text-sm">
                   <ShieldCheck className="w-4 h-4" />
                   <span>Bản quyền sạch</span>
                 </div>
                 <p className="text-[11px] text-slate-600">Kiểm chứng giấy phép thương mại CC0 rõ ràng</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-1">
-                <div className="flex items-center gap-1.5 text-amber-400 font-black text-sm">
+              <div className="p-4 rounded-2xl bg-[#0A0317] text-white space-y-1 shadow-xs">
+                <div className="flex items-center gap-1.5 text-[#FF914D] font-black text-sm">
                   <Sparkles className="w-4 h-4" />
                   <span>AI Script Matcher</span>
                 </div>
@@ -719,13 +831,18 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         {/* CONDITIONAL NAVIGATION VIEWS */}
         {activeNavTab === 'explore' && (
           <>
-            {/* D. KHU VỰC AI TÌM ÂM THANH & AI GỢI Ý THEO KỊCH BẢN */}
+            {/* D. KHU VỰC AI TÌM ÂM THANH & AI GỢI Ý THEO KỊCH BẢN & YÊU THÍCH */}
             <AiSfxWorkspace
               sectionRef={aiSectionRef}
               currentSoundId={currentSound?.id || null}
               isPlaying={isPlaying}
               onPlaySound={(s) => handleSelectAndPlay(s)}
               onDownload={handleRequestDownload}
+              favoriteItems={favoriteItems}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              currentTime={currentTime}
+              duration={duration}
             />
 
             {/* TÍNH NĂNG 4: BỘ SƯU TẬP THEO CHỦ ĐỀ (8 BỘ) */}
@@ -746,7 +863,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       setSelectedCollectionId('');
                       setPage(1);
                     }}
-                    className="text-xs font-bold text-[#F28A24] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#FF914D] hover:underline cursor-pointer"
                   >
                     Bỏ chọn bộ sưu tập
                   </button>
@@ -769,8 +886,8 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       }}
                       className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                         active
-                          ? 'bg-orange-50 border-[#F28A24] shadow-md'
-                          : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-sm'
+                          ? 'bg-orange-50/80 border-[#FF914D] shadow-md ring-1 ring-[#FF914D]/30'
+                          : 'bg-white border-[#F2D9D3] hover:border-[#FF914D]/60 hover:shadow-sm'
                       }`}
                     >
                       <div
@@ -779,7 +896,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                         {getCollectionIcon(col.iconName)}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#F28A24]">
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#FF914D]">
                           {col.badge}
                         </span>
                         <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
@@ -796,7 +913,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
             {/* E. BỘ LỌC THƯ VIỆN & DANH SÁCH ÂM THANH (F. CARD ÂM THANH) */}
             <section ref={libraryRef} id="sfx-library" className="space-y-4 scroll-mt-24">
               {/* Category Tabs */}
-              <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+              <div className="bg-white p-3 sm:p-4 rounded-2xl border border-[#F2D9D3] shadow-xs space-y-3">
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                   {CATEGORY_TABS.map((tab) => {
                     const active = selectedCategory === tab.slug && !selectedGroup && !selectedCollectionId;
@@ -813,9 +930,9 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                           active
-                            ? 'bg-[#0C4E80] text-white shadow-xs'
+                            ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white shadow-xs'
                             : tab.highlight
-                              ? 'bg-orange-50 text-[#F28A24] border border-orange-200 hover:bg-orange-100'
+                              ? 'bg-orange-50 text-[#FF914D] border border-orange-200 hover:bg-orange-100'
                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
                         }`}
                       >
@@ -844,7 +961,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Tìm theo tên Việt, English, từ khóa..."
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#F28A24]/30 focus:border-[#F28A24]"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#FF914D]/30 focus:border-[#FF914D]"
                     />
                   </div>
 
@@ -930,7 +1047,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       title="Chỉ hiển thị hiệu ứng đã có file MP3/WAV nghe & tải ngay"
                       className={`flex-1 py-2.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                         readyOnly
-                          ? 'bg-orange-50 border-[#F28A24] text-[#F28A24]'
+                          ? 'bg-orange-50 border-[#FF914D] text-[#FF914D]'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
@@ -955,7 +1072,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                     <button
                       type="button"
                       onClick={resetAllLibraryFilters}
-                      className="text-[#F28A24] font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[#FF914D] font-bold hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Xem tất cả {totalCatalogCount} mục
                     </button>
@@ -995,7 +1112,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                   <button
                     type="button"
                     onClick={resetAllLibraryFilters}
-                    className="px-4 py-2 rounded-xl bg-[#F28A24] text-white text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white text-xs font-bold cursor-pointer shadow-xs"
                   >
                     Đặt lại bộ lọc
                   </button>
@@ -1058,7 +1175,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                           }}
                           className={`w-9 h-9 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                             p === page
-                              ? 'bg-[#F28A24] text-white shadow-xs'
+                              ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white shadow-xs'
                               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -1087,7 +1204,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         {/* VIEW: DANH MỤC 9 THỂ LOẠI CHỌN LỌC CHUẨN CAPCUT */}
         {activeNavTab === 'categories' && (
           <section className="space-y-5">
-            <div className="bg-white p-6 rounded-3xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white p-6 rounded-3xl border border-[#F2D9D3] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xl font-black text-slate-900">
                   9 Thể Loại Âm Thanh Chọn Lọc Chuẩn CapCut ({totalCatalogCount} Hiệu Ứng Hay Dùng)
@@ -1102,7 +1219,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                   resetAllLibraryFilters();
                   setActiveNavTab('explore');
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#0C4E80] text-white text-xs font-bold shrink-0 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white text-xs font-bold shrink-0 cursor-pointer shadow-xs"
               >
                 Xem toàn bộ thư viện
               </button>
@@ -1122,10 +1239,10 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       setPage(1);
                       setActiveNavTab('explore');
                     }}
-                    className="text-left bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-[#F28A24] hover:shadow-md transition-all space-y-2.5 cursor-pointer group"
+                    className="text-left bg-white p-5 rounded-2xl border border-[#F2D9D3] hover:border-[#FF914D] hover:shadow-md transition-all space-y-2.5 cursor-pointer group"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-orange-50 text-[#F28A24] border border-orange-200">
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-orange-50 text-[#FF914D] border border-orange-200">
                         {g.code}
                       </span>
                       <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1133,7 +1250,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#0C4E80]">
+                      <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#FF914D]">
                         {g.name}
                       </h4>
                       <p className="text-[11px] font-medium text-slate-400">{g.englishName}</p>
@@ -1204,10 +1321,10 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         {/* VIEW: LỊCH SỬ NGHE (Tính năng 2) */}
         {activeNavTab === 'history' && (
           <section className="space-y-4">
-            <div className="bg-white p-6 rounded-3xl border border-slate-200/90 flex items-center justify-between">
+            <div className="bg-white p-6 rounded-3xl border border-[#F2D9D3] flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
-                  <History className="w-5 h-5 text-[#0C4E80]" />
+                  <History className="w-5 h-5 text-[#FF914D]" />
                   <span>Lịch Sử Nghe Gần Đây ({historyItems.length})</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1217,7 +1334,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
             </div>
 
             {historyItems.length === 0 ? (
-              <div className="bg-white p-12 rounded-3xl border border-slate-200 text-center space-y-3">
+              <div className="bg-white p-12 rounded-3xl border border-[#F2D9D3] text-center space-y-3">
                 <History className="w-10 h-10 text-slate-300 mx-auto" />
                 <p className="font-bold text-slate-700">Chưa có lịch sử nghe thử</p>
                 <p className="text-xs text-slate-500">
@@ -1252,7 +1369,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         {/* VIEW: HƯỚNG DẪN & BẢN QUYỀN */}
         {activeNavTab === 'guide' && (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 space-y-4">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#F2D9D3] space-y-4">
               <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -1272,8 +1389,8 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
               </ul>
             </div>
 
-            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 space-y-4">
-              <div className="w-11 h-11 rounded-2xl bg-orange-50 text-[#F28A24] flex items-center justify-center">
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#F2D9D3] space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-orange-50 text-[#FF914D] flex items-center justify-center">
                 <BookOpen className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-black text-slate-900">
@@ -1295,12 +1412,189 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
         )}
       </main>
 
+      {/* FOOTER ĐỒNG BỘ CHUẨN DARK NAVY #0A0317 VỚI CÁC TRANG CÒN LẠI */}
+      <footer className="bg-[#0A0317] text-white border-t border-white/10 pt-12 pb-16 sm:pb-24 relative overflow-hidden mt-12 sm:mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
+            
+            {/* CỘT 1: HỌC LÀM ONLINE MỖI NGÀY */}
+            <div className="md:col-span-5 space-y-4">
+              <h3 className="text-[20px] font-black text-white uppercase tracking-tight">
+                HỌC LÀM ONLINE MỖI NGÀY
+              </h3>
+
+              {/* Vạch gradient Coral-Orange */}
+              <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+
+              <p className="text-[15px] sm:text-[16px] text-slate-200 leading-relaxed font-normal max-w-sm pt-0.5">
+                Nền tảng chia sẻ AI ứng dụng cho người kinh doanh online, tự động hóa quy trình, X3 doanh số. Tự học - Tự làm - Tự chủ.
+              </p>
+
+              <div className="space-y-3 text-[15px] sm:text-[16px] text-slate-200 pt-1">
+                {/* Email */}
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-[#FF914D] shrink-0 border border-white/10">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <a
+                    href="mailto:huenguyenvideoai@gmail.com"
+                    className="text-white hover:text-[#FF914D] transition-colors font-medium"
+                  >
+                    huenguyenvideoai@gmail.com
+                  </a>
+                </div>
+
+                {/* Liên hệ */}
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-[#FF914D] shrink-0 border border-white/10">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-slate-300 font-medium">Liên hệ:</span>
+                    <a
+                      href="tel:0975949538"
+                      className="text-[#FF914D] font-bold hover:underline"
+                    >
+                      0975949538
+                    </a>
+                  </div>
+                </div>
+
+                {/* Website */}
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-[#FF914D] shrink-0 border border-white/10">
+                    <Globe className="w-4 h-4" />
+                  </div>
+                  <Link
+                    href="/"
+                    className="text-white hover:text-[#FF914D] transition-colors font-medium"
+                  >
+                    https://hoclamonline.com/
+                  </Link>
+                </div>
+
+                {/* Hàng icon mạng xã hội: Facebook, Zalo, YouTube, TikTok */}
+                <div className="pt-3 flex items-center gap-5 text-slate-400">
+                  {/* Facebook */}
+                  <a
+                    href="https://www.facebook.com/coach.hue.nguyen/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                    title="Facebook: Coach Huệ Nguyễn"
+                  >
+                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                  </a>
+
+                  {/* Zalo */}
+                  <a
+                    href="https://zalo.me/0975949538"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                    title="Zalo: 0975949538"
+                  >
+                    <svg className="w-6 h-6 fill-current" viewBox="0 0 32 32">
+                      <path d="M16 3C8.82 3 3 8.15 3 14.5c0 3.73 1.99 7.04 5.09 9.17l-1.32 4.67a.75.75 0 0 0 .93.92l5.44-1.87c.92.21 1.88.32 2.86.32 7.18 0 13-5.15 13-11.5S23.18 3 16 3zm-5.25 15.25a.75.75 0 0 1-.75-.75c0-.25.1-.47.28-.63l3.22-3.62H10.5a.75.75 0 0 1 0-1.5h4a.75.75 0 0 1 .75.75c0 .25-.1.47-.28.63l-3.22 3.62h3.25a.75.75 0 1 1 0 1.5h-4.25zm6.5 0a.75.75 0 0 1-.75-.75v-5a.75.75 0 0 1 1.5 0v4.25h2a.75.75 0 0 1 0 1.5h-2.75zm5.75 0a2.75 2.75 0 1 1 0-5.5 2.75 2.75 0 0 1 0 5.5zm0-1.5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z"/>
+                    </svg>
+                  </a>
+
+                  {/* YouTube */}
+                  <a
+                    href="https://www.youtube.com/@xaykenhcunghue"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                    title="YouTube: @xaykenhcunghue"
+                  >
+                    <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                  </a>
+
+                  {/* TikTok */}
+                  <a
+                    href="https://www.tiktok.com/@xaykenhcunghue"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                    title="TikTok: @xaykenhcunghue"
+                  >
+                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.87-4.48V8.69a8.18 8.18 0 0 0 4.79 1.54V6.78a4.85 4.85 0 0 1-.89-.09z"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* CỘT 2: THÔNG TIN */}
+            <div className="md:col-span-3 space-y-3.5">
+              <h4 className="font-bold text-[#FF914D] text-xs uppercase tracking-[1.2px]">Thông tin</h4>
+              <ul className="text-xs sm:text-sm text-slate-300 space-y-2.5 font-medium">
+                <li><Link href="/?tab=ebook" className="hover:text-[#FF914D] transition-colors cursor-pointer">Ebook</Link></li>
+                <li><Link href="/blog" className="hover:text-[#FF914D] transition-colors cursor-pointer">Blog</Link></li>
+                <li><Link href="/?tab=community" className="hover:text-[#FF914D] transition-colors cursor-pointer">Đồng Hành</Link></li>
+                <li><a href="#tuyendung" onClick={(e) => { e.preventDefault(); alert('Thông tin tuyển dụng cộng tác viên & AI Creator.'); }} className="hover:text-[#FF914D] transition-colors">Tuyển dụng</a></li>
+                <li><a href="#hoptac" onClick={(e) => { e.preventDefault(); alert('Liên hệ hợp tác đào tạo & giải pháp doanh nghiệp.'); }} className="hover:text-[#FF914D] transition-colors">Hợp tác</a></li>
+                <li><a href="tel:0975949538" className="hover:text-[#FF914D] transition-colors">Liên hệ</a></li>
+                <li><a href="#thanhtoan" onClick={(e) => { e.preventDefault(); alert('Hỗ trợ chuyển khoản ngân hàng VietQR tự động 24/7.'); }} className="hover:text-[#FF914D] transition-colors">Thông tin thanh toán</a></li>
+              </ul>
+            </div>
+
+            {/* CỘT 3: BLOGS */}
+            <div className="md:col-span-4 space-y-3.5">
+              <h4 className="font-bold text-[#FF914D] text-xs uppercase tracking-[1.2px]">Blogs</h4>
+              <ul className="text-xs sm:text-sm text-slate-300 space-y-2.5 font-medium">
+                <li><Link href="/blog" className="hover:text-[#FF914D] transition-colors cursor-pointer">Kinh doanh online</Link></li>
+                <li><Link href="/blog" className="hover:text-[#FF914D] transition-colors cursor-pointer">Marketing - Bán hàng</Link></li>
+                <li><Link href="/blog" className="hover:text-[#FF914D] transition-colors cursor-pointer">Quản lý &amp; Tự động hóa</Link></li>
+                <li><Link href="/blog" className="hover:text-[#FF914D] transition-colors cursor-pointer">Xây dựng nhân hiệu</Link></li>
+                <li><Link href="/khoa-hoc" className="hover:text-[#FF914D] transition-colors cursor-pointer">Khóa học trực tuyến</Link></li>
+                <li><Link href="/cong-cu-ai" className="hover:text-[#FF914D] transition-colors cursor-pointer">AI &amp; Công cụ số</Link></li>
+                <li><Link href="/?tab=skills" className="hover:text-[#FF914D] transition-colors cursor-pointer">Bộ SKILL AI Agent</Link></li>
+              </ul>
+            </div>
+
+          </div>
+
+          {/* ĐƯỜNG KẺ NGANG + PHẦN CHÂN TRANG CUỐI CÙNG (BẢN QUYỀN & CHÍNH SÁCH) */}
+          <div className="border-t border-white/10 mt-10 sm:mt-12 pt-6 sm:pt-7">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center text-xs sm:text-sm text-slate-300 font-medium">
+              {/* Bản quyền bên trái - căn lề thẳng hàng Cột 1 */}
+              <div className="md:col-span-5 flex items-center">
+                <span>Bản quyền thuộc về © Học Làm Online</span>
+              </div>
+
+              {/* Chính sách bảo mật & Điều khoản sử dụng - dịch sang trái căn lề thẳng hàng Cột 2 */}
+              <div className="md:col-span-7 flex flex-wrap items-center gap-3 sm:gap-5 text-slate-400">
+                <Link
+                  href="/chinh-sach-bao-mat"
+                  className="hover:text-[#FF914D] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Chính sách bảo mật
+                </Link>
+                <span className="text-white/20 hidden sm:inline">•</span>
+                <Link
+                  href="/chinh-sach-bao-mat"
+                  className="hover:text-[#FF914D] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Điều khoản sử dụng
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
       {/* TERMS ACCEPTANCE DIALOG ON FIRST DOWNLOAD */}
       {pendingDownloadSound && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2 text-[#0C4E80]">
+              <div className="flex items-center gap-2 text-[#111827]">
                 <ShieldCheck className="w-6 h-6 text-emerald-600" />
                 <h3 className="font-black text-lg text-slate-900">Điều khoản tải âm thanh</h3>
               </div>
@@ -1335,7 +1629,7 @@ export function SoundEffectsStudio({ initialReadySample }: { initialReadySample?
               <button
                 type="button"
                 onClick={handleAcceptTermsAndDownload}
-                className="px-5 py-2.5 rounded-xl bg-[#F28A24] hover:bg-[#d9771a] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Đồng ý &amp; Tải xuống ngay</span>

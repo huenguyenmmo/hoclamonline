@@ -80,39 +80,39 @@ export async function GET(
       verifiedUserId = null;
     }
 
-    // 3. Fetch course sections and lessons
+    // 3. Fetch course sections and lessons from course_chapters and course_lessons
     const { data: rawSections } = await (adminSupabase
-      .from("course_sections") as any)
+      .from("course_chapters") as any)
       .select("*, course_lessons(*)")
       .eq("course_id", course.id)
-      .order("order_index", { ascending: true });
+      .order("sort_order", { ascending: true });
 
     const sections = (rawSections || []).map((sec: any) => {
       const lessons = [...(sec.course_lessons || [])]
-        .sort((a: any, b: any) => a.order_index - b.order_index)
+        .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0))
         .map((les: any) => {
-          const canAccessVideo = isOwned || les.is_preview;
+          const canAccessVideo = isOwned || les.is_free_preview;
           return {
             id: les.id,
             sectionId: sec.id,
             title: les.title,
-            slug: les.slug,
-            duration: les.duration_formatted || "00:00",
-            durationSeconds: parseDurationToSeconds(les.duration_formatted) || les.duration_seconds || 0,
-            isPreview: !!les.is_preview,
+            slug: `${course.slug}-bai-${sec.sort_order || 1}-${les.sort_order || 1}`,
+            duration: les.duration || "00:10:00",
+            durationSeconds: parseDurationToSeconds(les.duration) || 600,
+            isPreview: !!les.is_free_preview,
             // Server-side video URL protection: hide YouTube ID if not accessible!
-            youtubeVideoId: canAccessVideo ? les.youtube_video_id || "" : "",
-            youtubeUrl: canAccessVideo ? les.youtube_url || "" : "",
-            attachedFileFormat: les.attached_file_format || null,
-            attachedFileName: les.attached_file_name || null,
-            attachedFileUrl: canAccessVideo ? les.attached_file_url || null : null,
+            youtubeVideoId: canAccessVideo ? les.youtube_url || "" : "",
+            youtubeUrl: canAccessVideo ? (les.youtube_url ? `https://www.youtube.com/watch?v=${les.youtube_url}` : "") : "",
+            attachedFileFormat: null,
+            attachedFileName: null,
+            attachedFileUrl: null,
           };
         });
 
       return {
         id: sec.id,
         title: sec.title,
-        orderIndex: sec.order_index,
+        orderIndex: sec.sort_order,
         lessons,
       };
     });

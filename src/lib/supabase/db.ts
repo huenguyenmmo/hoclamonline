@@ -264,10 +264,16 @@ export async function deletePostFromSupabase(id: string) {
  * Fetch all courses with sections and lessons
  */
 export async function fetchCoursesFromSupabase() {
+  if (typeof window !== "undefined") {
+    const res = await fetch("/api/admin/courses");
+    const json = await res.json();
+    return json.courses || [];
+  }
+
   const supabase = createClient();
   const { data, error } = await supabase
     .from("courses")
-    .select("*, instructors(*), course_sections(*, course_lessons(id, course_id, section_id, title, slug, duration_seconds, duration_formatted, order_index, is_preview, created_at))")
+    .select("*, instructors(*), course_chapters(*, course_lessons(*))")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
@@ -304,30 +310,27 @@ export async function insertCourseToSupabase(fullCourse: CourseFullData) {
 
   for (const sec of fullCourse.sections) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: section, error: sectionError } = await (supabase.from("course_sections" as any) as any)
+    const { data: chapter, error: chapterError } = await (supabase.from("course_chapters" as any) as any)
       .insert([{
         course_id: courseRow.id,
         title: sec.title,
-        order_index: sec.order_index,
+        sort_order: sec.order_index,
       }])
       .select()
       .single();
 
-    if (sectionError) throw sectionError;
-    const sectionRow = section as Database["public"]["Tables"]["course_sections"]["Row"];
+    if (chapterError) throw chapterError;
+    const chapterRow = chapter as any;
 
     if (sec.lessons && sec.lessons.length > 0) {
-      const lessonsToInsert: LessonInsert[] = sec.lessons.map((les) => ({
+      const lessonsToInsert: any[] = sec.lessons.map((les) => ({
         course_id: courseRow.id,
-        section_id: sectionRow.id,
+        chapter_id: chapterRow.id,
         title: les.title,
-        slug: les.slug,
-        youtube_url: les.youtube_url || null,
-        youtube_video_id: les.youtube_video_id,
-        duration_formatted: les.duration_formatted || "00:05:00",
-        duration_seconds: les.duration_seconds || 300,
-        order_index: les.order_index,
-        is_preview: les.is_preview,
+        youtube_url: les.youtube_video_id || "dQw4w9WgXcQ",
+        duration: les.duration_formatted || "00:05:00",
+        sort_order: les.order_index,
+        is_free_preview: les.is_preview,
       }));
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

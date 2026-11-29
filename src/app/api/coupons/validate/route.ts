@@ -121,8 +121,10 @@ export async function POST(request: Request) {
     let discountAmount = 0;
     if (coupon.discount_type === "free") {
       discountAmount = scopeSubtotal;
+    } else if (coupon.discount_type === "fixed") {
+      discountAmount = Math.min(scopeSubtotal, Number(coupon.discount_value || 0));
     } else {
-      const pct = Number(coupon.discount_percent || 0);
+      const pct = Number(coupon.discount_percent || coupon.discount_value || 0);
       discountAmount = Math.round((scopeSubtotal * pct) / 100);
     }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import AdminClientLayout from "./AdminClientLayout";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 
 export const dynamic = "force-dynamic";
 
@@ -8,5 +8,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminClientLayout>{children}</AdminClientLayout>;
+  return <AdminGuard>{children}</AdminGuard>;
 }

@@ -1,12 +1,9 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const isStaging =
-    process.env.VERCEL_ENV === "preview" ||
-    process.env.NEXT_PUBLIC_STAGING === "true" ||
-    process.env.NODE_ENV !== "production";
+  const isPreview = process.env.VERCEL_ENV === "preview" || process.env.NEXT_PUBLIC_STAGING === "true";
 
-  if (isStaging) {
+  if (isPreview) {
     return {
       rules: {
         userAgent: "*",
@@ -19,8 +16,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/tai-khoan/", "/dang-nhap", "/dang-ky"],
+      disallow: [
+        "/admin/",
+        "/tai-khoan/",
+        "/dang-nhap",
+        "/dang-ky",
+        "/api/admin/",
+        "/api/payment/",
+      ],
     },
-    sitemap: "https://giaoviencongnghe.com/sitemap.xml",
+    sitemap: "https://hoclamonline.com/sitemap.xml",
   };
 }

@@ -18,6 +18,11 @@
 }
 :root { --blue:#0754d9; --ink:#153c70; --muted:#526987; --border:#dfebf7; }
 html { scroll-behavior:smooth; scroll-padding-top:88px; }
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+}
 body { margin:0; background:#fff; color:var(--ink); font-family:var(--font-be-vietnam-pro),system-ui,sans-serif; }
 button,a,input { -webkit-tap-highlight-color:transparent; }
 button { cursor:pointer; }

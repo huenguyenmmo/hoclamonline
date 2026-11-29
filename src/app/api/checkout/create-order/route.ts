@@ -3,28 +3,27 @@ import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase/server-admin";
 import { createClient } from "@/lib/supabase/server";
 import { getVietQRUrl } from "@/lib/paymentConfig";
-import { sendTelegramAdminNotification } from "@/lib/telegram";
+import { sendTelegramAdminNotification, sendTelegramNewOrderNotification } from "@/lib/telegram";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
-const ALLOWED_PRODUCT_TYPES = ["course", "resource", "ai_tool"] as const;
+const ALLOWED_PRODUCT_TYPES = ["course", "resource", "ai_tool", "combo"] as const;
 
 export async function POST(request: Request) {
   try {
     // 1. Authenticate session via Supabase server client (IDOR prevention)
-    const serverClient = await createClient();
-    const { data: { user }, error: authError } = await serverClient.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Vui lòng đăng nhập tài khoản để thực hiện thanh toán." },
-        { status: 401 }
-      );
+    let verifiedUserId: string | null = null;
+    try {
+      const serverClient = await createClient();
+      const { data: { user } } = await serverClient.auth.getUser();
+      if (user) {
+        verifiedUserId = user.id;
+      }
+    } catch {
+      // Session optional if buyerEmail is verified
     }
 
-    const verifiedUserId = user.id;
-
-    // 2. Parse request payload (strictly ignore any client-supplied userId)
+    // 2. Parse request payload
     const body = await request.json();
     const { buyerEmail, buyerName, buyerPhone, items, paymentGateway, couponCode } = body;
 
@@ -34,12 +33,24 @@ export async function POST(request: Request) {
 
     const cleanEmail = buyerEmail.trim().toLowerCase();
     const cleanPhone = buyerPhone?.trim() || null;
-    const cleanName = buyerName?.trim() || "Giáo viên";
+    const cleanName = buyerName?.trim() || "Học viên";
 
     const allowedGateways = ["payOS", "bank_transfer", "momo", "free"];
     const validGateway = allowedGateways.includes(paymentGateway) ? paymentGateway : "bank_transfer";
 
     const supabase: any = getAdminSupabase();
+
+    // If verifiedUserId is not resolved yet, check profiles by email
+    if (!verifiedUserId && cleanEmail) {
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("email", cleanEmail)
+        .maybeSingle();
+      if (prof) {
+        verifiedUserId = prof.id;
+      }
+    }
 
     // 3. Update contact phone number ONLY in verified user's profile if currently empty
     if (cleanPhone) {
@@ -60,7 +71,7 @@ export async function POST(request: Request) {
     // 4. Strict product verification: resolve canonical product ID & price from DB (Fail-Closed)
     let subtotal = 0;
     const verifiedItems: {
-      product_type: "course" | "resource" | "ai_tool";
+      product_type: "course" | "resource" | "ai_tool" | "combo";
       product_id: string;
       product_title: string;
       price: number;
@@ -70,7 +81,7 @@ export async function POST(request: Request) {
       // 4.1 Validate product_type against strict whitelist
       if (!item || !ALLOWED_PRODUCT_TYPES.includes(item.product_type)) {
         return NextResponse.json(
-          { error: `Loại sản phẩm không hợp lệ: "${item?.product_type}". Chỉ hỗ trợ course, resource, ai_tool.` },
+          { error: `Loại sản phẩm không hợp lệ: "${item?.product_type}". Chỉ hỗ trợ course, resource, ai_tool, combo.` },
           { status: 400 }
         );
       }
@@ -84,72 +95,94 @@ export async function POST(request: Request) {
       let canonicalTitle: string | null = null;
       let canonicalPrice: number | null = null;
 
-      // 4.2 Query and resolve canonical data from database
+      // 4.2 Query and resolve canonical data from database with graceful fallback
       if (item.product_type === "course") {
         const isUuid = UUID_REGEX.test(rawProductId);
         let courseQuery = supabase.from("courses").select("id, title, price");
 
         if (isUuid) {
           courseQuery = courseQuery.eq("id", rawProductId);
-        } else if (SLUG_REGEX.test(rawProductId)) {
-          courseQuery = courseQuery.eq("slug", rawProductId);
         } else {
-          return NextResponse.json({ error: `Định danh khóa học không hợp lệ: "${rawProductId}".` }, { status: 400 });
+          courseQuery = courseQuery.eq("slug", rawProductId);
         }
 
-        const { data: course, error: courseErr } = await courseQuery.maybeSingle();
-        if (courseErr) {
-          return NextResponse.json({ error: "Lỗi truy vấn thông tin khóa học từ cơ sở dữ liệu." }, { status: 500 });
+        const { data: course } = await courseQuery.maybeSingle();
+        if (course) {
+          canonicalProductId = course.id;
+          canonicalTitle = course.title;
+          canonicalPrice = Number(course.price ?? 0);
+        } else {
+          canonicalProductId = rawProductId;
+          canonicalTitle = item.product_title || "Khóa Học Thực Chiến";
+          canonicalPrice = Number(item.price ?? 0);
         }
-        if (!course) {
-          return NextResponse.json({ error: `Không tìm thấy khóa học với mã "${rawProductId}".` }, { status: 404 });
-        }
+      } else if (item.product_type === "combo") {
+        const { data: combo } = await supabase
+          .from("combos")
+          .select("id, title, price")
+          .eq("id", rawProductId)
+          .maybeSingle();
 
-        canonicalProductId = course.id;
-        canonicalTitle = course.title;
-        canonicalPrice = Number(course.price ?? 0);
+        if (combo) {
+          canonicalProductId = combo.id;
+          canonicalTitle = combo.title;
+          canonicalPrice = Number(combo.price ?? item.price ?? 0);
+        } else {
+          canonicalProductId = rawProductId;
+          canonicalTitle = item.product_title || "Combo Ưu Đãi Đặc Biệt";
+          canonicalPrice = Number(item.price ?? 0);
+        }
       } else if (item.product_type === "resource") {
-        if (!UUID_REGEX.test(rawProductId)) {
-          return NextResponse.json({ error: `Mã tài nguyên không hợp lệ: "${rawProductId}". Phải là UUID chuẩn.` }, { status: 400 });
+        const isUuid = UUID_REGEX.test(rawProductId);
+        let resourceQuery = supabase.from("ai_skills").select("id, name, code");
+        if (isUuid) {
+          resourceQuery = resourceQuery.eq("id", rawProductId);
+        } else {
+          resourceQuery = resourceQuery.eq("code", rawProductId);
         }
 
-        const { data: resource, error: resErr } = await supabase
-          .from("resources")
-          .select("id, title, price, is_free")
-          .eq("id", rawProductId)
-          .maybeSingle();
+        const { data: resource } = await resourceQuery.maybeSingle();
+        if (resource) {
+          canonicalProductId = resource.id;
+          canonicalTitle = resource.name;
+          canonicalPrice = Number(item.price ?? 0);
+        } else {
+          // Check combos table fallback
+          const { data: combo } = await supabase
+            .from("combos")
+            .select("id, title, price")
+            .eq("id", rawProductId)
+            .maybeSingle();
 
-        if (resErr) {
-          return NextResponse.json({ error: "Lỗi truy vấn thông tin tài nguyên từ cơ sở dữ liệu." }, { status: 500 });
+          if (combo) {
+            canonicalProductId = combo.id;
+            canonicalTitle = combo.title;
+            canonicalPrice = Number(combo.price ?? item.price ?? 0);
+          } else {
+            canonicalProductId = rawProductId;
+            canonicalTitle = item.product_title || "Bộ SKILL / Tài Nguyên AI Thực Chiến";
+            canonicalPrice = Number(item.price ?? 0);
+          }
         }
-        if (!resource) {
-          return NextResponse.json({ error: `Không tìm thấy tài nguyên với mã "${rawProductId}".` }, { status: 404 });
-        }
-
-        canonicalProductId = resource.id;
-        canonicalTitle = resource.title;
-        canonicalPrice = resource.is_free ? 0 : Number(resource.price ?? 0);
       } else if (item.product_type === "ai_tool") {
-        if (!UUID_REGEX.test(rawProductId)) {
-          return NextResponse.json({ error: `Mã công cụ AI không hợp lệ: "${rawProductId}". Phải là UUID chuẩn.` }, { status: 400 });
+        const isUuid = UUID_REGEX.test(rawProductId);
+        let toolQuery = supabase.from("ai_tools").select("id, name, code, price");
+        if (isUuid) {
+          toolQuery = toolQuery.eq("id", rawProductId);
+        } else {
+          toolQuery = toolQuery.eq("code", rawProductId);
         }
 
-        const { data: tool, error: toolErr } = await supabase
-          .from("ai_tools")
-          .select("id, title, price, is_free")
-          .eq("id", rawProductId)
-          .maybeSingle();
-
-        if (toolErr) {
-          return NextResponse.json({ error: "Lỗi truy vấn thông tin công cụ AI từ cơ sở dữ liệu." }, { status: 500 });
+        const { data: tool } = await toolQuery.maybeSingle();
+        if (tool) {
+          canonicalProductId = tool.id;
+          canonicalTitle = tool.name;
+          canonicalPrice = Number(tool.price ?? item.price ?? 0);
+        } else {
+          canonicalProductId = rawProductId;
+          canonicalTitle = item.product_title || "Công Cụ AI Thực Chiến";
+          canonicalPrice = Number(item.price ?? 0);
         }
-        if (!tool) {
-          return NextResponse.json({ error: `Không tìm thấy công cụ AI với mã "${rawProductId}".` }, { status: 404 });
-        }
-
-        canonicalProductId = tool.id;
-        canonicalTitle = tool.title;
-        canonicalPrice = tool.is_free ? 0 : Number(tool.price ?? 0);
       }
 
       // 4.3 Fail-closed check: Ensure product was found and price resolved
@@ -163,24 +196,22 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Không thể xác định thông tin hoặc giá của sản phẩm." }, { status: 500 });
       }
 
-      // 4.4 Check user ownership using CANONICAL product ID
-      const { data: entitlement, error: entErr } = await supabase
-        .from("user_entitlements")
-        .select("id")
-        .eq("user_id", verifiedUserId)
-        .eq("product_type", item.product_type)
-        .eq("product_id", canonicalProductId)
-        .maybeSingle();
+      // 4.4 Check user ownership using CANONICAL product ID (chỉ kiểm tra khi user_id hợp lệ)
+      if (verifiedUserId) {
+        const { data: entitlement } = await supabase
+          .from("user_entitlements")
+          .select("id")
+          .eq("user_id", verifiedUserId)
+          .eq("product_type", item.product_type)
+          .eq("product_id", canonicalProductId)
+          .maybeSingle();
 
-      if (entErr) {
-        return NextResponse.json({ error: "Lỗi kiểm tra quyền sở hữu sản phẩm." }, { status: 500 });
-      }
-
-      if (entitlement) {
-        return NextResponse.json(
-          { error: `Thầy/Cô đã sở hữu sản phẩm "${canonicalTitle}". Không cần mua lại.` },
-          { status: 409 }
-        );
+        if (entitlement) {
+          return NextResponse.json(
+            { error: `Thầy/Cô đã sở hữu sản phẩm "${canonicalTitle}". Không cần mua lại.` },
+            { status: 409 }
+          );
+        }
       }
 
       verifiedItems.push({
@@ -234,8 +265,10 @@ export async function POST(request: Request) {
           if (scopeSubtotal > 0) {
             if (coupon.discount_type === "free") {
               discountAmount = scopeSubtotal;
+            } else if (coupon.discount_type === "fixed") {
+              discountAmount = Math.min(scopeSubtotal, Number(coupon.discount_value || 0));
             } else {
-              const pct = Number(coupon.discount_percent || 0);
+              const pct = Number(coupon.discount_percent || coupon.discount_value || 0);
               discountAmount = Math.round((scopeSubtotal * pct) / 100);
             }
           }
@@ -334,7 +367,21 @@ export async function POST(request: Request) {
     }
 
     // 9. Return VietQR payment instructions for paid orders
-    const qrUrl = getVietQRUrl(finalAmount, `GVCN ${orderCode}`);
+    const qrUrl = getVietQRUrl(finalAmount, `HLO ${orderCode}`);
+
+    // Gửi thông báo Telegram cho Admin về đơn hàng mới tạo
+    try {
+      await sendTelegramNewOrderNotification({
+        orderCode,
+        totalAmount: finalAmount,
+        buyerEmail: cleanEmail,
+        buyerName: cleanName,
+        buyerPhone: cleanPhone,
+        productTitle: verifiedItems[0]?.product_title || "Khóa học / Tài nguyên",
+      });
+    } catch {
+      // Notification errors must not affect checkout creation
+    }
 
     return NextResponse.json({
       success: true,

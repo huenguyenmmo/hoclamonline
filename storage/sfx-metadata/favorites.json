@@ -1,6 +1,10 @@
 {
   "guest:e2e_test_visitor_2026": [],
   "guest:v_3v4jzgv98dmwa9si7h": [
-    "SFX-197"
+    "SFX-197",
+    "SFX-046"
+  ],
+  "guest:v_lphykifdd5mwaam655": [
+    "SFX-167"
   ]
 }
