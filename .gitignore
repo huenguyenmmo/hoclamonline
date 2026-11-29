@@ -42,6 +42,10 @@ yarn-error.log*
 !.env.local.example
 !.env.example
 
+# Large binary models
+models/
+*.onnx
+
 # vercel
 .vercel
 
