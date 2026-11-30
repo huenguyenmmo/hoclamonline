@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
+import { LeadFormSettings, DEFAULT_LEAD_FORM_SETTINGS, CourseFormItem } from '@/types/form-settings';
 import {
   Sparkles,
   Award,
@@ -73,12 +74,51 @@ export function ExpertTrainerHueNguyenPage({
   const [formSuccess, setFormSuccess] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Danh sách khóa học nạp từ Database
+  // Cấu hình Form Đăng Ký từ Quản Trị CMS
+  const [leadSettings, setLeadSettings] = useState<LeadFormSettings>(DEFAULT_LEAD_FORM_SETTINGS);
+
+  // Danh sách khóa học nạp từ Database / Lead Form Settings
   const [coursesList, setCoursesList] = useState<any[]>([]);
   const [selectedCourseForModal, setSelectedCourseForModal] = useState<any | null>(null);
   const [showCourseInfoModal, setShowCourseInfoModal] = useState(false);
 
+  // Danh sách khóa học hợp lệ hiển thị trên form (chỉ lấy khóa học được tick chọn enabled !== false)
+  const availableFormCourses = useMemo(() => {
+    if (leadSettings?.courses && Array.isArray(leadSettings.courses) && leadSettings.courses.length > 0) {
+      const active = leadSettings.courses.filter((c: CourseFormItem) => c.enabled !== false);
+      if (active.length > 0) return active;
+    }
+    if (coursesList.length > 0) return coursesList;
+    return [];
+  }, [leadSettings?.courses, coursesList]);
+
   useEffect(() => {
+    // 1. Nạp cấu hình Form từ API
+    const fetchLeadSettings = async () => {
+      try {
+        const res = await fetch('/api/lead-form-settings');
+        const data = await res.json();
+        if (data.success && data.settings) {
+          setLeadSettings(data.settings);
+          // Tự động chọn khóa học đầu tiên nếu có khóa học được tick hiển thị
+          if (Array.isArray(data.settings.courses)) {
+            const active = data.settings.courses.filter((c: CourseFormItem) => c.enabled !== false);
+            if (active.length > 0) {
+              setFormData((prev) => ({
+                ...prev,
+                courseName: prev.courseName || active[0].title,
+              }));
+              setSelectedCourseForModal((prev: any) => prev || active[0]);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Lỗi fetch cấu hình lead form:', err);
+      }
+    };
+    fetchLeadSettings();
+
+    // 2. Nạp danh sách khóa học fallback từ DB
     const fetchCourses = async () => {
       try {
         const res = await fetch('/api/courses');
@@ -86,13 +126,13 @@ export function ExpertTrainerHueNguyenPage({
         if (data.courses && Array.isArray(data.courses) && data.courses.length > 0) {
           setCoursesList(data.courses);
           // Mặc định chọn khóa học đầu tiên cho form nếu chưa chọn
-          if (!formData.courseName && data.courses[0]) {
-            setFormData((prev) => ({
-              ...prev,
-              courseName: prev.courseName || data.courses[0].title,
-            }));
-            setSelectedCourseForModal(data.courses[0]);
-          }
+          setFormData((prev) => {
+            if (!prev.courseName && data.courses[0]) {
+              return { ...prev, courseName: data.courses[0].title };
+            }
+            return prev;
+          });
+          setSelectedCourseForModal((prev: any) => prev || data.courses[0]);
         }
       } catch (err) {
         console.warn('Lỗi fetch danh sách khóa học cho form:', err);
@@ -103,10 +143,25 @@ export function ExpertTrainerHueNguyenPage({
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName.trim() || !formData.phone.trim() || !formData.email.trim()) {
-      setFormError('Vui lòng điền đầy đủ Họ và tên, Số điện thoại và Email.');
+
+    // Ràng buộc động dựa trên cấu hình trang quản trị
+    const reqName = leadSettings.fields.fullName.enabled && leadSettings.fields.fullName.required;
+    const reqPhone = leadSettings.fields.phone.enabled && leadSettings.fields.phone.required;
+    const reqEmail = leadSettings.fields.email.enabled && leadSettings.fields.email.required;
+
+    if (reqName && !formData.fullName.trim()) {
+      setFormError('Vui lòng điền Họ và tên của bạn.');
       return;
     }
+    if (reqPhone && !formData.phone.trim()) {
+      setFormError('Vui lòng điền Số điện thoại (Zalo) của bạn.');
+      return;
+    }
+    if (reqEmail && !formData.email.trim()) {
+      setFormError('Vui lòng điền địa chỉ Email của bạn.');
+      return;
+    }
+
     setFormSubmitting(true);
     setFormError(null);
     try {
@@ -118,6 +173,13 @@ export function ExpertTrainerHueNguyenPage({
       const data = await res.json();
       if (res.ok && data.success) {
         setFormSuccess(true);
+        if (data.successState) {
+          setLeadSettings((prev) => ({
+            ...prev,
+            funnel: data.funnel || prev.funnel,
+            successState: data.successState || prev.successState,
+          }));
+        }
       } else {
         setFormError(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
       }
@@ -1157,36 +1219,69 @@ export function ExpertTrainerHueNguyenPage({
           </p>
 
           {/* Form Đăng Ký Khóa Học Theo Mẫu */}
-          <div className="pt-2 max-w-xl mx-auto w-full text-left">
-            <div className="bg-[#29B6F6] rounded-2xl p-5 sm:p-7 shadow-2xl border border-sky-400">
+          <div className="pt-2 max-w-xl mx-auto w-full text-left" id="form-dang-ky">
+            <div
+              className="rounded-2xl p-5 sm:p-7 shadow-2xl border border-sky-400/50 transition-all"
+              style={{ backgroundColor: leadSettings.formBgColor || '#29B6F6' }}
+            >
               {formSuccess ? (
-                <div className="bg-white rounded-xl p-6 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
+                <div className="bg-white rounded-2xl p-6 sm:p-8 text-center space-y-4 sm:space-y-5 shadow-2xl border border-slate-100">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+                    <CheckCircle2 className="w-9 h-9" />
                   </div>
-                  <h3 className="text-xl font-black text-slate-900">Đăng Ký Thành Công!</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                    Cảm ơn bạn đã quan tâm. Hệ thống đã ghi nhận thông tin đăng ký. Huệ Nguyễn sẽ liên hệ qua Zalo / Số điện thoại <strong>{formData.phone}</strong> trong ít phút để tư vấn lộ trình chi tiết.
+                  <h3 className="text-2xl font-black text-slate-900">
+                    {leadSettings.successState?.title || 'Đăng Ký Thành Công!'}
+                  </h3>
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-semibold max-w-lg mx-auto">
+                    {leadSettings.successState?.message ||
+                      'Cảm ơn bạn đã đăng ký thông tin, vui lòng tham gia nhóm Zalo để nhận thông báo về lớp học.'}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFormSuccess(false);
-                      setFormData({
-                        fullName: '',
-                        phone: '',
-                        email: '',
-                        address: '',
-                        courseName: '',
-                        referrerName: '',
-                        referrerPhone: '',
-                        reason: '',
-                      });
-                    }}
-                    className="px-6 py-2.5 rounded-lg bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-all cursor-pointer"
-                  >
-                    Gửi Đăng Ký Khác
-                  </button>
+
+                  {/* Nút tham gia nhóm Zalo trực tiếp (đã bỏ icon thông tin theo yêu cầu) */}
+                  {leadSettings.successState?.showZaloButton !== false && (
+                    <div className="pt-2">
+                      <a
+                        href={leadSettings.funnel?.zaloGroupUrl || 'https://zalo.me/g/vjfqol552'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-[#0068FF] hover:bg-[#0054cc] text-white font-black text-sm sm:text-base shadow-xl hover:shadow-blue-500/30 transition-all cursor-pointer group"
+                      >
+                        <span>
+                          {leadSettings.successState?.zaloButtonText ||
+                            'Tham gia nhóm Zalo lớp học nhận thông báo'}
+                        </span>
+                        <ExternalLink className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 transition-transform" />
+                      </a>
+                      <p className="text-xs text-slate-500 mt-2 font-medium">
+                        Bấm vào nút trên để vào nhóm Zalo nhận tài liệu và lịch thông báo lớp học
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormSuccess(false);
+                        setFormData({
+                          fullName: '',
+                          phone: '',
+                          email: '',
+                          address: '',
+                          courseName: '',
+                          referrerName: '',
+                          referrerPhone: '',
+                          reason: '',
+                        });
+                        if (typeof window !== 'undefined') {
+                          window.location.href = '/';
+                        }
+                      }}
+                      className="px-6 py-2.5 rounded-lg bg-slate-900 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 transition-all cursor-pointer"
+                    >
+                      {leadSettings.successState?.secondaryButtonText || 'Về Trang Chủ'}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleFormSubmit} className="space-y-3 sm:space-y-3.5">
@@ -1197,161 +1292,266 @@ export function ExpertTrainerHueNguyenPage({
                   )}
 
                   {/* 1. Họ và Tên */}
-                  <div>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Họ và Tên Của Bạn"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.fullName?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Họ và tên của bạn{' '}
+                        {leadSettings.fields?.fullName?.required !== false && (
+                          <span className="text-red-600">*</span>
+                        )}
+                      </label>
+                      <input
+                        type="text"
+                        required={leadSettings.fields?.fullName?.required !== false}
+                        placeholder={
+                          leadSettings.fields?.fullName?.placeholder || 'Nhập họ và tên của bạn'
+                        }
+                        value={formData.fullName}
+                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 2. Số điện thoại */}
-                  <div>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="Số điện thoại"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.phone?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Số điện thoại (Zalo){' '}
+                        {leadSettings.fields?.phone?.required !== false && (
+                          <span className="text-red-600">*</span>
+                        )}
+                      </label>
+                      <input
+                        type="tel"
+                        required={leadSettings.fields?.phone?.required !== false}
+                        placeholder={
+                          leadSettings.fields?.phone?.placeholder || 'Nhập số điện thoại Zalo của bạn'
+                        }
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 3. Email */}
-                  <div>
-                    <input
-                      type="email"
-                      required
-                      placeholder="Email Của Bạn"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.email?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Địa chỉ Email{' '}
+                        {leadSettings.fields?.email?.required !== false && (
+                          <span className="text-red-600">*</span>
+                        )}
+                      </label>
+                      <input
+                        type="email"
+                        required={leadSettings.fields?.email?.required !== false}
+                        placeholder={
+                          leadSettings.fields?.email?.placeholder || 'Nhập địa chỉ email của bạn'
+                        }
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 4. Địa chỉ */}
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Địa Chỉ Của Bạn"
-                      value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.address?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Địa chỉ của bạn{' '}
+                        {leadSettings.fields?.address?.required === true && (
+                          <span className="text-red-600">*</span>
+                        )}
+                      </label>
+                      <input
+                        type="text"
+                        required={leadSettings.fields?.address?.required === true}
+                        placeholder={
+                          leadSettings.fields?.address?.placeholder || 'Tỉnh / Thành phố hoặc địa chỉ cụ thể'
+                        }
+                        value={formData.address}
+                        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 5. Chọn khoá học & Nút xem thông tin khóa học */}
-                  <div className="space-y-1.5">
-                    <select
-                      value={formData.courseName}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setFormData({ ...formData, courseName: val });
-                        if (val && coursesList.length > 0) {
-                          const found = coursesList.find((c: any) => c.title === val);
-                          if (found) setSelectedCourseForModal(found);
-                        }
-                      }}
-                      className="w-full px-4 py-3 bg-white text-slate-900 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium cursor-pointer shadow-xs"
-                    >
-                      <option value="">-- Chọn khoá học bạn muốn tham gia --</option>
-                      {coursesList.length > 0 ? (
-                        coursesList.map((c: any) => (
-                          <option key={c.id || c.slug} value={c.title}>
-                            {c.title}
-                          </option>
-                        ))
-                      ) : (
-                        <>
-                          <option value="Dựng Video Ngắn AI & Edit CapCut Chuyên nghiệp">
-                            Dựng Video Ngắn AI &amp; Edit CapCut Chuyên nghiệp
-                          </option>
-                          <option value="Thiết Lập Phễu Bán Hàng Tự Động 24/7 & VietQR">
-                            Thiết Lập Phễu Bán Hàng Tự Động 24/7 &amp; VietQR
-                          </option>
-                          <option value="Quy Trình Xây Kênh Chuẩn SEO & Viral">
-                            Quy Trình Xây Kênh Chuẩn SEO &amp; Viral
-                          </option>
-                          <option value="Tiếp Thị Liên Kết (Affiliate Marketing) Từ A - Z">
-                            Tiếp Thị Liên Kết (Affiliate Marketing) Từ A - Z
-                          </option>
-                          <option value="Set & Forget - Kinh Doanh Sản Phẩm Số">
-                            Set &amp; Forget - Kinh Doanh Sản Phẩm Số
-                          </option>
-                          <option value="Xây Dựng Đội Ngũ Trợ Lý AI Agent">
-                            Xây Dựng Đội Ngũ Trợ Lý AI Agent
-                          </option>
-                          <option value="Combo 12 SKILL AI Thực Chiến & Hệ Thống Tự Động">
-                            Combo 12 SKILL AI Thực Chiến &amp; Hệ Thống Tự Động
-                          </option>
-                          <option value="Coaching 1-1 Cùng Huệ Nguyễn: Hệ Thống 1 Người Vận Hành Pro">
-                            Coaching 1-1 Cùng Huệ Nguyễn: Hệ Thống 1 Người Vận Hành Pro
-                          </option>
-                        </>
-                      )}
-                    </select>
+                  {leadSettings.fields?.courseSelect?.enabled !== false && (
+                    <div className="space-y-1.5">
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Khóa học bạn muốn tham gia{' '}
+                        {leadSettings.fields?.courseSelect?.required !== false && (
+                          <span className="text-red-600">*</span>
+                        )}
+                      </label>
+                      <select
+                        required={leadSettings.fields?.courseSelect?.required !== false}
+                        value={formData.courseName}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData({ ...formData, courseName: val });
+                          if (val && availableFormCourses.length > 0) {
+                            const found = availableFormCourses.find((c: any) => c.title === val);
+                            if (found) setSelectedCourseForModal(found);
+                          }
+                        }}
+                        className="w-full px-4 py-3 bg-white text-slate-900 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium cursor-pointer shadow-xs"
+                      >
+                        <option value="">
+                          {leadSettings.fields?.courseSelect?.placeholder ||
+                            '-- Chọn khoá học bạn muốn tham gia --'}
+                        </option>
+                        {leadSettings.fields?.courseSelect?.customOptionsText ? (
+                          leadSettings.fields.courseSelect.customOptionsText
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((opt, idx) => (
+                              <option key={idx} value={opt}>
+                                {opt}
+                              </option>
+                            ))
+                        ) : availableFormCourses.length > 0 ? (
+                          availableFormCourses.map((c: any) => (
+                            <option key={c.id || c.slug || c.title} value={c.title}>
+                              {c.title}
+                            </option>
+                          ))
+                        ) : (
+                          <>
+                            <option value="Dựng Video Ngắn AI & Edit CapCut Chuyên nghiệp">
+                              Dựng Video Ngắn AI &amp; Edit CapCut Chuyên nghiệp
+                            </option>
+                            <option value="Thiết Lập Phễu Bán Hàng Tự Động 24/7 & VietQR">
+                              Thiết Lập Phễu Bán Hàng Tự Động 24/7 &amp; VietQR
+                            </option>
+                            <option value="Quy Trình Xây Kênh Chuẩn SEO & Viral">
+                              Quy Trình Xây Kênh Chuẩn SEO &amp; Viral
+                            </option>
+                            <option value="Tiếp Thị Liên Kết (Affiliate Marketing) Từ A - Z">
+                              Tiếp Thị Liên Kết (Affiliate Marketing) Từ A - Z
+                            </option>
+                            <option value="Set & Forget - Kinh Doanh Sản Phẩm Số">
+                              Set &amp; Forget - Kinh Doanh Sản Phẩm Số
+                            </option>
+                            <option value="Xây Dựng Đội Ngũ TrỢ Lý AI Agent">
+                              Xây Dựng Đội Ngũ Trợ Lý AI Agent
+                            </option>
+                            <option value="Combo 12 SKILL AI Thực Chiến & Hệ Thống Tự Động">
+                              Combo 12 SKILL AI Thực Chiến &amp; Hệ Thống Tự Động
+                            </option>
+                            <option value="Coaching 1-1 Cùng Huệ Nguyễn: Hệ Thống 1 Người Vận Hành Pro">
+                              Coaching 1-1 Cùng Huệ Nguyễn: Hệ Thống 1 Người Vận Hành Pro
+                            </option>
+                          </>
+                        )}
+                      </select>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const cur = coursesList.find((c: any) => c.title === formData.courseName) || coursesList[0] || null;
-                        setSelectedCourseForModal(cur);
-                        setShowCourseInfoModal(true);
-                      }}
-                      className="w-full py-2.5 px-3 rounded-lg bg-white/95 hover:bg-white text-sky-900 border border-sky-300 hover:border-sky-500 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs group"
-                    >
-                      <Eye className="w-4 h-4 text-sky-600 group-hover:scale-110 transition-transform" />
-                      <span>{formData.courseName ? 'Xem chi tiết thông tin khóa học đã chọn (Lịch & Địa điểm)' : 'Xem chi tiết thông tin các khóa học (Lịch & Địa điểm)'}</span>
-                    </button>
-                  </div>
+                      {leadSettings.fields?.courseSelect?.showCourseInfoButton !== false && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur =
+                              availableFormCourses.find((c: any) => c.title === formData.courseName) ||
+                              availableFormCourses[0] ||
+                              null;
+                            setSelectedCourseForModal(cur);
+                            setShowCourseInfoModal(true);
+                          }}
+                          className="w-full py-2.5 px-3 rounded-lg bg-white/95 hover:bg-white text-sky-900 border border-sky-300 hover:border-sky-500 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs group"
+                        >
+                          <Eye className="w-4 h-4 text-sky-600 group-hover:scale-110 transition-transform" />
+                          <span>
+                            {formData.courseName
+                              ? 'Xem chi tiết thông tin khóa học đã chọn (Lịch & Địa điểm)'
+                              : 'Xem chi tiết thông tin các khóa học (Lịch & Địa điểm)'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {/* 6. Họ Tên Người Giới Thiệu */}
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Họ Tên Người Giới Thiệu Bạn (Nếu Không Có Thì Bỏ Trống)"
-                      value={formData.referrerName}
-                      onChange={(e) => setFormData({ ...formData, referrerName: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.referrerName?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Họ tên người giới thiệu (Nếu có)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={
+                          leadSettings.fields?.referrerName?.placeholder ||
+                          'Họ Tên Người Giới Thiệu Bạn (Nếu Không Có Thì Bỏ Trống)'
+                        }
+                        value={formData.referrerName}
+                        onChange={(e) =>
+                          setFormData({ ...formData, referrerName: e.target.value })
+                        }
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 7. SĐT Người Giới Thiệu */}
-                  <div>
-                    <input
-                      type="tel"
-                      placeholder="SĐT Người Giới Thiệu Bạn (Nếu Không có thì bỏ trống)"
-                      value={formData.referrerPhone}
-                      onChange={(e) => setFormData({ ...formData, referrerPhone: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
-                    />
-                  </div>
+                  {leadSettings.fields?.referrerPhone?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        SĐT người giới thiệu (Nếu có)
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder={
+                          leadSettings.fields?.referrerPhone?.placeholder ||
+                          'SĐT Người Giới Thiệu Bạn (Nếu Không có thì bỏ trống)'
+                        }
+                        value={formData.referrerPhone}
+                        onChange={(e) =>
+                          setFormData({ ...formData, referrerPhone: e.target.value })
+                        }
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* 8. Lý do lớn nhất */}
-                  <div>
-                    <textarea
-                      rows={3}
-                      placeholder="Lý do lớn nhất bạn muốn tham gia khoá học là gì?"
-                      value={formData.reason}
-                      onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                      className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs resize-none"
-                    />
-                  </div>
+                  {leadSettings.fields?.reason?.enabled !== false && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                        Lý do lớn nhất bạn muốn tham gia khóa học
+                      </label>
+                      <textarea
+                        rows={3}
+                        placeholder={
+                          leadSettings.fields?.reason?.placeholder ||
+                          'Lý do lớn nhất bạn muốn tham gia khoá học là gì?'
+                        }
+                        value={formData.reason}
+                        onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs resize-none"
+                      />
+                    </div>
+                  )}
 
-                  {/* 9. Nút Đăng Ký màu đỏ */}
+                  {/* 9. Nút Đăng Ký */}
                   <div className="pt-1">
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="w-full py-4 bg-[#FF0000] hover:bg-red-700 active:bg-red-800 disabled:opacity-70 text-white font-black text-base tracking-wide rounded cursor-pointer transition-all shadow-lg flex items-center justify-center gap-2"
+                      className="w-full py-4 text-white font-black text-base tracking-wide rounded cursor-pointer transition-all shadow-lg flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] disabled:opacity-70"
+                      style={{
+                        backgroundColor: leadSettings.submitButtonColor || '#FF0000',
+                      }}
                     >
                       {formSubmitting ? (
                         <span>Đang Gửi Đăng Ký...</span>
                       ) : (
-                        <span>Đăng Ký Tham Gia Khoá Học</span>
+                        <span>
+                          {leadSettings.submitButtonText || 'Đăng Ký Tham Gia Khoá Học'}
+                        </span>
                       )}
                     </button>
                   </div>
@@ -1403,15 +1603,15 @@ export function ExpertTrainerHueNguyenPage({
               </button>
             </div>
 
-            {/* Selector nhanh giữa các khóa học nếu có nhiều khóa */}
-            {coursesList.length > 1 && (
+            {/* Selector nhanh giữa các khóa học nếu có nhiều khóa (chỉ hiển thị các khóa được tick chọn) */}
+            {availableFormCourses.length > 1 && (
               <div className="px-5 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 shrink-0 overflow-x-auto flex items-center gap-1.5 scrollbar-thin">
                 <span className="text-[11px] font-bold text-slate-500 shrink-0 mr-1">Khóa học:</span>
-                {coursesList.map((c: any) => {
+                {availableFormCourses.map((c: any) => {
                   const isCur = (selectedCourseForModal?.title === c.title) || (selectedCourseForModal?.id === c.id);
                   return (
                     <button
-                      key={c.id || c.slug}
+                      key={c.id || c.slug || c.title}
                       type="button"
                       onClick={() => setSelectedCourseForModal(c)}
                       className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
@@ -1429,22 +1629,44 @@ export function ExpertTrainerHueNguyenPage({
 
             {/* Nội dung chi tiết của khóa học */}
             <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-              {/* Tiêu đề khóa học */}
+              {/* Ảnh Banner Khóa Học (nếu có) */}
+              {selectedCourseForModal?.bannerImage && (
+                <div className="relative w-full h-40 sm:h-52 rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-slate-900 group">
+                  <img
+                    src={selectedCourseForModal.bannerImage}
+                    alt={selectedCourseForModal.title || 'Banner Khóa Học'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none" />
+                  <span className="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-xs text-white text-[11px] font-bold border border-white/20">
+                    {selectedCourseForModal.format === 'offline'
+                      ? 'Học Offline Trực Tiếp'
+                      : selectedCourseForModal.format === 'hybrid'
+                      ? 'Học Kết Hợp Online & Offline'
+                      : 'Học Online Trực Tuyến'}
+                  </span>
+                </div>
+              )}
+
+              {/* Tiêu đề khóa học & Chi phí tham gia */}
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
-                    {selectedCourseForModal?.categoryLabel || 'Khóa Đào Tạo AI Thực Chiến'}
+                  <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">
+                    Khóa Đào Tạo AI Thực Chiến
                   </span>
-                  {selectedCourseForModal?.price === 0 ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-                      Học Miễn Phí 0đ
+
+                  {/* Chi phí tham gia: Nếu tích chọn (hasPrice === true) thì hiển thị giá; nếu không tích thì không hiển thị thông tin này */}
+                  {selectedCourseForModal?.hasPrice && selectedCourseForModal?.price ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-black flex items-center gap-1 shadow-xs">
+                      <DollarSign className="w-3.5 h-3.5 text-amber-600" />
+                      <span>Chi Phí: {selectedCourseForModal.price}</span>
                     </span>
-                  ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">
-                      Ưu Đãi Đặc Biệt: {Number(selectedCourseForModal?.price || 0).toLocaleString('vi-VN')} đ
-                    </span>
-                  )}
+                  ) : null}
                 </div>
+
                 <h4 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
                   {selectedCourseForModal?.title || 'Chương Trình Đào Tạo AI Vận Hành'}
                 </h4>
@@ -1464,7 +1686,7 @@ export function ExpertTrainerHueNguyenPage({
                     <span>Thời Gian Học</span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-800 font-bold leading-snug">
-                    {selectedCourseForModal?.schedule || 'Khai giảng hàng tháng • Tối T3 & T5 (19h30 - 21h30)'}
+                    {selectedCourseForModal?.schedule || 'Linh hoạt theo lộ trình • Có video xem lại 24/7'}
                   </p>
                   <span className="text-[11px] text-amber-700 font-medium block">
                     Có video quay lại xem trọn đời 24/7
@@ -1478,7 +1700,7 @@ export function ExpertTrainerHueNguyenPage({
                     <span>Địa Điểm Học</span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-800 font-bold leading-snug">
-                    {selectedCourseForModal?.location || 'Phòng Zoom Online Trực Tuyến & Kho Video Thực Hành 24/7'}
+                    {selectedCourseForModal?.location || 'Phòng Zoom Online Trực Tuyến & Nền tảng LMS'}
                   </p>
                   <span className="text-[11px] text-emerald-700 font-medium block">
                     Học trực tiếp tương tác 2 chiều với giảng viên
@@ -1489,27 +1711,31 @@ export function ExpertTrainerHueNguyenPage({
                 <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
                   <div className="flex items-center gap-2 text-sky-800 text-xs font-black uppercase tracking-wide">
                     <User className="w-4 h-4 text-sky-600" />
-                    <span>Chuyên Gia Đào Tạo</span>
+                    <span>Giảng Viên Đào Tạo</span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-800 font-bold leading-snug">
-                    Huệ Nguyễn
+                    {selectedCourseForModal?.instructor || 'Huệ Nguyễn'}
                   </p>
                   <span className="text-[11px] text-sky-700 font-medium block">
                     Cựu Kỹ Sư Kiểm Thử • Tác Giả Hệ Thống AI Tự Động
                   </span>
                 </div>
 
-                {/* 4. Hình thức đồng hành */}
+                {/* 4. Hình thức học online/offline */}
                 <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200/80 space-y-1">
                   <div className="flex items-center gap-2 text-purple-800 text-xs font-black uppercase tracking-wide">
                     <Award className="w-4 h-4 text-purple-600" />
-                    <span>Quyền Lợi Kèm Cặp</span>
+                    <span>Hình Thức Học</span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-800 font-bold leading-snug">
-                    Hỗ Trợ 1-1 &amp; Nhóm Zalo VIP
+                    {selectedCourseForModal?.format === 'offline'
+                      ? 'Trực Tiếp (Offline tại lớp)'
+                      : selectedCourseForModal?.format === 'hybrid'
+                      ? 'Kết Hợp (Online & Offline)'
+                      : 'Trực Tuyến (Online qua Zoom & LMS)'}
                   </p>
                   <span className="text-[11px] text-purple-700 font-medium block">
-                    Cầm tay chỉ việc đến khi tự làm chủ quy trình
+                    Hỗ Trợ 1-1 &amp; Nhóm Zalo VIP
                   </span>
                 </div>
               </div>
@@ -1518,13 +1744,27 @@ export function ExpertTrainerHueNguyenPage({
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-slate-900 font-black text-sm">
                   <BookOpen className="w-4 h-4 text-sky-600" />
-                  <span>Nội Dung &amp; Khung Chương Trình Đào Tạo</span>
+                  <span>Nội Dung Đào Tạo</span>
                 </div>
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium space-y-2 whitespace-pre-line">
-                  {selectedCourseForModal?.content ||
+                  {selectedCourseForModal?.curriculum ||
+                    selectedCourseForModal?.content ||
                     `1. Tư duy cốt lõi về ứng dụng AI trong tối ưu vận hành doanh nghiệp và bán hàng.\n2. Kỹ thuật viết Prompt Hook 3 giây giữ chân người xem đa nền tảng.\n3. Quy trình tự động sản xuất hàng loạt video ngắn bằng CapCut và AI Voice tiếng Việt chuẩn.\n4. Xây dựng trợ lý ảo AI tự động đăng bài, đăng video qua API OAuth và chăm sóc tương tác 24/7.\n5. Tối ưu phễu thu hút khách hàng tiềm năng và kết nối Zalo tự động hóa.`}
                 </div>
               </div>
+
+              {/* Kết quả đạt được */}
+              {selectedCourseForModal?.outcomes && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
+                    <Trophy className="w-4 h-4 text-emerald-600" />
+                    <span>Kết Quả Đạt Được Sau Khóa Học</span>
+                  </div>
+                  <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed font-medium space-y-2 whitespace-pre-line">
+                    {selectedCourseForModal.outcomes}
+                  </div>
+                </div>
+              )}
 
               {/* Cam kết & tư vấn */}
               <div className="p-3.5 rounded-xl bg-slate-900 text-slate-300 text-xs space-y-1">

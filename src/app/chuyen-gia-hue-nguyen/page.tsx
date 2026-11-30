@@ -1,7 +1,5 @@
 import { Metadata } from 'next';
-import { ExpertTrainerHueNguyenPage } from '@/components/ExpertTrainerHueNguyenPage';
-import Link from 'next/link';
-import { ArrowLeft, Home, PhoneCall, MessageCircle } from 'lucide-react';
+import { AiAcademyWeb } from '@/components/AiAcademyWeb';
 
 export const metadata: Metadata = {
   title: 'Chuyên Gia Đào Tạo AI Huệ Nguyễn — Hệ Thống 1 Người Vận Hành & Xây Kênh Triệu View',
@@ -34,45 +32,11 @@ export const metadata: Metadata = {
       },
     ],
   },
+  alternates: {
+    canonical: 'https://hoclamonline.com/gioi-thieu',
+  },
 };
 
 export default function ChuyenGiaHueNguyenRoute() {
-  return (
-    <main className="min-h-screen bg-[#FFF8F6]">
-      {/* Sticky Top Header Navigation Mini */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#F2D9D3] px-4 py-3 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-[#C45050] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại Trang Chủ Hoclamonline.com</span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <a
-              href="tel:0975949538"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#C45050]"
-            >
-              <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
-              <span>0975 949 538</span>
-            </a>
-            <a
-              href="https://zalo.me/0975949538"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-xs font-black shadow-xs hover:opacity-95 transition-all flex items-center gap-1.5"
-            >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>Zalo Huệ Nguyễn</span>
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* Nội dung trang Chuyên Gia Đào Tạo AI Huệ Nguyễn */}
-      <ExpertTrainerHueNguyenPage />
-    </main>
-  );
+  return <AiAcademyWeb initialTab="about" />;
 }

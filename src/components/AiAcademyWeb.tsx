@@ -4593,18 +4593,69 @@ const HERO_SLIDES = [
   },
 ];
 
-const NAV_ITEMS: Array<{
-  id: 'home' | 'tools' | 'skills' | 'courses' | 'deals' | 'ebook' | 'blog' | 'community';
+export type WebTab =
+  | 'home'
+  | 'about'
+  | 'courses'
+  | 'tools'
+  | 'skills'
+  | 'deals'
+  | 'ebook'
+  | 'blog'
+  | 'community'
+  | 'cart'
+  | 'admin'
+  | 'my-courses';
+
+export const TAB_TO_PATH: Record<WebTab, string> = {
+  home: '/',
+  about: '/gioi-thieu',
+  courses: '/khoa-hoc',
+  tools: '/cong-cu',
+  skills: '/skills',
+  deals: '/combo',
+  ebook: '/ebooks',
+  blog: '/blog',
+  community: '/dong-hanh',
+  cart: '/gio-hang',
+  admin: '/admin',
+  'my-courses': '/tai-khoan',
+};
+
+export const PATH_TO_TAB: Record<string, WebTab> = {
+  '/': 'home',
+  '/gioi-thieu': 'about',
+  '/chuyen-gia-hue-nguyen': 'about',
+  '/khoa-hoc': 'courses',
+  '/cong-cu': 'tools',
+  '/cong-cu-ai': 'tools',
+  '/skills': 'skills',
+  '/skill': 'skills',
+  '/combo': 'deals',
+  '/uu-dai': 'deals',
+  '/ebooks': 'ebook',
+  '/ebook': 'ebook',
+  '/blog': 'blog',
+  '/dong-hanh': 'community',
+  '/community': 'community',
+  '/gio-hang': 'cart',
+  '/tai-khoan': 'my-courses',
+};
+
+export const NAV_ITEMS: Array<{
+  id: WebTab;
   label: string;
+  href: string;
 }> = [
-  { id: 'home', label: 'Trang Chủ' },
-  { id: 'tools', label: 'Công Cụ' },
-  { id: 'skills', label: 'SKILL' },
-  { id: 'courses', label: 'Khóa Học' },
-  { id: 'deals', label: 'Ưu Đãi' },
-  { id: 'ebook', label: 'Ebook' },
-  { id: 'blog', label: 'Blog' },
-  { id: 'community', label: 'Đồng Hành' },
+  { id: 'home', label: 'Trang Chủ', href: '/' },
+  { id: 'about', label: 'Giới Thiệu', href: '/gioi-thieu' },
+  { id: 'courses', label: 'Khóa Học', href: '/khoa-hoc' },
+  { id: 'tools', label: 'Công Cụ', href: '/cong-cu' },
+  { id: 'skills', label: 'SKILL', href: '/skills' },
+  { id: 'deals', label: 'Ưu Đãi', href: '/combo' },
+  { id: 'ebook', label: 'Ebook', href: '/ebooks' },
+  { id: 'blog', label: 'Blog', href: '/blog' },
+  { id: 'community', label: 'Đồng Hành', href: '/dong-hanh' },
 ];
 
 export interface AiSkillItem {
@@ -5712,21 +5763,62 @@ export const SINGLE_GOOGLE_FONTS: SingleGoogleFont[] = [
   { id: 'ephesis', name: 'Ephesis', fontFamily: "'Ephesis', cursive", category: 'Chữ thảo mềm mại', suggestedUse: 'Thương hiệu nước hoa, thời trang Haute Couture' },
 ];
 
-export function AiAcademyWeb() {
+export interface AiAcademyWebProps {
+  initialTab?: WebTab;
+}
+
+export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
   // Cấu hình website toàn diện từ trang Quản Trị (Site Settings CMS)
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [activePolicyModal, setActivePolicyModal] = useState<'privacy' | 'terms' | 'refund' | 'payment' | null>(null);
 
-  // Navigation: home | tools | skills | courses | ebook | blog | community | about
-  const [currentTab, setCurrentTabRaw] = useState<'home' | 'tools' | 'skills' | 'courses' | 'deals' | 'ebook' | 'blog' | 'community' | 'cart' | 'admin' | 'my-courses' | 'about'>('home');
+  // Navigation: home | about | courses | tools | skills | deals | ebook | blog | community | cart | admin | my-courses
+  const [currentTab, setCurrentTabRaw] = useState<WebTab>(initialTab || 'home');
   const [selectedCourseForDetail, setSelectedCourseForDetailRaw] = useState<Course | null>(null);
   const [selectedBlogPost, setSelectedBlogPostRaw] = useState<BlogPost | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const setCurrentTab = (tab: 'home' | 'tools' | 'skills' | 'courses' | 'deals' | 'ebook' | 'blog' | 'community' | 'cart' | 'admin' | 'my-courses' | 'about') => {
+  // Tự động đồng bộ URL & lắng nghe Back/Forward trình duyệt
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // 1. Nếu có initialTab truyền từ route (ví dụ /gioi-thieu, /khoa-hoc)
+    if (initialTab && initialTab !== currentTab) {
+      setCurrentTabRaw(initialTab);
+    } else if (!initialTab) {
+      // Tự nhận diện từ pathname hiện tại
+      const path = window.location.pathname;
+      const matched = PATH_TO_TAB[path];
+      if (matched && matched !== currentTab) {
+        setCurrentTabRaw(matched);
+      }
+    }
+
+    // 2. Lắng nghe sự kiện Back/Forward của trình duyệt (popstate)
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      const matched = PATH_TO_TAB[path] || 'home';
+      setSelectedCourseForDetailRaw(null);
+      setSelectedBlogPostRaw(null);
+      setCurrentTabRaw(matched);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [initialTab]);
+
+  const setCurrentTab = (tab: WebTab, updateUrl: boolean = true) => {
     setSelectedCourseForDetailRaw(null);
     setSelectedBlogPostRaw(null);
     setCurrentTabRaw(tab);
+
+    if (updateUrl && typeof window !== 'undefined') {
+      const targetPath = TAB_TO_PATH[tab] || '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ tab }, '', targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const setSelectedBlogPost = (post: BlogPost | null) => {
@@ -7234,10 +7326,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             {NAV_ITEMS.map((nav) => {
               const isActive = currentTab === nav.id;
               return (
-                <button
+                <Link
                   key={nav.id}
-                  onClick={() => setCurrentTab(nav.id)}
-                  className={`relative px-2 xl:px-2.5 py-1.5 rounded-full text-[12px] xl:text-[14px] font-bold uppercase tracking-tight transition-all cursor-pointer whitespace-nowrap ${
+                  href={nav.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setCurrentTab(nav.id);
+                  }}
+                  className={`relative px-1.5 xl:px-2.5 py-1.5 rounded-full text-[11px] xl:text-[13px] 2xl:text-[14px] font-bold uppercase tracking-tight transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#FF914D] bg-white/10'
                       : 'text-slate-100 hover:text-white hover:bg-white/5'
@@ -7247,7 +7343,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   {isActive && (
                     <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
                   )}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -7477,18 +7573,20 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             )}
 
             {NAV_ITEMS.map((nav) => (
-              <button
+              <Link
                 key={nav.id}
-                onClick={() => {
+                href={nav.href}
+                onClick={(e) => {
+                  e.preventDefault();
                   setCurrentTab(nav.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold uppercase transition-colors ${
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold uppercase transition-colors block ${
                   currentTab === nav.id ? 'text-[#FF914D] bg-white/10' : 'text-white/90 hover:bg-white/10'
                 }`}
               >
                 {nav.label}
-              </button>
+              </Link>
             ))}
 
             {!currentUser && (
@@ -12828,10 +12926,54 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             <div className="md:col-span-3 space-y-3.5">
               <h4 className="font-bold text-[#FF914D] text-xs uppercase tracking-[1.2px]">Thông tin</h4>
               <ul className="text-xs sm:text-sm text-slate-300 space-y-2.5 font-medium">
-                <li><button onClick={() => { setCurrentTab('about'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer font-bold text-white">Giới thiệu</button></li>
-                <li><button onClick={() => { setCurrentTab('ebook'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Ebook</button></li>
-                <li><button onClick={() => { setCurrentTab('blog'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Blog</button></li>
-                <li><button onClick={() => { setCurrentTab('community'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Đồng Hành</button></li>
+                <li>
+                  <Link
+                    href="/gioi-thieu"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('about');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer font-bold text-white"
+                  >
+                    Giới thiệu
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/ebooks"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('ebook');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    Ebook
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('blog');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    Blog
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/dong-hanh"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('community');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    Đồng Hành
+                  </Link>
+                </li>
                 <li><button onClick={() => setActivePolicyModal('payment')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Thông tin thanh toán</button></li>
                 <li><button onClick={() => setActivePolicyModal('refund')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Chính sách hoàn tiền</button></li>
                 <li><a href={`tel:${siteSettings.general?.hotline || '0975949538'}`} className="hover:text-[#FF914D] transition-colors">Liên hệ hỗ trợ</a></li>
@@ -12843,14 +12985,58 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             <div className="md:col-span-4 space-y-3.5">
               <h4 className="font-bold text-[#FF914D] text-xs uppercase tracking-[1.2px]">Blogs</h4>
               <ul className="text-xs sm:text-sm text-slate-300 space-y-2.5 font-medium">
-                <li><button onClick={() => { setCurrentTab('blog'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Kinh doanh online</button></li>
-                <li><button onClick={() => { setCurrentTab('blog'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Marketing - Bán hàng</button></li>
-                <li><button onClick={() => { setCurrentTab('blog'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Quản lý &amp; Tự động hóa</button></li>
-                <li><button onClick={() => { setCurrentTab('blog'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Xây dựng nhân hiệu</button></li>
-                <li><button onClick={() => { setCurrentTab('courses'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Khóa học trực tuyến</button></li>
-                <li><button onClick={() => { setCurrentTab('deals'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer font-bold text-amber-300">🔥 Combo Ưu Đãi 2026</button></li>
-                <li><button onClick={() => { setCurrentTab('tools'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">AI &amp; Công cụ số</button></li>
-                <li><button onClick={() => { setCurrentTab('skills'); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="hover:text-[#FF914D] transition-colors cursor-pointer">Bộ SKILL AI Agent</button></li>
+                <li><button onClick={() => setCurrentTab('blog')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Kinh doanh online</button></li>
+                <li><button onClick={() => setCurrentTab('blog')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Marketing - Bán hàng</button></li>
+                <li><button onClick={() => setCurrentTab('blog')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Quản lý &amp; Tự động hóa</button></li>
+                <li><button onClick={() => setCurrentTab('blog')} className="hover:text-[#FF914D] transition-colors cursor-pointer">Xây dựng nhân hiệu</button></li>
+                <li>
+                  <Link
+                    href="/khoa-hoc"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('courses');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    Khóa học trực tuyến
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/combo"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('deals');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer font-bold text-amber-300"
+                  >
+                    🔥 Combo Ưu Đãi 2026
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/cong-cu"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('tools');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    AI &amp; Công cụ số
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/skills"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('skills');
+                    }}
+                    className="hover:text-[#FF914D] transition-colors cursor-pointer"
+                  >
+                    Bộ SKILL AI Agent
+                  </Link>
+                </li>
               </ul>
             </div>
 

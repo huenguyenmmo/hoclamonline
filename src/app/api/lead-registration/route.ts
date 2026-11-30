@@ -1,7 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { sendTelegramCourseLeadNotification } from "@/lib/telegram";
 import { getStudentsList, saveStudentsList, StudentRecord } from "@/lib/students";
 import { getAdminSupabase } from "@/lib/supabase/server-admin";
+import { getLeadFormSettings } from "@/lib/form-settings";
 
 export async function POST(request: Request) {
   try {
@@ -18,16 +20,36 @@ export async function POST(request: Request) {
       reason,
     } = body;
 
-    if (!fullName || !phone || !email) {
+    // Đọc cấu hình Form từ DB
+    const formSettings = await getLeadFormSettings();
+
+    // Kiểm tra các trường bắt buộc theo cấu hình
+    const reqName = formSettings.fields.fullName.enabled && formSettings.fields.fullName.required;
+    const reqPhone = formSettings.fields.phone.enabled && formSettings.fields.phone.required;
+    const reqEmail = formSettings.fields.email.enabled && formSettings.fields.email.required;
+
+    if (reqName && !fullName) {
       return NextResponse.json(
-        { error: "Vui lòng nhập đầy đủ họ tên, số điện thoại và email." },
+        { error: "Vui lòng nhập Họ và Tên của bạn." },
+        { status: 400 }
+      );
+    }
+    if (reqPhone && !phone) {
+      return NextResponse.json(
+        { error: "Vui lòng nhập Số điện thoại." },
+        { status: 400 }
+      );
+    }
+    if (reqEmail && !email) {
+      return NextResponse.json(
+        { error: "Vui lòng nhập Email của bạn." },
         { status: 400 }
       );
     }
 
-    const cleanName = String(fullName).trim();
-    const cleanPhone = String(phone).trim();
-    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanName = String(fullName || "").trim();
+    const cleanPhone = String(phone || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanAddress = address ? String(address).trim() : "";
     const cleanCourseName = courseName ? String(courseName).trim() : "Khóa học chung";
     const cleanReferrerName = referrerName ? String(referrerName).trim() : "";
@@ -55,36 +77,82 @@ export async function POST(request: Request) {
     await saveStudentsList([newStudent, ...currentStudents]);
 
     // 2. Gửi thông báo Telegram cho Chị Huệ
-    await sendTelegramCourseLeadNotification({
-      fullName: cleanName,
-      phone: cleanPhone,
-      email: cleanEmail,
-      address: cleanAddress,
-      courseName: cleanCourseName,
-      referrerName: cleanReferrerName,
-      referrerPhone: cleanReferrerPhone,
-      reason: cleanReason,
-    });
+    try {
+      await sendTelegramCourseLeadNotification({
+        fullName: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        address: cleanAddress,
+        courseName: cleanCourseName,
+        referrerName: cleanReferrerName,
+        referrerPhone: cleanReferrerPhone,
+        reason: cleanReason,
+      });
+    } catch (teleErr) {
+      console.warn("Lỗi gửi Telegram lead:", teleErr);
+    }
 
-    // 3. Tùy chọn cập nhật profile nếu có
+    // 3. Tự động đồng bộ sang Google Sheet qua Webhook (Apps Script / Webhook Endpoint)
+    const targetWebhook = (formSettings.funnel.webhookUrl || "").trim() || (formSettings.funnel.googleDriveOrSheetUrl || "").trim();
+    if (
+      formSettings.funnel.autoSyncWebhook !== false &&
+      targetWebhook &&
+      (targetWebhook.includes("script.google.com") ||
+        targetWebhook.includes("webhook") ||
+        targetWebhook.includes("zapier") ||
+        targetWebhook.includes("make.com") ||
+        targetWebhook.includes("n8n"))
+    ) {
+      try {
+        const payload = {
+          timestamp: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
+          fullName: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+          address: cleanAddress,
+          courseName: cleanCourseName,
+          referrerName: cleanReferrerName,
+          referrerPhone: cleanReferrerPhone,
+          reason: cleanReason,
+        };
+
+        fetch(targetWebhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+        })
+          .then((r) => r.text())
+          .then((txt) => console.log("Google Sheet Webhook response:", txt))
+          .catch((err) => console.warn("Lỗi sync webhook Google Sheet:", err));
+      } catch (webhookErr) {
+        console.warn("Lỗi chuẩn bị sync webhook Google Sheet:", webhookErr);
+      }
+    }
+
+    // 4. Cập nhật profile phụ trợ nếu có
     try {
       const supabase: any = getAdminSupabase();
-      await supabase.from("profiles").upsert(
-        {
-          full_name: cleanName,
-          phone_number: cleanPhone,
-          email: cleanEmail,
-        },
-        { onConflict: "email", ignoreDuplicates: true }
-      );
+      if (cleanEmail) {
+        await supabase.from("profiles").upsert(
+          {
+            full_name: cleanName,
+            phone_number: cleanPhone,
+            email: cleanEmail,
+          },
+          { onConflict: "email", ignoreDuplicates: true }
+        );
+      }
     } catch {
       // Graceful fallback
     }
 
     return NextResponse.json({
       success: true,
-      message: "Đăng ký thành công! Huệ Nguyễn sẽ liên hệ với bạn trong thời gian sớm nhất.",
+      message: formSettings.successState.message || "Cảm ơn bạn đã đăng ký thông tin, vui lòng tham gia nhóm Zalo để nhận thông báo về lớp học.",
       student: newStudent,
+      funnel: formSettings.funnel,
+      successState: formSettings.successState,
     });
   } catch (err: any) {
     return NextResponse.json(

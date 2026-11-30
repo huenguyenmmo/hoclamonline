@@ -4,6 +4,7 @@ import { CourseEditorForm } from '@/components/admin/CourseEditorForm';
 import { ComboManager } from '@/components/admin/ComboManager';
 import { SiteSettingsManager } from '@/components/admin/SiteSettingsManager';
 import { StudentsManager } from '@/components/admin/StudentsManager';
+import { LeadFormManager } from '@/components/admin/LeadFormManager';
 import { SiteSettings, DEFAULT_SITE_SETTINGS } from '@/types/site-settings';
 import { DEFAULT_SKILLS_DATA, DEFAULT_TOOLS_CATALOG } from '@/data/defaultCatalog';
 import {
@@ -93,7 +94,7 @@ export function MasterAdminCMS({ onBackToSite }: MasterAdminCMSProps) {
   const router = useRouter();
   // Navigation tabs in CMS
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'courses' | 'skills' | 'tools' | 'combos' | 'ebooks' | 'blog' | 'orders' | 'students' | 'coupons' | 'settings' | 'media' | 'roles'
+    'dashboard' | 'courses' | 'skills' | 'tools' | 'combos' | 'ebooks' | 'blog' | 'orders' | 'students' | 'coupons' | 'settings' | 'media' | 'roles' | 'lead-form'
   >('dashboard');
 
   // Phân quyền vai trò hiện tại trong CMS (admin | writer | approver)
@@ -1455,54 +1456,56 @@ Làm chủ **${kw}** là hành trình liên tục cập nhật và thực hành.
           </div>
         </div>
 
-        {/* BỘ CHUYỂN ĐỔI CHẾ ĐỘ XEM VAI TRÒ (GIẢ LẬP KIỂM TRA PHÂN QUYỀN) */}
-        <div className="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700 shadow-inner">
-          <span className="text-[11px] font-bold text-slate-400 px-2 hidden lg:inline flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-            <span>Chế độ vai trò:</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => handleSwitchCmsRole('admin')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              currentCmsRole === 'admin'
-                ? 'bg-rose-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
-            }`}
-            title="Quản trị hệ thống: Toàn quyền tất cả tính năng trên CMS"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Quản trị hệ thống</span>
-          </button>
+        {/* BỘ CHUYỂN ĐỔI CHẾ ĐỘ XEM VAI TRÒ (CHỈ HIỂN THỊ KHI Ở TRANG TIN TỨC & BLOG) */}
+        {activeTab === 'blog' && (
+          <div className="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700 shadow-inner">
+            <span className="text-[11px] font-bold text-slate-400 px-2 hidden lg:inline flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+              <span>Chế độ vai trò:</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSwitchCmsRole('admin')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                currentCmsRole === 'admin'
+                  ? 'bg-rose-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+              title="Quản trị hệ thống: Toàn quyền tất cả tính năng trên CMS"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Quản trị hệ thống</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => handleSwitchCmsRole('approver')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              currentCmsRole === 'approver'
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
-            }`}
-            title="Phê duyệt nội dung: Chỉ thấy phân hệ đăng bài, duyệt & publish"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Phê duyệt nội dung</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchCmsRole('approver')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                currentCmsRole === 'approver'
+                  ? 'bg-purple-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+              title="Phê duyệt nội dung: Chỉ thấy phân hệ đăng bài, duyệt & publish"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Phê duyệt nội dung</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => handleSwitchCmsRole('writer')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              currentCmsRole === 'writer'
-                ? 'bg-emerald-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
-            }`}
-            title="Viết nội dung: Chỉ thấy chức năng soạn bài, không thấy chức năng khác"
-          >
-            <Edit className="w-3.5 h-3.5" />
-            <span>Viết nội dung</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => handleSwitchCmsRole('writer')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                currentCmsRole === 'writer'
+                  ? 'bg-emerald-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+              title="Viết nội dung: Chỉ thấy chức năng soạn bài, không thấy chức năng khác"
+            >
+              <Edit className="w-3.5 h-3.5" />
+              <span>Viết nội dung</span>
+            </button>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 sm:gap-3">
           <button
@@ -1751,6 +1754,23 @@ Làm chủ **${kw}** là hành trình liên tục cập nhật và thực hành.
                       <GraduationCap className="w-4 h-4 text-emerald-400" />
                       <span>Quản Lý Học Viên</span>
                     </div>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('lead-form')}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeTab === 'lead-form'
+                        ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white shadow-md'
+                        : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Sliders className="w-4 h-4 text-cyan-400" />
+                      <span>Thiết Kế Form Đăng Ký</span>
+                    </div>
+                    <span className="px-1.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[10px] font-mono">
+                      Lead
+                    </span>
                   </button>
 
                   <button
@@ -2736,6 +2756,11 @@ Làm chủ **${kw}** là hành trình liên tục cập nhật và thực hành.
           {/* QUẢN LÝ HỌC VIÊN (STUDENTS CMS - LEAD & HỌC VIÊN ĐĂNG KÝ)                  */}
           {/* ========================================================================= */}
           {activeTab === 'students' && <StudentsManager />}
+
+          {/* ========================================================================= */}
+          {/* THIẾT KẾ FORM ĐĂNG KÝ (LEAD FORM CMS - CẤU HÌNH TRƯỜNG & PHỄU ZALO/SHEET)    */}
+          {/* ========================================================================= */}
+          {activeTab === 'lead-form' && <LeadFormManager />}
 
           {/* ========================================================================= */}
           {/* 7. QUẢN LÝ ĐƠN HÀNG (ORDERS CMS - CHUẨN THEO ẢNH THAM CHIẾU)                */}
