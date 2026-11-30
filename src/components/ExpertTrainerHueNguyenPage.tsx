@@ -71,6 +71,7 @@ export function ExpertTrainerHueNguyenPage({
   });
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Cấu hình Form Đăng Ký từ Quản Trị CMS
@@ -143,35 +144,84 @@ export function ExpertTrainerHueNguyenPage({
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const cleanFullName = formData.fullName.trim();
+    const cleanPhone = formData.phone.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanAddress = formData.address.trim();
+    const cleanCourseName =
+      formData.courseName.trim() ||
+      (availableFormCourses.length > 0 ? availableFormCourses[0].title : 'Khóa học chung');
+    const cleanReferrerName = formData.referrerName.trim();
+    const cleanReferrerPhone = formData.referrerPhone.trim();
+    const cleanReason = formData.reason.trim();
+
     // Ràng buộc động dựa trên cấu hình trang quản trị
     const reqName = leadSettings.fields.fullName.enabled && leadSettings.fields.fullName.required;
     const reqPhone = leadSettings.fields.phone.enabled && leadSettings.fields.phone.required;
     const reqEmail = leadSettings.fields.email.enabled && leadSettings.fields.email.required;
+    const reqCourse =
+      leadSettings.fields.courseSelect?.enabled && leadSettings.fields.courseSelect?.required;
 
-    if (reqName && !formData.fullName.trim()) {
+    const scrollToForm = () => {
+      if (typeof window !== 'undefined') {
+        const formEl = document.getElementById('form-dang-ky');
+        if (formEl) {
+          formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    };
+
+    if (reqName && !cleanFullName) {
       setFormError('Vui lòng điền Họ và tên của bạn.');
+      scrollToForm();
       return;
     }
-    if (reqPhone && !formData.phone.trim()) {
+    if (reqPhone && !cleanPhone) {
       setFormError('Vui lòng điền Số điện thoại (Zalo) của bạn.');
+      scrollToForm();
       return;
     }
-    if (reqEmail && !formData.email.trim()) {
-      setFormError('Vui lòng điền địa chỉ Email của bạn.');
+    if (reqEmail) {
+      if (!cleanEmail) {
+        setFormError('Vui lòng điền địa chỉ Email của bạn.');
+        scrollToForm();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setFormError('Địa chỉ Email không đúng định dạng. Vui lòng kiểm tra lại.');
+        scrollToForm();
+        return;
+      }
+    }
+    if (reqCourse && !cleanCourseName) {
+      setFormError('Vui lòng chọn khóa học bạn muốn tham gia.');
+      scrollToForm();
       return;
     }
 
     setFormSubmitting(true);
     setFormError(null);
     try {
+      const payloadToSend = {
+        fullName: cleanFullName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        address: cleanAddress,
+        courseName: cleanCourseName,
+        referrerName: cleanReferrerName,
+        referrerPhone: cleanReferrerPhone,
+        reason: cleanReason,
+      };
+
       const res = await fetch('/api/lead-registration', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payloadToSend),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         setFormSuccess(true);
+        setShowSuccessModal(true); // Mở popup thành công ngay chính giữa màn hình (đặc biệt tối ưu cho người dùng Mobile)
         if (data.successState) {
           setLeadSettings((prev) => ({
             ...prev,
@@ -179,11 +229,23 @@ export function ExpertTrainerHueNguyenPage({
             successState: data.successState || prev.successState,
           }));
         }
+
+        // Tự động cuộn mượt mà đưa khối thông báo thành công vào đúng tầm mắt người dùng
+        if (typeof window !== 'undefined') {
+          setTimeout(() => {
+            const formEl = document.getElementById('form-dang-ky');
+            if (formEl) {
+              formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 80);
+        }
       } else {
         setFormError(data.error || 'Có lỗi xảy ra, vui lòng thử lại.');
+        scrollToForm();
       }
     } catch {
       setFormError('Không thể kết nối máy chủ. Vui lòng thử lại hoặc nhắn Zalo 0975949538.');
+      scrollToForm();
     } finally {
       setFormSubmitting(false);
     }
@@ -1283,7 +1345,7 @@ export function ExpertTrainerHueNguyenPage({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-3 sm:space-y-3.5">
+                <form onSubmit={handleFormSubmit} noValidate className="space-y-3 sm:space-y-3.5">
                   {formError && (
                     <div className="p-3 rounded-lg bg-red-500 text-white text-xs font-bold text-center shadow-xs">
                       {formError}
@@ -1546,7 +1608,29 @@ export function ExpertTrainerHueNguyenPage({
                       }}
                     >
                       {formSubmitting ? (
-                        <span>Đang Gửi Đăng Ký...</span>
+                        <span className="flex items-center justify-center gap-2">
+                          <svg
+                            className="animate-spin h-5 w-5 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          <span>Đang Gửi Đăng Ký &amp; Ghi Nhận...</span>
+                        </span>
                       ) : (
                         <span>
                           {leadSettings.submitButtonText || 'Đăng Ký Tham Gia Khoá Học'}
@@ -1817,6 +1901,78 @@ export function ExpertTrainerHueNguyenPage({
             >
               Đóng (ESC)
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL POPUP THÔNG BÁO ĐĂNG KÝ THÀNH CÔNG (TỐI ƯU 100% CHO MOBILE & DESKTOP) */}
+      {/* ========================================================================= */}
+      {showSuccessModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setShowSuccessModal(false)}
+        >
+          <div
+            className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200 text-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowSuccessModal(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+              title="Đóng thông báo"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+              <CheckCircle2 className="w-9 h-9" />
+            </div>
+
+            <h3 className="text-2xl font-black text-slate-900">
+              {leadSettings.successState?.title || 'Đăng Ký Thành Công!'}
+            </h3>
+
+            <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-semibold max-w-sm mx-auto">
+              {leadSettings.successState?.message ||
+                'Cảm ơn bạn đã đăng ký thông tin, vui lòng tham gia nhóm Zalo để nhận thông báo về lớp học.'}
+            </p>
+
+            {leadSettings.successState?.showZaloButton !== false && (
+              <div className="pt-2">
+                <a
+                  href={leadSettings.funnel?.zaloGroupUrl || 'https://zalo.me/g/wersug423'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0068FF] hover:bg-[#0054cc] text-white font-black text-sm sm:text-base shadow-xl hover:shadow-blue-500/30 transition-all cursor-pointer group"
+                >
+                  <span>
+                    {leadSettings.successState?.zaloButtonText ||
+                      'Tham gia nhóm Zalo lớp học nhận thông báo'}
+                  </span>
+                  <ExternalLink className="w-4 h-4 opacity-80 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+                <p className="text-xs text-slate-500 mt-2 font-medium">
+                  Bấm vào nút trên để vào nhóm Zalo nhận tài liệu và lịch thông báo lớp học
+                </p>
+              </div>
+            )}
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  if (typeof window !== 'undefined') {
+                    window.location.href = '/';
+                  }
+                }}
+                className="px-6 py-2.5 rounded-lg bg-slate-900 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 transition-all cursor-pointer"
+              >
+                {leadSettings.successState?.secondaryButtonText || 'Về Trang Chủ'}
+              </button>
+            </div>
           </div>
         </div>
       )}

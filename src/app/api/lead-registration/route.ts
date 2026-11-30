@@ -93,7 +93,13 @@ export async function POST(request: Request) {
     }
 
     // 3. Tự động đồng bộ sang Google Sheet qua Webhook (Apps Script / Webhook Endpoint)
-    const targetWebhook = (formSettings.funnel.webhookUrl || "").trim() || (formSettings.funnel.googleDriveOrSheetUrl || "").trim();
+    const targetWebhook =
+      (formSettings.funnel.webhookUrl || "").trim() ||
+      (formSettings.funnel.googleDriveOrSheetUrl || "").trim();
+
+    let googleSheetSyncSuccess = false;
+    let googleSheetSyncResult = "";
+
     if (
       formSettings.funnel.autoSyncWebhook !== false &&
       targetWebhook &&
@@ -107,26 +113,43 @@ export async function POST(request: Request) {
         const payload = {
           timestamp: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
           fullName: cleanName,
+          name: cleanName,
           phone: cleanPhone,
           email: cleanEmail,
           address: cleanAddress,
           courseName: cleanCourseName,
+          course: cleanCourseName,
           referrerName: cleanReferrerName,
           referrerPhone: cleanReferrerPhone,
           reason: cleanReason,
+          source: "Website hoclamonline.com",
         };
 
-        fetch(targetWebhook, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          redirect: "follow",
-        })
-          .then((r) => r.text())
-          .then((txt) => console.log("Google Sheet Webhook response:", txt))
-          .catch((err) => console.warn("Lỗi sync webhook Google Sheet:", err));
-      } catch (webhookErr) {
-        console.warn("Lỗi chuẩn bị sync webhook Google Sheet:", webhookErr);
+        // Bắt buộc phải await trên Serverless (Vercel) để tiến trình không bị ngắt trước khi dữ liệu được ghi vào Sheet
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000); // Cho tối đa 7s để Apps Script phản hồi
+
+        try {
+          const sheetRes = await fetch(targetWebhook, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
+            redirect: "follow",
+            signal: controller.signal,
+          });
+
+          googleSheetSyncResult = await sheetRes.text();
+          googleSheetSyncSuccess = sheetRes.ok;
+          console.log("Google Sheet Webhook response:", googleSheetSyncResult);
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      } catch (webhookErr: any) {
+        console.warn("Lỗi sync webhook Google Sheet:", webhookErr?.message || webhookErr);
+        googleSheetSyncResult = webhookErr?.message || "Lỗi kết nối webhook";
       }
     }
 
@@ -153,6 +176,10 @@ export async function POST(request: Request) {
       student: newStudent,
       funnel: formSettings.funnel,
       successState: formSettings.successState,
+      googleSheetSync: {
+        success: googleSheetSyncSuccess,
+        result: googleSheetSyncResult,
+      },
     });
   } catch (err: any) {
     return NextResponse.json(
