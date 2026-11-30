@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { LeadFormSettings, DEFAULT_LEAD_FORM_SETTINGS, CourseFormItem } from '@/types/form-settings';
 import {
-  Sparkles,
   Award,
   CheckCircle2,
   Play,
@@ -1716,9 +1715,6 @@ export function ExpertTrainerHueNguyenPage({
                   <p className="text-xs sm:text-sm text-slate-800 font-bold leading-snug">
                     {selectedCourseForModal?.instructor || 'Huệ Nguyễn'}
                   </p>
-                  <span className="text-[11px] text-sky-700 font-medium block">
-                    Cựu Kỹ Sư Kiểm Thử • Tác Giả Hệ Thống AI Tự Động
-                  </span>
                 </div>
 
                 {/* 4. Hình thức học online/offline */}
@@ -1734,9 +1730,6 @@ export function ExpertTrainerHueNguyenPage({
                       ? 'Kết Hợp (Online & Offline)'
                       : 'Trực Tuyến (Online qua Zoom & LMS)'}
                   </p>
-                  <span className="text-[11px] text-purple-700 font-medium block">
-                    Hỗ Trợ 1-1 &amp; Nhóm Zalo VIP
-                  </span>
                 </div>
               </div>
 
@@ -1765,40 +1758,17 @@ export function ExpertTrainerHueNguyenPage({
                   </div>
                 </div>
               )}
-
-              {/* Cam kết & tư vấn */}
-              <div className="p-3.5 rounded-xl bg-slate-900 text-slate-300 text-xs space-y-1">
-                <div className="flex items-center gap-1.5 text-amber-400 font-bold">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Cam kết chất lượng từ Huệ Nguyễn:</span>
-                </div>
-                <p className="leading-snug">
-                  Đào tạo 100% thực chiến trên case study thật. Học viên được cấp quyền truy cập trọn bộ tài liệu, template mẫu và được giải đáp trực tiếp bất cứ khi nào gặp vướng mắc.
-                </p>
-              </div>
             </div>
 
             {/* Footer Modal Action */}
-            <div className="px-5 py-3.5 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="text-xs text-slate-500 font-medium">
-                Tư vấn nhanh qua Zalo:{' '}
-                <a
-                  href="https://zalo.me/0975949538"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-black text-slate-900 hover:text-sky-600 underline"
-                >
-                  0975949538
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setShowCourseInfoModal(false)}
-                  className="w-1/2 sm:w-auto px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer"
-                >
-                  Đóng
-                </button>
+            <div className="px-5 py-3.5 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 shrink-0 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowCourseInfoModal(false)}
+                className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+              >
+                Đóng
+              </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1822,7 +1792,6 @@ export function ExpertTrainerHueNguyenPage({
                   <Check className="w-4 h-4" />
                   <span>Chọn Khóa Này &amp; Điền Form</span>
                 </button>
-              </div>
             </div>
           </div>
         </div>
