@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   description:
     "Học Làm Online cùng Huệ Xây Kênh: Nền tảng thực chiến đào tạo xây kênh đa nền tảng (TikTok, Reels, Shorts), làm chủ tiếp thị liên kết và thiết lập hệ thống 1 người vận hành tự động bằng AI Agent 2026.",
   keywords: [
+    "hoclamonline.com",
     "huệ xây kênh",
     "học làm online",
     "hoclamonline",
@@ -77,6 +78,12 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "https://hoclamonline.com",
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 

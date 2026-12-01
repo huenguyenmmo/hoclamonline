@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "Học Làm Online cùng Huệ Xây Kênh: Lộ trình thực chiến xây kênh đa nền tảng triệu view, bùng nổ tiếp thị liên kết (Affiliate Marketing) và làm chủ hệ thống 1 người vận hành tự động bằng AI Agent 2026.",
   keywords: [
+    "hoclamonline.com",
+    "hoclamonline",
     "huệ xây kênh",
     "học làm online",
     "hệ thống 1 người vận hành",
@@ -49,6 +51,7 @@ export default function Home() {
         "@id": "https://hoclamonline.com/#website",
         "url": "https://hoclamonline.com",
         "name": "Học Làm Online — Huệ Xây Kênh",
+        "alternateName": ["hoclamonline.com", "Học Làm Online", "Huệ Xây Kênh"],
         "description": "Nền tảng đào tạo AI Marketing, Hệ thống 1 người vận hành, Xây kênh đa nền tảng và Tiếp thị liên kết thực chiến.",
         "inLanguage": "vi-VN",
       },
