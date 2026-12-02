@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase/server-admin";
 import { createClient } from "@/lib/supabase/server";
-import { getVietQRUrl } from "@/lib/paymentConfig";
+import { BANK_INFO, getVietQRUrl } from "@/lib/paymentConfig";
 import { resolveOrCreateOrderUserId } from "@/lib/order-user-resolver";
 import { sendTelegramAdminNotification, sendTelegramNewOrderNotification } from "@/lib/telegram";
 
@@ -294,6 +294,8 @@ export async function POST(request: Request) {
           coupon_code: validCouponCode,
           payment_status: "pending",
           payment_gateway: finalGateway,
+          bank_name: BANK_INFO.bankShortName,
+          bank_account: BANK_INFO.accountNumber,
           completion_source: completionSource,
           paid_at: null,
           user_id: verifiedUserId,
