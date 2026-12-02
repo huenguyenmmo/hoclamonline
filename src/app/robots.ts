@@ -25,6 +25,9 @@ export default function robots(): MetadataRoute.Robots {
         "/api/payment/",
       ],
     },
-    sitemap: "https://hoclamonline.com/sitemap.xml",
+    sitemap: [
+      "https://hoclamonline.com/sitemap.xml",
+      "https://hoclamonline.com/sitemap-chinh.xml",
+    ],
   };
 }
