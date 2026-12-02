@@ -2,7 +2,10 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase/server-admin";
+import { resolveOrCreateOrderUserId } from "@/lib/order-user-resolver";
 import { sendTelegramAdminNotification } from "@/lib/telegram";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Official SePay Webhook Endpoint (Hardened & Fail-Closed)
@@ -70,8 +73,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Empty transfer content." }, { status: 400 });
     }
 
-    // Extract Order Code matching exact pattern (e.g. HLO 123456, GVCN 123456, #HLO 123456)
-    const match = fullContent.match(/(?:^|\s|#)(?:HLO|GVCN)\s*(\d{6})(?:\s|$)/i);
+    // Extract Order Code matching pattern (e.g. HLO 123456, HLO123456, MBVCB.123.HLO 123456.CT, #GVCN 123456)
+    const match = fullContent.match(/(?:^|[^a-zA-Z0-9])(?:HLO|GVCN)\s*(\d{6})(?=$|[^a-zA-Z0-9])/i);
     if (!match || !match[1]) {
       console.info("[SePay Webhook] Ignored non-HLO/GVCN transaction content", {
         txIdMasked: rawTxId.length > 4 ? `***${rawTxId.slice(-4)}` : "***",
@@ -100,6 +103,21 @@ export async function POST(request: Request) {
       }, { status: 404 });
     }
 
+    if (!order.user_id && order.buyer_email) {
+      const resolvedUserId = await resolveOrCreateOrderUserId(
+        supabase,
+        order.buyer_email,
+        order.buyer_name
+      );
+      if (resolvedUserId) {
+        await supabase
+          .from("orders")
+          .update({ user_id: resolvedUserId })
+          .eq("id", order.id);
+        order.user_id = resolvedUserId;
+      }
+    }
+
     if (!order.user_id) {
       console.error("[SePay Webhook] Order has no linked user", {
         orderCode,
@@ -109,6 +127,33 @@ export async function POST(request: Request) {
         { error: "Order is not linked to a registered account." },
         { status: 500 }
       );
+    }
+
+    // Normalize non-UUID 'course' order_items (e.g. combos like combo-vibe-coding-ai) before SQL RPC ::uuid cast
+    try {
+      const { data: preItems } = await supabase
+        .from("order_items")
+        .select("id, product_type, product_id, item_id")
+        .eq("order_id", order.id);
+
+      if (Array.isArray(preItems)) {
+        for (const it of preItems) {
+          if (
+            it.product_type === "course" &&
+            !it.item_id &&
+            it.product_id &&
+            !UUID_REGEX.test(String(it.product_id))
+          ) {
+            const normalizedType = String(it.product_id).startsWith("combo") ? "combo" : "resource";
+            await supabase
+              .from("order_items")
+              .update({ product_type: normalizedType })
+              .eq("id", it.id);
+          }
+        }
+      }
+    } catch (normErr) {
+      console.warn("[SePay Webhook] Non-fatal item normalization warning:", (normErr as any)?.message);
     }
 
     if (order.payment_gateway !== "bank_transfer") {
@@ -249,7 +294,7 @@ export async function POST(request: Request) {
 
     // 7. Trigger Admin Telegram Notification asynchronously (Database already verified)
     try {
-      const firstTitle = order.order_items?.[0]?.product_title || "Sản phẩm trên Giáo Viên Công Nghệ";
+      const firstTitle = order.order_items?.[0]?.product_title || "Sản phẩm trên Học Làm Online";
       await sendTelegramAdminNotification({
         orderCode: order.order_code,
         totalAmount: actualAmount,

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getAdminSupabase } from "@/lib/supabase/server-admin";
 import { createClient } from "@/lib/supabase/server";
 import { getVietQRUrl } from "@/lib/paymentConfig";
+import { resolveOrCreateOrderUserId } from "@/lib/order-user-resolver";
 import { sendTelegramAdminNotification, sendTelegramNewOrderNotification } from "@/lib/telegram";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -40,20 +41,14 @@ export async function POST(request: Request) {
 
     const supabase: any = getAdminSupabase();
 
-    // If verifiedUserId is not resolved yet, check profiles by email
+    // If verifiedUserId is not resolved yet, resolve or auto-create confirmed user by email
+    // so SePay webhook & entitlements delivery always have a valid user_id
     if (!verifiedUserId && cleanEmail) {
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", cleanEmail)
-        .maybeSingle();
-      if (prof) {
-        verifiedUserId = prof.id;
-      }
+      verifiedUserId = await resolveOrCreateOrderUserId(supabase, cleanEmail, cleanName);
     }
 
     // 3. Update contact phone number ONLY in verified user's profile if currently empty
-    if (cleanPhone) {
+    if (cleanPhone && verifiedUserId) {
       const { data: prof } = await supabase
         .from("profiles")
         .select("phone_number")

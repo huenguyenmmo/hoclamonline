@@ -37,11 +37,11 @@ export async function sendTelegramAdminNotification(orderData: {
 📚 <b>Sản phẩm:</b> ${orderData.productTitle || "Khóa học / Tài nguyên"}
 ✉️ <b>Email nhận:</b> ${orderData.buyerEmail}
 📞 <b>Số điện thoại:</b> ${orderData.buyerPhone || "Chưa cung cấp"}
-👤 <b>Khách hàng:</b> ${orderData.buyerName || "Giáo viên"}
+👤 <b>Khách hàng:</b> ${orderData.buyerName || "Học viên"}
 ⏰ <b>Thời điểm xác nhận:</b> ${formattedDate}
 ✅ <b>Trạng thái cấp quyền:</b> Đã tự động kích hoạt
 
-🌐 <a href="https://giaoviencongnghe.vercel.app/admin/don-hang">Xem chi tiết đơn hàng trong Quản trị</a>
+🌐 <a href="https://hoclamonline.com/admin/don-hang">Xem chi tiết đơn hàng trong Quản trị</a>
   `.trim();
 
   try {

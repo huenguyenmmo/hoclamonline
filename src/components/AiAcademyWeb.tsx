@@ -6,6 +6,8 @@ import { PaymentModal } from './modals/PaymentModal';
 import { ComboDealsPage } from './ComboDealsPage';
 import { ComboDeal, DEFAULT_COMBOS } from '@/types/combo';
 import { DEFAULT_WEB_TEMPLATES, WebTemplateItem } from '@/types/web-template';
+import { useAuth } from '@/context/AuthContext';
+import { BANK_INFO, getVietQRUrl } from '@/lib/paymentConfig';
 import { ExpertTrainerHueNguyenPage } from './ExpertTrainerHueNguyenPage';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -5774,6 +5776,7 @@ export interface AiAcademyWebProps {
 }
 
 export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
+  const { user: authUser, loginWithGoogle, refreshEntitlements } = useAuth();
   // Cấu hình website toàn diện từ trang Quản Trị (Site Settings CMS)
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [activePolicyModal, setActivePolicyModal] = useState<'privacy' | 'terms' | 'refund' | 'payment' | null>(null);
@@ -6153,6 +6156,30 @@ export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
   const [authConfirmPassword, setAuthConfirmPassword] = useState('');
   const [authShowPassword, setAuthShowPassword] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; email: string; avatar?: string; role?: string; phone?: string; roleTitle?: string } | null>(null);
+
+  // Đồng bộ phiên Supabase Auth (kể cả sau Google OAuth callback) vào currentUser
+  useEffect(() => {
+    if (!authUser) return;
+    setCurrentUser((prev) => {
+      const authRole = String((authUser as any).role || prev?.role || 'member');
+      const synced = {
+        name: authUser.full_name || prev?.name || 'Học viên',
+        email: authUser.email,
+        avatar: (authUser as any).avatar_url || prev?.avatar || '/images/hue-nguyen-portrait.jpg',
+        role: authRole,
+        phone: authUser.phone_number || prev?.phone,
+        roleTitle:
+          prev?.roleTitle ||
+          (authRole === 'admin' || authRole === 'super_admin'
+            ? 'Quản trị viên'
+            : 'Thành viên (member)'),
+      };
+      try {
+        localStorage.setItem('hoclamonline_user', JSON.stringify(synced));
+      } catch {}
+      return synced;
+    });
+  }, [authUser]);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [cartCompletedItems, setCartCompletedItems] = useState<CartItem[]>([]);
@@ -6416,20 +6443,15 @@ export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
     setToastMessage(`Đã kích hoạt mã ${code} - Giảm ngay 50% cho bạn!`);
   };
 
-  const handleGoogleAuth = () => {
-    const user = {
-      name: 'Học viên Google',
-      email: authEmail.trim() || 'hocvien.google@gmail.com',
-      avatar: '/images/hue-nguyen-portrait.jpg',
-      role: 'member',
-      roleTitle: 'Thành viên (member)',
-    };
+  const handleGoogleAuth = async () => {
+    setAuthError(null);
+    setAuthLoading(true);
     try {
-      localStorage.setItem('hoclamonline_user', JSON.stringify(user));
-    } catch (e) {}
-    setCurrentUser(user);
-    setLoginModalOpen(false); setAuthPromptMessage(null);
-    setToastMessage(`Đăng nhập Google thành công! Chào mừng ${user.name}. Quyền: Thành viên (member).`);
+      await loginWithGoogle();
+    } catch (err: any) {
+      setAuthError(err?.message || 'Không thể đăng nhập bằng Google. Vui lòng thử lại hoặc đăng nhập bằng Email.');
+      setAuthLoading(false);
+    }
   };
 
   const handleEmailAuth = async (e: React.FormEvent) => {
@@ -7163,12 +7185,20 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           note: cartBuyerNote.trim() || undefined,
           paymentGateway: 'bank_transfer',
           couponCode: cartVoucherApplied ? cartVoucherCode : undefined,
-          items: cartItems.map((ci) => ({
-            product_id: ci.id,
-            product_title: ci.title,
-            product_type: ci.id.includes('course') || ci.categoryLabel?.toLowerCase().includes('khóa học') ? 'course' : 'resource',
-            price: ci.price,
-          })),
+          items: cartItems.map((ci) => {
+            const itemType = (ci as any).type;
+            return {
+              product_id: ci.id,
+              product_title: ci.title,
+              product_type:
+                itemType === 'combo' || ci.id.startsWith('combo') || ci.categoryLabel?.toLowerCase().includes('combo')
+                  ? 'combo'
+                  : ci.id.includes('course') || itemType === 'course' || ci.categoryLabel?.toLowerCase().includes('khóa học')
+                  ? 'course'
+                  : 'resource',
+              price: ci.price,
+            };
+          }),
         }),
       });
 
@@ -7183,12 +7213,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       const amountToPay = Number(data.totalAmount ?? cartFinalTotal);
       setCartServerOrderCode(serverCode);
       setCartOrderCode(displayCode);
-      setCartQrUrl(
-        data.qrUrl ||
-          `https://api.vietqr.io/image/970415-102874136979-compact2.png?amount=${amountToPay}&addInfo=${encodeURIComponent(
-            displayCode
-          )}&accountName=NGUYEN%20THI%20HUE`
-      );
+      setCartQrUrl(data.qrUrl || getVietQRUrl(amountToPay, displayCode));
 
       // Chỉ tự động kích hoạt ngay nếu đơn hàng 0đ đã được server xác nhận isFree
       if (data.isFree === true || amountToPay === 0) {
@@ -7342,6 +7367,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    try {
+      refreshEntitlements();
+    } catch {}
   };
 
   const copyCartText = (text: string, type: 'stk' | 'amount' | 'memo') => {
@@ -11399,12 +11427,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <div className="md:col-span-5 flex flex-col items-center">
                     <div className="p-4 bg-white rounded-3xl border-2 border-indigo-500/30 shadow-xl relative group">
                       <img
-                        src={
-                          cartQrUrl ||
-                          `https://api.vietqr.io/image/970415-102874136979-compact2.png?amount=${cartFinalTotal}&addInfo=${encodeURIComponent(
-                            cartOrderCode
-                          )}&accountName=NGUYEN%20THI%20HUE`
-                        }
+                        src={cartQrUrl || getVietQRUrl(cartFinalTotal, cartOrderCode)}
                         alt="Mã VietQR thanh toán"
                         className="w-56 sm:w-64 h-56 sm:h-64 object-contain"
                       />
@@ -11459,21 +11482,21 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                         <span className="text-xs font-semibold text-slate-500">Ngân hàng:</span>
-                        <span className="text-xs font-bold text-slate-900">VietinBank (Công Thương Việt Nam)</span>
+                        <span className="text-xs font-bold text-slate-900">{BANK_INFO.bankName}</span>
                       </div>
 
                       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                         <span className="text-xs font-semibold text-slate-500">Chủ tài khoản:</span>
-                        <span className="text-xs font-black text-slate-900 uppercase">NGUYEN THI HUE</span>
+                        <span className="text-xs font-black text-slate-900 uppercase">{BANK_INFO.accountHolder}</span>
                       </div>
 
                       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                         <span className="text-xs font-semibold text-slate-500">Số tài khoản:</span>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-black text-indigo-700 font-mono">102874136979</span>
+                          <span className="text-sm font-black text-indigo-700 font-mono">{BANK_INFO.accountNumber}</span>
                           <button
                             type="button"
-                            onClick={() => copyCartText('102874136979', 'stk')}
+                            onClick={() => copyCartText(BANK_INFO.accountNumber, 'stk')}
                             className="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold flex items-center gap-1 cursor-pointer"
                           >
                             <Copy className="w-3.5 h-3.5" />
