@@ -9794,39 +9794,34 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           <div
             key={tpl.id}
             onClick={() => openWebTemplateModal(tpl)}
-            className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.14)] hover:border-[#1261FF]/40 hover:shadow-[0_22px_48px_-18px_rgba(18,97,255,0.22)] transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1 cursor-pointer"
+            className="bg-white rounded-xl border border-slate-200/80 shadow-[0_6px_22px_-10px_rgba(15,23,42,0.12)] hover:border-[#0D6EFD]/40 hover:shadow-[0_18px_40px_-14px_rgba(13,110,253,0.22)] transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1 cursor-pointer"
           >
-            {/* Khung ảnh / HTML tỷ lệ vuông kiểu Web4s + hiệu ứng cuộn mượt khi hover */}
-            <div className="relative aspect-square w-full overflow-hidden bg-slate-100 border-b border-slate-100">
-              {tpl.image ? (
-                <img
-                  src={tpl.image}
-                  alt={tpl.title}
-                  className="w-full h-full object-cover object-top group-hover:object-bottom transition-all duration-[2200ms] ease-in-out"
-                />
-              ) : tpl.htmlLink ? (
-                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#10234A] to-indigo-950 flex flex-col items-center justify-center p-6 text-center text-white space-y-2.5">
-                  <Code2 className="w-10 h-10 text-sky-400" />
-                  <span className="text-sm font-black">Giao Diện HTML Tương Tác</span>
-                  <span className="text-[11px] text-sky-200/80 line-clamp-2 break-all">
-                    {tpl.htmlLink}
-                  </span>
-                </div>
-              ) : null}
+            {/* Khung ảnh / HTML tỷ lệ vuông lồng viền trắng nhẹ giống hệt Web4s + cuộn mượt khi hover */}
+            <div className="p-2.5 pb-0">
+              <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-slate-50 border border-slate-100">
+                {tpl.image ? (
+                  <img
+                    src={tpl.image}
+                    alt={tpl.title}
+                    className="w-full h-full object-cover object-top group-hover:object-bottom transition-all duration-[2500ms] ease-in-out"
+                  />
+                ) : tpl.htmlLink ? (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-900 via-[#10234A] to-indigo-950 flex flex-col items-center justify-center p-6 text-center text-white space-y-2.5">
+                    <Code2 className="w-10 h-10 text-sky-400" />
+                    <span className="text-sm font-black">Giao Diện HTML Tương Tác</span>
+                    <span className="text-[11px] text-sky-200/80 line-clamp-2 break-all">
+                      {tpl.htmlLink}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
             </div>
 
-            {/* Phần thông tin dưới thẻ kiểu Web4s: Tiêu đề + Mô tả ngắn + 1 nút Xem mẫu (BỎ giá tiền) */}
-            <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-4">
-              <div className="space-y-1.5">
-                <h3 className="text-[16px] sm:text-[17px] font-extrabold text-[#10234A] leading-snug group-hover:text-[#1261FF] transition-colors line-clamp-2">
-                  {tpl.title}
-                </h3>
-                {tpl.description && (
-                  <p className="text-[13px] text-slate-500 leading-relaxed line-clamp-2">
-                    {tpl.description}
-                  </p>
-                )}
-              </div>
+            {/* Footer thẻ gọn sạch theo mẫu tham chiếu Web4s: Tiêu đề + 1 nút Xem mẫu (không hiển thị giá) */}
+            <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+              <h3 className="text-[15px] sm:text-[16px] font-bold text-[#10234A] leading-snug group-hover:text-[#0D6EFD] transition-colors line-clamp-2">
+                {tpl.title}
+              </h3>
 
               <button
                 type="button"
@@ -9834,9 +9829,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   e.stopPropagation();
                   openWebTemplateModal(tpl);
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#1261FF] group-hover:bg-gradient-to-r group-hover:from-[#1261FF] group-hover:to-[#6366F1] text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-lg bg-[#0D6EFD] group-hover:bg-gradient-to-r group-hover:from-[#0D6EFD] group-hover:to-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
               >
-                <Eye className="w-4 h-4" />
                 <span>{tpl.buttonText || 'Xem mẫu'}</span>
               </button>
             </div>
@@ -9922,7 +9916,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       >
                         <div className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-900">
                           <img
-                            src={featuredTemplate.image || '/images/web-templates/web-elearning.png'}
+                            src={featuredTemplate.image || '/images/web-templates/web4s-education-03.jpg'}
                             alt={featuredTemplate.title}
                             className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
                           />
