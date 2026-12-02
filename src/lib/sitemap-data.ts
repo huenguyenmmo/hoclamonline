@@ -14,7 +14,8 @@ export async function getAllSitemapEntries(): Promise<SitemapEntryItem[]> {
   const staticRoutes: SitemapEntryItem[] = [
     { url: "https://hoclamonline.com/", lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: "https://hoclamonline.com/khoa-hoc", lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: "https://hoclamonline.com/skills", lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: "https://hoclamonline.com/thiet-ke-web", lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: "https://hoclamonline.com/skills", lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: "https://hoclamonline.com/combo", lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: "https://hoclamonline.com/ebooks", lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: "https://hoclamonline.com/cong-cu", lastModified: now, changeFrequency: "weekly", priority: 0.8 },

@@ -3976,14 +3976,14 @@ function BaoMoiNewsPortal({
                   {
                     label: 'Kho Công Cụ AI',
                     tab: 'tools' as const,
-                    desc: '9 công cụ AI miễn phí chạy ngay trên web',
+                    desc: 'Bộ công cụ AI & quy trình tự động chạy ngay trên web',
                     icon: <Zap className="w-4 h-4 text-[#C45050]" />,
                   },
                   {
-                    label: 'Kho Skill',
+                    label: 'Thiết Kế Web & Landing Page',
                     tab: 'skills' as const,
-                    desc: '12 bộ quy trình SKILL.md đóng gói sẵn',
-                    icon: <Sparkles className="w-4 h-4 text-[#C45050]" />,
+                    desc: 'Mẫu giao diện Landing Page & Website chuẩn chuyển đổi',
+                    icon: <Globe className="w-4 h-4 text-[#C45050]" />,
                   },
                   {
                     label: 'Nhóm Zalo (đồng hành)',
@@ -4517,10 +4517,10 @@ Quy trình 3 bước khép kín:
               Xem Kho Khóa Học
             </button>
             <button
-              onClick={() => onNavigateTab('skills')}
+              onClick={() => onNavigateTab('tools')}
               className="px-6 py-3 rounded-full bg-[#0A0317] text-white font-bold text-sm hover:bg-slate-800 transition-all cursor-pointer"
             >
-              Khám Phá Kho Skill
+              Khám Phá Kho Công Cụ
             </button>
           </div>
         </div>
@@ -4612,7 +4612,7 @@ export const TAB_TO_PATH: Record<WebTab, string> = {
   about: '/gioi-thieu',
   courses: '/khoa-hoc',
   tools: '/cong-cu',
-  skills: '/skills',
+  skills: '/thiet-ke-web',
   deals: '/combo',
   ebook: '/ebooks',
   blog: '/blog',
@@ -4629,6 +4629,7 @@ export const PATH_TO_TAB: Record<string, WebTab> = {
   '/khoa-hoc': 'courses',
   '/cong-cu': 'tools',
   '/cong-cu-ai': 'tools',
+  '/thiet-ke-web': 'skills',
   '/skills': 'skills',
   '/skill': 'skills',
   '/combo': 'deals',
@@ -4651,8 +4652,7 @@ export const NAV_ITEMS: Array<{
   { id: 'about', label: 'Giới Thiệu', href: '/gioi-thieu' },
   { id: 'courses', label: 'Khóa Học', href: '/khoa-hoc' },
   { id: 'tools', label: 'Công Cụ', href: '/cong-cu' },
-  { id: 'skills', label: 'SKILL', href: '/skills' },
-  { id: 'deals', label: 'Ưu Đãi', href: '/combo' },
+  { id: 'skills', label: 'Thiết Kế Web', href: '/thiet-ke-web' },
   { id: 'ebook', label: 'Ebook', href: '/ebooks' },
   { id: 'blog', label: 'Blog', href: '/blog' },
   { id: 'community', label: 'Đồng Hành', href: '/dong-hanh' },
@@ -4688,20 +4688,173 @@ const SKILL_HALLS: Array<{
   {
     id: 'Thiết kế & Ảnh',
     hallTag: 'Nhóm 01',
-    title: 'Skill Hình Ảnh & Thương Hiệu Cá Nhân',
+    title: 'Công Cụ Hình Ảnh & Thương Hiệu Cá Nhân',
     subtitle: 'Thiết kế poster, tách nền sản phẩm 4K và đồng bộ bộ nhận diện thương hiệu ngay trên trình duyệt hoặc dán vào AI.',
   },
   {
     id: 'Video & Kịch bản',
     hallTag: 'Nhóm 02',
-    title: 'Skill Kịch Bản & Video Ngắn Viral',
+    title: 'Công Cụ Kịch Bản & Video Ngắn Viral',
     subtitle: 'Viết kịch bản hook 3 giây giữ chân người xem, giật tít tiêu đề SEO và dựng video AI tự động không cần lộ mặt.',
   },
   {
     id: 'Bán hàng 24/7',
     hallTag: 'Nhóm 03',
-    title: 'Skill Tự Động Hóa & Phễu Bán Hàng 24/7',
+    title: 'Công Cụ Tự Động Hóa & Phễu Bán Hàng 24/7',
     subtitle: 'Kết nối đội ngũ 4 AI Agent từ khâu tìm từ khóa ngách đến tặng Ebook và chốt đơn VietQR tự động không cần code.',
+  },
+];
+
+export interface WebDesignTemplateItem {
+  id: string;
+  num: string;
+  category: 'landing' | 'website';
+  categoryLabel: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  previewDomain: string;
+  idealFor: string;
+  features: string[];
+}
+
+const WEB_DESIGN_TEMPLATES: WebDesignTemplateItem[] = [
+  {
+    id: 'lp-workshop-lead',
+    num: 'LP-01',
+    category: 'landing',
+    categoryLabel: 'Thiết Kế Landing Page',
+    badge: 'THU LEAD CAO',
+    title: 'Landing Page Tuyển Sinh & Hội Thảo AI',
+    subtitle: 'Thiết kế tối ưu chuyển đổi thu thông tin học viên, đồng bộ tự động vào Google Sheet và mời vào nhóm Zalo lớp học.',
+    image: '/images/web-templates/lp-workshop-lead.png',
+    previewDomain: 'hoclamonline.com/workshop-ai-thuc-chien',
+    idealFor: 'Diễn giả, Giảng viên, Trung tâm đào tạo, Tổ chức sự kiện & Zoom Workshop',
+    features: [
+      'Form đăng ký thông minh tự động đồng bộ Google Sheet theo thời gian thực',
+      'Popup xác nhận thành công kèm nút điều hướng thẳng vào nhóm Zalo',
+      'Bố cục rõ ràng: Lịch học, giảng viên, lợi ích khóa học & CTA nổi bật',
+    ],
+  },
+  {
+    id: 'lp-digital-product',
+    num: 'LP-02',
+    category: 'landing',
+    categoryLabel: 'Thiết Kế Landing Page',
+    badge: 'BÁN HÀNG 24/7',
+    title: 'Landing Page Bán Sản Phẩm Số & VietQR',
+    subtitle: 'Trang bán hàng 1 chạm giúp trình bày bảng giá ưu đãi, quà tặng đi kèm và tự động mở khóa tài khoản khi quét mã VietQR.',
+    image: '/images/web-templates/lp-digital-product.png',
+    previewDomain: 'hoclamonline.com/combo-san-pham-so-2026',
+    idealFor: 'Bán Khóa học Online, Ebook, Template, Bộ Công Cụ AI & Phần mềm',
+    features: [
+      'Bảng so sánh gói Tiêu Chuẩn vs Combo Pro kích thích nâng cấp đơn hàng',
+      'Tích hợp thanh toán VietQR tự động xác nhận và cấp quyền truy cập ngay',
+      'Khối quà tặng kèm & cam kết hoàn tiền tăng độ tin cậy tối đa',
+    ],
+  },
+  {
+    id: 'lp-personal-brand',
+    num: 'LP-03',
+    category: 'landing',
+    categoryLabel: 'Thiết Kế Landing Page',
+    badge: 'CHUYÊN GIA KOL',
+    title: 'Landing Page Thương Hiệu Cá Nhân & Coaching',
+    subtitle: 'Giao diện sang trọng giúp định vị uy tín chuyên gia, trưng bày bảng thành tích số liệu thực tế và đặt lịch tư vấn 1-1.',
+    image: '/images/web-templates/lp-personal-brand.png',
+    previewDomain: 'chuyengia.hoclamonline.com',
+    idealFor: 'Chuyên gia, Coach 1-1, Nhà sáng lập, KOL & Người làm dịch vụ cao cấp',
+    features: [
+      'Phong cách Editorial tinh tế làm nổi bật chân dung & câu chuyện thương hiệu',
+      'Thanh thước đo thành tích (lượt xem, học viên, dự án) tạo uy tín tức thì',
+      'Khối đánh giá thực tế của khách hàng và nút đặt lịch qua Zalo nhanh gọn',
+    ],
+  },
+  {
+    id: 'lp-product-promo',
+    num: 'LP-04',
+    category: 'landing',
+    categoryLabel: 'Thiết Kế Landing Page',
+    badge: 'CHỐT ĐƠN NHANH',
+    title: 'Landing Page Bán Sản Phẩm Vật Lý & Mỹ Phẩm',
+    subtitle: 'Tập trung 1 sản phẩm chủ lực với thanh Flash Sale, ảnh thực tế sắc nét, chứng nhận cam kết và form đặt hàng 10 giây.',
+    image: '/images/web-templates/lp-product-promo.png',
+    previewDomain: 'shop.hoclamonline.com/san-pham-noi-bat',
+    idealFor: 'Chủ shop TikTok Shop/Shopee, Thương hiệu mỹ phẩm, Thực phẩm & Gia dụng',
+    features: [
+      'Hiển thị giá ưu đãi, số lượng đã bán và bộ tem cam kết chính hãng',
+      'Form đặt hàng tối giản ngay trên màn hình giúp giảm 60% tỷ lệ rớt đơn',
+      'Tối ưu hiển thị 100% trên màn hình dọc điện thoại khi chạy quảng cáo',
+    ],
+  },
+  {
+    id: 'web-elearning',
+    num: 'WEB-01',
+    category: 'website',
+    categoryLabel: 'Thiết Kế Website',
+    badge: 'HỆ THỐNG ĐẦY ĐỦ',
+    title: 'Website Đào Tạo E-Learning & Bán Khóa Học',
+    subtitle: 'Hệ thống website trọn gói gồm trang chủ, các trang con chuẩn URL SEO, phòng học video HD, quản trị học viên & CMS.',
+    image: '/images/web-templates/web-elearning.png',
+    previewDomain: 'hoclamonline.com/khoa-hoc',
+    idealFor: 'Học viện trực tuyến, Giảng viên muốn sở hữu nền tảng riêng không phụ thuộc bên thứ 3',
+    features: [
+      'Cấu trúc đa trang chuẩn SEO: Trang chủ, Khóa học, Công cụ, Blog, Giới thiệu',
+      'Tích hợp Giỏ hàng, Mã giảm giá, VietQR tự động & Khu vực Học viên',
+      'Trang quản trị CMS tự thay ảnh, giá, bài viết và quản lý đơn hàng 24/7',
+    ],
+  },
+  {
+    id: 'web-corporate',
+    num: 'WEB-02',
+    category: 'website',
+    categoryLabel: 'Thiết Kế Website',
+    badge: 'DOANH NGHIỆP',
+    title: 'Website Giới Thiệu Công Ty & Doanh Nghiệp',
+    subtitle: 'Giao diện chuẩn mực doanh nghiệp hiện đại giúp trình bày hồ sơ năng lực, giải pháp, dự án tiêu biểu và tiếp nhận báo giá.',
+    image: '/images/web-templates/web-corporate.png',
+    previewDomain: 'doanhnghiep.hoclamonline.com',
+    idealFor: 'Công ty dịch vụ, Agency, Doanh nghiệp B2B, Bất động sản & Xây dựng',
+    features: [
+      'Thiết kế chuyên nghiệp tạo ấn tượng mạnh với đối tác và khách hàng lớn',
+      'Tốc độ tải trang siêu nhanh, tương thích hoàn hảo trên PC & Mobile',
+      'Tích hợp sẵn Sitemap XML, Schema Google & cổng liên hệ đa kênh',
+    ],
+  },
+  {
+    id: 'web-ecommerce',
+    num: 'WEB-03',
+    category: 'website',
+    categoryLabel: 'Thiết Kế Website',
+    badge: 'BÁN HÀNG ONLINE',
+    title: 'Website Bán Hàng Thương Mại Điện Tử',
+    subtitle: 'Cửa hàng trực tuyến đa danh mục với thanh tìm kiếm thông minh, banner khuyến mãi, bộ lọc giá và giỏ hàng tiện lợi.',
+    image: '/images/web-templates/web-ecommerce.png',
+    previewDomain: 'store.hoclamonline.com',
+    idealFor: 'Shop bán lẻ đa sản phẩm, Chuỗi cửa hàng thời trang, Thiết bị & Quà tặng',
+    features: [
+      'Phân loại danh mục sản phẩm khoa học giúp khách tìm món đồ trong 3 giây',
+      'Giỏ hàng tự động tính tổng tiền, áp dụng voucher giảm giá & phí ship',
+      'Theo dõi trạng thái đơn hàng và quản lý tồn kho ngay trong trang quản trị',
+    ],
+  },
+  {
+    id: 'web-editorial-blog',
+    num: 'WEB-04',
+    category: 'website',
+    categoryLabel: 'Thiết Kế Website',
+    badge: 'TIN TỨC & SEO',
+    title: 'Website Tin Tức, Blog & Tạp Chí Tri Thức',
+    subtitle: 'Bố cục tạp chí sạch đẹp giúp thu hút traffic tự nhiên từ Google Search và lồng ghép phễu tặng Ebook / đăng ký khóa học.',
+    image: '/images/web-templates/web-editorial-blog.png',
+    previewDomain: 'hoclamonline.com/blog',
+    idealFor: 'Chuyên gia xây kênh SEO, Tạp chí chuyên ngành, Cộng đồng chia sẻ kiến thức',
+    features: [
+      'Phân chia tin nổi bật, bài đọc nhiều nhất và lọc chuyên mục mượt mà',
+      'Tối ưu thẻ Heading, Meta SEO & Rich Snippet lên Top Google bền vững',
+      'Tích hợp sẵn banner kêu gọi hành động chuyển đổi người đọc thành khách hàng',
+    ],
   },
 ];
 
@@ -5122,7 +5275,7 @@ function SkillHallCard({
               {skill.price === 0 ? (
                 <>
                   <Zap className="w-4 h-4 shrink-0" />
-                  <span>Chạy Skill Ngay</span>
+                  <span>Chạy Công Cụ Ngay</span>
                 </>
               ) : (
                 <>
@@ -5139,7 +5292,7 @@ function SkillHallCard({
                   onAddToCart(skill);
                 }}
                 className="w-10 h-10 rounded-full bg-[#FFF0ED] hover:bg-[#FFE4DE] text-[#C45050] border border-[#F2D9D3] flex items-center justify-center transition-all cursor-pointer hover:scale-110 active:scale-95 shrink-0 shadow-2xs group/cart"
-                title="Thêm SKILL vào giỏ hàng"
+                title="Thêm Công Cụ vào giỏ hàng"
               >
                 <ShoppingCart className="w-4 h-4 group-hover/cart:text-[#FF914D] transition-colors" />
               </button>
@@ -5854,6 +6007,8 @@ export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
     'Bán hàng 24/7': true,
   });
   const [skillFaqOpen, setSkillFaqOpen] = useState<number | null>(0);
+  const [activeWebTemplate, setActiveWebTemplate] = useState<WebDesignTemplateItem | null>(null);
+  const [webDesignFilter, setWebDesignFilter] = useState<'all' | 'landing' | 'website'>('all');
 
   const handleCopySkill = (skill: AiSkillItem) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -9114,7 +9269,170 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             })}
           </section>
 
-          {/* 3 CỘT GIÁ TRỊ & CAM KẾT (CHUẨN 100% THEO ẢNH 4: ICON TO HƠN, CĂN GIỮA, MINH HỌA CHUYÊN NGHIỆP) */}
+          {/* ========================================================================= */}
+          {/* PHẦN TIẾP THEO TRÊN TRANG CÔNG CỤ: KHO CÔNG CỤ CHUYÊN NGHIỆP (3 NHÓM)    */}
+          {/* (Chuyển từ trang SKILL sang nối tiếp & đổi tiêu đề thành Công cụ)         */}
+          {/* ========================================================================= */}
+          <section id="kho-cong-cu-chuyen-nghiep" className="bg-[#FFF8F6] border-t border-[#F2D9D3] pt-12 pb-14 lg:pt-16 lg:pb-16 relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {/* Cột trái 7 cột: Tiêu đề Editorial + Lọc Nhóm nhanh */}
+                <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+                  <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
+                    <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                    <span>SÀN CÔNG CỤ THỰC CHIẾN • 3 NHÓM • {skillsList.length} BỘ QUY TRÌNH</span>
+                  </div>
+
+                  <h2 className="text-[30px] sm:text-[38px] lg:text-[44px] font-black text-[#111827] tracking-tight leading-[1.16]">
+                    Kho{' '}
+                    <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
+                      Công Cụ Chuyên Nghiệp
+                    </span>
+                  </h2>
+
+                  <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
+                    Mỗi Công cụ là một bộ quy trình cấu hình soạn sẵn — chỉ cần vào ChatGPT hoặc Claude hoặc Gemini mà bạn đang dùng tải file công cụ kèm ảnh tham chiếu là ra kết quả. Không cần cài đặt, có thể làm trên điện thoại.
+                  </p>
+
+                  {/* Thanh lọc theo Nhóm */}
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1 text-[15px] font-semibold">
+                    {(['all', 'Thiết kế & Ảnh', 'Video & Kịch bản', 'Bán hàng 24/7'] as const).map((cat) => {
+                      const count =
+                        cat === 'all'
+                          ? skillsList.length
+                          : skillsList.filter((s) => s.category === cat).length;
+                      const isActive = skillCategoryFilter === cat;
+                      return (
+                        <button
+                          key={cat}
+                          onClick={() => setSkillCategoryFilter(cat)}
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-[#0A0317] text-white shadow-md font-bold'
+                              : 'bg-white border border-[#F2D9D3] text-[#111827] hover:border-[#D97777]'
+                          }`}
+                        >
+                          <span>{cat === 'all' ? 'Tất cả Công cụ' : cat}</span>
+                          <span className={`text-xs ${isActive ? 'text-[#FF914D]' : 'text-[#C45050]'}`}>
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      onClick={() => { setCurrentTab('deals'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white font-bold shadow-sm hover:opacity-95 transition-all cursor-pointer"
+                    >
+                      <span>Xem Bộ Combo</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Cột phải 5 cột: Khung chân dung nhân vật đại diện Kho Công Cụ */}
+                <div className="lg:col-span-5">
+                  <div className="relative mx-auto max-w-sm rounded-3xl bg-white p-3 border-2 border-[#F2D9D3] shadow-[0_24px_60px_-20px_rgba(196,80,80,0.3)] group">
+                    <div className="relative rounded-2xl overflow-hidden aspect-[3/4] bg-[#160B24]">
+                      <img
+                        src="/images/skill-char-main.jpg"
+                        alt="Nhân vật đại diện Kho Công Cụ Hoclamonline.com"
+                        className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
+                      />
+                      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0A0317]/65 to-transparent pointer-events-none" />
+                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0317]/85 via-[#0A0317]/40 to-transparent pointer-events-none" />
+
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="px-3 py-1 rounded-full bg-white/95 text-[#111827] text-xs font-black shadow-xs">
+                          ✨ HOCLAMONLINE.COM
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-xs font-black shadow-sm">
+                          {skillsList.length} CÔNG CỤ
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[#FF914D]">
+                          Copy Dán Hoặc Chạy Ngay
+                        </div>
+                        <div className="text-[16px] font-extrabold leading-snug mt-0.5">
+                          Ra thành phẩm đăng bán trong 60s — không cần cài phần mềm
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* DANH SÁCH 3 NHÓM CÔNG CỤ CHUYÊN NGHIỆP */}
+          <section id="skill-halls-list" className="py-14 space-y-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {SKILL_HALLS.filter(
+              (hall) => skillCategoryFilter === 'all' || hall.id === skillCategoryFilter
+            ).map((hall) => {
+              const hallSkills = skillsList.filter((s) => s.category === hall.id);
+              const isExpanded = expandedSkillHalls[hall.id] !== false;
+              const visibleSkills = isExpanded ? hallSkills : hallSkills.slice(0, 4);
+
+              return (
+                <div key={hall.id} className="space-y-6">
+                  {/* Tiêu đề từng Nhóm */}
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-[#F2D9D3]">
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
+                        <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                        <span>{hall.hallTag}</span>
+                      </div>
+                      <h2 className="text-[26px] sm:text-[32px] xl:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
+                        {hall.title}
+                      </h2>
+                      <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-3xl">
+                        {hall.subtitle}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() =>
+                        setExpandedSkillHalls((prev) => ({
+                          ...prev,
+                          [hall.id]: !isExpanded,
+                        }))
+                      }
+                      className="self-start md:self-auto inline-flex items-center gap-1.5 text-[15px] font-bold text-[#C45050] hover:text-[#111827] px-4 py-2 rounded-full bg-white border border-[#F2D9D3] shadow-2xs transition-colors cursor-pointer shrink-0"
+                    >
+                      <span>{isExpanded ? `Thu gọn (${hallSkills.length} Công cụ) ↑` : `Xem cả ${hallSkills.length} Công cụ →`}</span>
+                    </button>
+                  </div>
+
+                  {/* Lưới 4 thẻ chân dung theo chuẩn Nhóm */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                    {visibleSkills.map((skill) => (
+                      <SkillHallCard
+                        key={skill.id}
+                        skill={skill}
+                        onRun={() => handleRunSkill(skill)}
+                        onBuy={() => handlePurchaseSkill(skill)}
+                        onDetail={() => setActiveSkillDetail(skill)}
+                        onAddToCart={(sk) => {
+                          handleAddToCart({
+                            id: sk.id,
+                            title: `Công cụ: ${sk.title}`,
+                            price: sk.price > 0 ? sk.price : 135000,
+                            categoryLabel: 'BỘ CÔNG CỤ THỰC CHIẾN',
+                            thumbnail: sk.thumbnail,
+                            type: 'resource',
+                          });
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+
+          {/* 3 CỘT GIÁ TRỊ & CAM KẾT */}
           <section className="py-16 bg-[#FFF8F6] border-y border-[#F2D9D3]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
@@ -9134,8 +9452,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   {
                     icon: <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10 text-[#16A34A]" />,
                     iconBg: 'bg-gradient-to-br from-[#F0FDF4] via-[#DCFCE7] to-[#BBF7D0] border-[#86EFAC]',
-                    title: 'Bảo Mật & Sử Dụng Trọn Đời',
-                    desc: 'Dữ liệu hình ảnh và kịch bản của bạn được bảo mật tuyệt đối, mua một lần sử dụng lâu dài và cập nhật tính năng mới liên tục.',
+                    title: 'Quyền Dùng Thương Mại 100%',
+                    desc: 'Tự do áp dụng cho shop cá nhân, chạy quảng cáo, nhận job freelancer hoặc sản xuất nội dung bán hàng đa kênh.',
                   },
                 ].map((item) => (
                   <div
@@ -9153,6 +9471,56 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     </p>
                   </div>
                 ))}
+              </div>
+            </div>
+          </section>
+
+          {/* HƯỚNG DẪN DÙNG NHANH & MINI FAQ CHO CÔNG CỤ */}
+          <section className="py-14 bg-[#FFF8F6] border-t border-[#F2D9D3]">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <SectionHeader
+                eyebrow="Giải Đáp Nhanh Về Công Cụ"
+                title="Câu Hỏi Thường Gặp"
+                highlight="Khi Dùng Công Cụ"
+                subtitle="Dùng trực tiếp trên điện thoại, máy tính hoặc dán vào các AI phổ biến nhất hiện nay."
+              />
+
+              <div className="space-y-3.5">
+                {[
+                  {
+                    q: 'File cấu hình Công cụ dùng trên ChatGPT, Claude hay Gemini như thế nào?',
+                    a: 'Bạn chỉ cần bấm "Xem chi tiết" để sao chép hoặc tải file .md, sau đó dán trực tiếp vào khung chat ChatGPT / Claude / Gemini (hoặc nạp vào Claude Projects / Custom GPT) kèm theo ảnh tham chiếu của bạn là AI tự thực thi chuẩn từng bước.',
+                  },
+                  {
+                    q: 'Tôi có thể làm ngay trên điện thoại không cần cài phần mềm không?',
+                    a: 'Hoàn toàn được! Mọi công cụ tích hợp trên HoclamOnline.com và bộ quy trình đóng gói đều chạy trực tiếp trên trình duyệt web hoặc ứng dụng AI di động.',
+                  },
+                  {
+                    q: 'Sau khi đăng ký Combo Công Cụ hoặc Công Cụ Pro, tôi nhận file bằng cách nào?',
+                    a: 'Ngay sau khi quét mã VietQR xác nhận đơn hàng, hệ thống mở khóa toàn bộ link tải gói công cụ chuẩn xác và đồng bộ thẳng vào tài khoản học viên của bạn.',
+                  },
+                ].map((item, idx) => {
+                  const isOpen = skillFaqOpen === idx;
+                  return (
+                    <div
+                      key={item.q}
+                      className="bg-white rounded-2xl border border-[#F2D9D3] overflow-hidden"
+                    >
+                      <button
+                        onClick={() => setSkillFaqOpen(isOpen ? null : idx)}
+                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-[18px] sm:text-[20px] text-[#111827] hover:text-[#C45050] cursor-pointer"
+                      >
+                        <span>{item.q}</span>
+                        {isOpen ? <ChevronUp className="w-5 h-5 text-[#C45050] shrink-0" /> : <ChevronDown className="w-5 h-5 text-[#C45050] shrink-0" />}
+                      </button>
+                      {isOpen && (
+                        <div className="px-5 sm:px-6 pb-5 pt-2 border-t border-[#F2D9D3]/60 text-[16px] text-[#111827] leading-relaxed">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -9269,270 +9637,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
               </div>
             </div>
           )}
-        </div>
-      )}
 
-      {/* ========================================================================= */}
-      {/* 5. TAB SKILL (KẾ THỪA BỐ CỤC THESKILL + NHÂN VẬT HOCLAMONLINE.COM)       */}
-      {/* ========================================================================= */}
-      {currentTab === 'skills' && (
-        <div className="bg-[#FFF0ED] min-h-[85vh]">
-          {/* HERO EDITORIAL SPLIT KÈM NHÂN VẬT ĐẠI DIỆN HOCLAMONLINE.COM */}
-          <section className="bg-[#FFF8F6] border-b border-[#F2D9D3] pt-10 pb-14 lg:pt-14 lg:pb-16 relative overflow-hidden">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                {/* Cột trái 7 cột: Tiêu đề Editorial + Lọc Sảnh nhanh */}
-                <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-                  <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
-                    <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
-                    <span>SÀN SKILL THỰC CHIẾN • 3 NHÓM • {skillsList.length} BỘ QUY TRÌNH</span>
-                  </div>
-
-                  <h1 className="text-[32px] sm:text-[40px] lg:text-[46px] font-black text-[#111827] tracking-tight leading-[1.16]">
-                    Kho{' '}
-                    <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
-                      Skill Chuyên Nghiệp
-                    </span>
-                  </h1>
-
-                  <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
-                    Mỗi SKILL là một câu lệnh <code className="px-1.5 py-0.5 rounded bg-[#FFF0ED] text-[#C45050] font-bold text-[15px]">SKILL.md</code> soạn sẵn — chỉ cần vào ChatGPT hoặc Claude hoặc Gemini mà bạn đang dùng tải file skill kèm ảnh tham chiếu là ra kết quả. Không cần cài đặt, có thể làm trên điện thoại.
-                  </p>
-
-                  {/* Thanh lọc theo Sảnh */}
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1 text-[15px] font-semibold">
-                    {(['all', 'Thiết kế & Ảnh', 'Video & Kịch bản', 'Bán hàng 24/7'] as const).map((cat) => {
-                      const count =
-                        cat === 'all'
-                          ? skillsList.length
-                          : skillsList.filter((s) => s.category === cat).length;
-                      const isActive = skillCategoryFilter === cat;
-                      return (
-                        <button
-                          key={cat}
-                          onClick={() => setSkillCategoryFilter(cat)}
-                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
-                            isActive
-                              ? 'bg-[#0A0317] text-white shadow-md font-bold'
-                              : 'bg-white border border-[#F2D9D3] text-[#111827] hover:border-[#D97777]'
-                          }`}
-                        >
-                          <span>{cat === 'all' ? 'Tất cả SKILL' : cat}</span>
-                          <span className={`text-xs ${isActive ? 'text-[#FF914D]' : 'text-[#C45050]'}`}>
-                            {count}
-                          </span>
-                        </button>
-                      );
-                    })}
-
-                    <button
-                      onClick={() => { setCurrentTab('deals'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white font-bold shadow-sm hover:opacity-95 transition-all cursor-pointer"
-                    >
-                      <span>Xem Bộ Combo</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Cột phải 5 cột: Khung chân dung nhân vật mới mặc áo Hoclamonline.com */}
-                <div className="lg:col-span-5">
-                  <div className="relative mx-auto max-w-sm rounded-3xl bg-white p-3 border-2 border-[#F2D9D3] shadow-[0_24px_60px_-20px_rgba(196,80,80,0.3)] group">
-                    <div className="relative rounded-2xl overflow-hidden aspect-[3/4] bg-[#160B24]">
-                      <img
-                        src="/images/skill-char-main.jpg"
-                        alt="Nhân vật đại diện Kho Skill Hoclamonline.com"
-                        className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
-                      />
-                      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0A0317]/65 to-transparent pointer-events-none" />
-                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0317]/85 via-[#0A0317]/40 to-transparent pointer-events-none" />
-
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className="px-3 py-1 rounded-full bg-white/95 text-[#111827] text-xs font-black shadow-xs">
-                          ✨ HOCLAMONLINE.COM
-                        </span>
-                        <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-xs font-black shadow-sm">
-                          12 SKILL
-                        </span>
-                      </div>
-
-                      <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                        <div className="text-xs font-bold uppercase tracking-wider text-[#FF914D]">
-                          Copy Dán Hoặc Chạy Ngay
-                        </div>
-                        <div className="text-[16px] font-extrabold leading-snug mt-0.5">
-                          Ra thành phẩm đăng bán trong 60s — không cần cài phần mềm
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* DANH SÁCH 3 SẢNH SKILL (KẾ THỪA TRỰC QUAN TỪ THESKILL.VERCEL.APP) */}
-          <section id="skill-halls-list" className="py-14 space-y-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {SKILL_HALLS.filter(
-              (hall) => skillCategoryFilter === 'all' || hall.id === skillCategoryFilter
-            ).map((hall) => {
-              const hallSkills = skillsList.filter((s) => s.category === hall.id);
-              const isExpanded = expandedSkillHalls[hall.id] !== false;
-              const visibleSkills = isExpanded ? hallSkills : hallSkills.slice(0, 4);
-
-              return (
-                <div key={hall.id} className="space-y-6">
-                  {/* Tiêu đề từng Nhóm */}
-                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-[#F2D9D3]">
-                    <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
-                        <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
-                        <span>{hall.hallTag}</span>
-                      </div>
-                      <h2 className="text-[26px] sm:text-[32px] xl:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
-                        {hall.title}
-                      </h2>
-                      <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-3xl">
-                        {hall.subtitle}
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() =>
-                        setExpandedSkillHalls((prev) => ({
-                          ...prev,
-                          [hall.id]: !isExpanded,
-                        }))
-                      }
-                      className="self-start md:self-auto inline-flex items-center gap-1.5 text-[15px] font-bold text-[#C45050] hover:text-[#111827] px-4 py-2 rounded-full bg-white border border-[#F2D9D3] shadow-2xs transition-colors cursor-pointer shrink-0"
-                    >
-                      <span>{isExpanded ? `Thu gọn (${hallSkills.length} Skill) ↑` : `Xem cả ${hallSkills.length} Skill →`}</span>
-                    </button>
-                  </div>
-
-                  {/* Lưới 4 thẻ chân dung theo chuẩn Nhóm */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-                    {visibleSkills.map((skill) => (
-                      <SkillHallCard
-                        key={skill.id}
-                        skill={skill}
-                        onRun={() => handleRunSkill(skill)}
-                        onBuy={() => handlePurchaseSkill(skill)}
-                        onDetail={() => setActiveSkillDetail(skill)}
-                        onAddToCart={(sk) => {
-                          handleAddToCart({
-                            id: sk.id,
-                            title: `SKILL: ${sk.title}`,
-                            price: sk.price > 0 ? sk.price : 135000,
-                            categoryLabel: 'BỘ SKILL THỰC CHIẾN',
-                            thumbnail: sk.thumbnail,
-                            type: 'resource',
-                          });
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          {/* 3 CỘT GIÁ TRỊ & CAM KẾT (ĐỒNG BỘ THIẾT KẾ: ICON TO HƠN, CĂN GIỮA, CHUYÊN NGHIỆP) */}
-          <section className="py-16 bg-[#FFF8F6] border-y border-[#F2D9D3]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-                {[
-                  {
-                    icon: <Award className="w-8 h-8 sm:w-10 sm:h-10 text-[#C45050]" strokeWidth={2.2} />,
-                    iconBg: 'bg-gradient-to-br from-[#FFF0ED] via-[#FFE4DE] to-[#FFD5CD] border-[#F2D9D3]',
-                    title: 'Đóng Gói Chuẩn HoclamOnline',
-                    desc: 'Mỗi SKILL được tinh chỉnh từ hàng trăm giờ thực chiến bán hàng, làm video ngắn và xây nhân hiệu số tại Việt Nam.',
-                  },
-                  {
-                    icon: <Zap className="w-8 h-8 sm:w-10 sm:h-10 text-[#EA580C]" strokeWidth={2.2} />,
-                    iconBg: 'bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5] to-[#FED7AA] border-[#FDBA74]',
-                    title: 'Dùng Ngay — Không Cần Biết Code',
-                    desc: 'Sao chép SKILL.md dán thẳng vào ChatGPT, Claude, Gemini hoặc bấm chạy công cụ tích hợp ngay trên web trong 1 giây.',
-                  },
-                  {
-                    icon: <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10 text-[#16A34A]" strokeWidth={2.2} />,
-                    iconBg: 'bg-gradient-to-br from-[#F0FDF4] via-[#DCFCE7] to-[#BBF7D0] border-[#86EFAC]',
-                    title: 'Quyền Dùng Thương Mại 100%',
-                    desc: 'Tự do áp dụng cho shop cá nhân, chạy quảng cáo, nhận job freelancer hoặc sản xuất nội dung bán hàng đa kênh.',
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="bg-white rounded-3xl p-8 sm:p-9 border border-[#F2D9D3] shadow-[0_10px_30px_-15px_rgba(17,24,39,0.08)] hover:shadow-xl hover:border-[#D97777] transition-all duration-300 flex flex-col items-center text-center space-y-4 group hover:-translate-y-1"
-                  >
-                    <div className={`w-18 h-18 sm:w-20 sm:h-20 rounded-3xl border flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform duration-300 ${item.iconBg}`}>
-                      {item.icon}
-                    </div>
-                    <h3 className="text-[20px] sm:text-[22px] font-black text-[#111827] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-[15px] sm:text-[16px] text-[#4B5563] leading-relaxed font-normal max-w-sm">
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Mục combo đã được chuyển sang tab Ưu Đãi theo yêu cầu */}
-
-          {/* HƯỚNG DẪN DÙNG NHANH & MINI FAQ CHO SKILL */}
-          <section className="py-14 bg-[#FFF8F6] border-t border-[#F2D9D3]">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <SectionHeader
-                eyebrow="Giải Đáp Nhanh Về SKILL"
-                title="Câu Hỏi Thường Gặp"
-                highlight="Khi Dùng SKILL"
-                subtitle="Dùng trực tiếp trên điện thoại, máy tính hoặc dán vào các AI phổ biến nhất hiện nay."
-              />
-
-              <div className="space-y-3.5">
-                {[
-                  {
-                    q: 'File SKILL.md dùng trên ChatGPT, Claude hay Gemini như thế nào?',
-                    a: 'Bạn chỉ cần bấm "Xem chi tiết" để sao chép hoặc tải file .md, sau đó dán trực tiếp vào khung chat ChatGPT / Claude / Gemini (hoặc nạp vào Claude Projects / Custom GPT) kèm theo ảnh tham chiếu của bạn là AI tự thực thi chuẩn từng bước.',
-                  },
-                  {
-                    q: 'Tôi có thể làm ngay trên điện thoại không cần cài phần mềm không?',
-                    a: 'Hoàn toàn được! Mọi công cụ tích hợp trên HoclamOnline.com và quy trình SKILL.md đều chạy trực tiếp trên trình duyệt web hoặc ứng dụng AI di động.',
-                  },
-                  {
-                    q: 'Sau khi đăng ký Combo 12 SKILL hoặc SKILL Pro, tôi nhận file bằng cách nào?',
-                    a: 'Ngay sau khi quét mã VietQR xác nhận đơn hàng, hệ thống mở khóa toàn bộ link tải gói SKILL.md chuẩn xác và đồng bộ thẳng vào tài khoản học viên của bạn.',
-                  },
-                ].map((item, idx) => {
-                  const isOpen = skillFaqOpen === idx;
-                  return (
-                    <div
-                      key={item.q}
-                      className="bg-white rounded-2xl border border-[#F2D9D3] overflow-hidden"
-                    >
-                      <button
-                        onClick={() => setSkillFaqOpen(isOpen ? null : idx)}
-                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-[18px] sm:text-[20px] text-[#111827] hover:text-[#C45050] cursor-pointer"
-                      >
-                        <span>{item.q}</span>
-                        {isOpen ? <ChevronUp className="w-5 h-5 text-[#C45050] shrink-0" /> : <ChevronDown className="w-5 h-5 text-[#C45050] shrink-0" />}
-                      </button>
-                      {isOpen && (
-                        <div className="px-5 sm:px-6 pb-5 pt-2 border-t border-[#F2D9D3]/60 text-[16px] text-[#111827] leading-relaxed">
-                          {item.a}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* Modal Chi Tiết SKILL + Cấu Hình SKILL.md (Kế thừa Detail Sidebar trang mẫu) */}
+          {/* Modal Chi Tiết Bộ Công Cụ Chuyên Nghiệp (chuyển từ SKILL sang) */}
           {activeSkillDetail && (
             <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
               <div className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 relative my-8 shadow-2xl border border-[#F2D9D3]">
@@ -9565,7 +9671,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     </div>
                   </div>
 
-                  {/* Cột phải 7 cột: Thông tin chi tiết + File SKILL.md */}
+                  {/* Cột phải 7 cột: Thông tin chi tiết + File cấu hình */}
                   <div className="md:col-span-7 space-y-4 pr-2">
                     <div className="space-y-2 pr-8">
                       <span className="inline-block bg-[#FFF0ED] text-[#C45050] border border-[#D97777]/40 text-xs font-black px-3 py-1 rounded-full">
@@ -9594,10 +9700,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       </ul>
                     </div>
 
-                    {/* Preview SKILL.md */}
+                    {/* Preview File cấu hình */}
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider text-[#C45050] mb-2">
-                        Nội dung tệp cấu hình ({activeSkillDetail.id}.md)
+                        Nội dung tệp cấu hình công cụ ({activeSkillDetail.id}.md)
                       </div>
                       <pre className="bg-[#0A0317] text-slate-100 rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto max-h-48 whitespace-pre-wrap font-mono border border-white/10">
                         {activeSkillDetail.markdownContent}
@@ -9611,7 +9717,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         className="inline-flex items-center gap-1.5 bg-[#FFF0ED] hover:bg-[#D97777]/15 border border-[#F2D9D3] text-[#C45050] font-bold px-4 py-2.5 rounded-full text-xs cursor-pointer"
                       >
                         {copiedSkillId === activeSkillDetail.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                        <span>{copiedSkillId === activeSkillDetail.id ? 'Đã sao chép ✓' : 'Sao chép SKILL.md'}</span>
+                        <span>{copiedSkillId === activeSkillDetail.id ? 'Đã sao chép ✓' : 'Sao chép cấu hình'}</span>
                       </button>
 
                       <button
@@ -9634,7 +9740,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         {activeSkillDetail.price === 0 ? (
                           <>
                             <Zap className="w-4 h-4" />
-                            <span>Chạy Skill Ngay</span>
+                            <span>Chạy Công Cụ Ngay</span>
                           </>
                         ) : (
                           <>
@@ -9643,6 +9749,416 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                           </>
                         )}
                       </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 5. TAB THIẾT KẾ WEB (THIẾT KẾ LANDING PAGE & THIẾT KẾ WEBSITE)           */}
+      {/* ========================================================================= */}
+      {currentTab === 'skills' && (
+        <div className="bg-[#FFF0ED] min-h-[85vh]">
+          {/* HERO BANNER TRANG THIẾT KẾ WEB */}
+          <section className="bg-[#FFF8F6] border-b border-[#F2D9D3] pt-10 pb-14 lg:pt-14 lg:pb-16 relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {/* Cột trái 7 cột */}
+                <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+                  <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
+                    <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                    <span>DỊCH VỤ THIẾT KẾ WEB CHUYÊN NGHIỆP • TỐI ƯU CHUYỂN ĐỔI 2026</span>
+                  </div>
+
+                  <h1 className="text-[32px] sm:text-[40px] lg:text-[46px] font-black text-[#111827] tracking-tight leading-[1.16]">
+                    Thiết Kế{' '}
+                    <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
+                      Website &amp; Landing Page
+                    </span>{' '}
+                    Thực Chiến
+                  </h1>
+
+                  <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
+                    Xây dựng giao diện đẳng cấp, chuẩn SEO Google, tối ưu hiển thị trên mọi điện thoại và tích hợp sẵn phễu thu data Google Sheet, Zalo cùng cổng thanh toán VietQR tự động 24/7.
+                  </p>
+
+                  {/* Thanh chọn nhanh giữa 2 mục */}
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1 text-[15px] font-semibold">
+                    {([
+                      { id: 'all' as const, label: 'Tất cả mẫu giao diện', count: WEB_DESIGN_TEMPLATES.length },
+                      {
+                        id: 'landing' as const,
+                        label: 'Thiết kế Landing Page',
+                        count: WEB_DESIGN_TEMPLATES.filter((t) => t.category === 'landing').length,
+                      },
+                      {
+                        id: 'website' as const,
+                        label: 'Thiết kế Website',
+                        count: WEB_DESIGN_TEMPLATES.filter((t) => t.category === 'website').length,
+                      },
+                    ]).map((tabItem) => {
+                      const isActive = webDesignFilter === tabItem.id;
+                      return (
+                        <button
+                          key={tabItem.id}
+                          onClick={() => setWebDesignFilter(tabItem.id)}
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-[#0A0317] text-white shadow-md font-bold'
+                              : 'bg-white border border-[#F2D9D3] text-[#111827] hover:border-[#D97777]'
+                          }`}
+                        >
+                          <span>{tabItem.label}</span>
+                          <span className={`text-xs ${isActive ? 'text-[#FF914D]' : 'text-[#C45050]'}`}>
+                            {tabItem.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    <a
+                      href="https://zalo.me/0975949538"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white font-bold shadow-sm hover:opacity-95 transition-all cursor-pointer"
+                    >
+                      <span>Tư Vấn Thiết Kế Qua Zalo</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Cột phải 5 cột: Khung xem nhanh giao diện nổi bật */}
+                <div className="lg:col-span-5">
+                  <div
+                    onClick={() => setActiveWebTemplate(WEB_DESIGN_TEMPLATES[4])}
+                    className="relative mx-auto max-w-md rounded-3xl bg-white p-3 border-2 border-[#F2D9D3] shadow-[0_24px_60px_-20px_rgba(196,80,80,0.3)] group cursor-pointer"
+                  >
+                    <div className="relative rounded-2xl overflow-hidden aspect-[4/3] bg-[#0A0317]">
+                      <img
+                        src="/images/web-templates/web-elearning.png"
+                        alt="Mẫu thiết kế Website và Landing Page chuyên nghiệp Hoclamonline.com"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                      />
+                      <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0A0317]/60 to-transparent pointer-events-none" />
+                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0317]/90 via-[#0A0317]/45 to-transparent pointer-events-none" />
+
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="px-3 py-1 rounded-full bg-white/95 text-[#111827] text-xs font-black shadow-xs">
+                          ✨ MẪU GIAO DIỆN 2026
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-xs font-black shadow-sm">
+                          Bấm Xem Ảnh Lớn
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-3.5 left-4 right-4 text-white">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[#FF914D]">
+                          Chuẩn SEO • Tối Ưu Chuyển Đổi
+                        </div>
+                        <div className="text-[15px] font-extrabold leading-snug mt-0.5">
+                          Bấm vào bất kỳ mẫu giao diện nào bên dưới để phóng to xem chi tiết
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* NỘI DUNG 2 MỤC CHÍNH: MỤC 1 THIẾT KẾ LANDING PAGE + MỤC 2 THIẾT KẾ WEBSITE */}
+          <section id="web-design-catalog" className="py-14 space-y-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* MỤC 1: THIẾT KẾ LANDING PAGE */}
+            {(webDesignFilter === 'all' || webDesignFilter === 'landing') && (
+              <div id="thiet-ke-landing-page" className="space-y-6">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-[#F2D9D3]">
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
+                      <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                      <span>MỤC 01 • TỐI ƯU CHUYỂN ĐỔI &amp; THU DATA KHÁCH HÀNG</span>
+                    </div>
+                    <h2 className="text-[26px] sm:text-[32px] xl:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
+                      Thiết Kế Landing Page
+                    </h2>
+                    <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-3xl">
+                      Trang đích tập trung 1 mục tiêu duy nhất: thu lead đăng ký hội thảo, bán sản phẩm số, giới thiệu chuyên gia hoặc chốt đơn sản phẩm nhanh. Bấm vào từng mẫu để xem ảnh giao diện phóng to.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                  {WEB_DESIGN_TEMPLATES.filter((t) => t.category === 'landing').map((tpl) => (
+                    <div
+                      key={tpl.id}
+                      onClick={() => setActiveWebTemplate(tpl)}
+                      className="bg-white rounded-2xl border border-[#F2D9D3] shadow-[0_12px_34px_-16px_rgba(17,24,39,0.12)] hover:border-[#D97777] hover:shadow-[0_22px_48px_-18px_rgba(196,80,80,0.28)] transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1 cursor-pointer"
+                    >
+                      <div>
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                          <img
+                            src={tpl.image}
+                            alt={tpl.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0317]/65 via-transparent to-transparent pointer-events-none" />
+                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-[11px] font-black tracking-wide shadow-sm">
+                              {tpl.badge}
+                            </span>
+                            <span className="text-[10px] font-bold text-[#FF914D] bg-[#0A0317]/80 px-2 py-0.5 rounded-full border border-white/15">
+                              {tpl.num}
+                            </span>
+                          </div>
+                          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-bold">
+                            <span className="truncate">{tpl.previewDomain}</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/90 text-[#111827] text-[10px] font-black shrink-0">
+                              <Eye className="w-3 h-3 text-[#C45050]" /> Phóng to
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-5 space-y-2">
+                          <h3 className="text-[18px] font-extrabold text-[#111827] leading-snug group-hover:text-[#C45050] transition-colors">
+                            {tpl.title}
+                          </h3>
+                          <p className="text-[14px] text-[#4B5563] leading-relaxed line-clamp-3">
+                            {tpl.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 pb-5 pt-2 border-t border-[#F2D9D3]/60">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveWebTemplate(tpl);
+                          }}
+                          className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4" />
+                          <span>Xem Giao Diện Mẫu</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* MỤC 2 (DƯỚI): THIẾT KẾ WEBSITE */}
+            {(webDesignFilter === 'all' || webDesignFilter === 'website') && (
+              <div id="thiet-ke-website" className="space-y-6">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-[#F2D9D3]">
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="inline-flex items-center gap-2.5 text-xs font-black uppercase tracking-[1.4px] text-[#C45050]">
+                      <span className="w-6 h-[3px] rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050]" />
+                      <span>MỤC 02 • HỆ THỐNG WEBSITE ĐA TRANG CHUYÊN NGHIỆP</span>
+                    </div>
+                    <h2 className="text-[26px] sm:text-[32px] xl:text-[40px] font-extrabold text-[#111827] tracking-tight leading-[1.2]">
+                      Thiết Kế Website
+                    </h2>
+                    <p className="text-[18px] sm:text-[20px] text-[#111827] leading-relaxed font-normal max-w-3xl">
+                      Website hoàn chỉnh đầy đủ trang con chuẩn SEO, hệ thống quản trị nội dung (CMS), bán khóa học E-Learning, doanh nghiệp hoặc cửa hàng thương mại điện tử. Bấm vào từng mẫu để xem ảnh giao diện phóng to.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                  {WEB_DESIGN_TEMPLATES.filter((t) => t.category === 'website').map((tpl) => (
+                    <div
+                      key={tpl.id}
+                      onClick={() => setActiveWebTemplate(tpl)}
+                      className="bg-white rounded-2xl border border-[#F2D9D3] shadow-[0_12px_34px_-16px_rgba(17,24,39,0.12)] hover:border-[#D97777] hover:shadow-[0_22px_48px_-18px_rgba(196,80,80,0.28)] transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1 cursor-pointer"
+                    >
+                      <div>
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                          <img
+                            src={tpl.image}
+                            alt={tpl.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0317]/65 via-transparent to-transparent pointer-events-none" />
+                          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-[11px] font-black tracking-wide shadow-sm">
+                              {tpl.badge}
+                            </span>
+                            <span className="text-[10px] font-bold text-[#FF914D] bg-[#0A0317]/80 px-2 py-0.5 rounded-full border border-white/15">
+                              {tpl.num}
+                            </span>
+                          </div>
+                          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-bold">
+                            <span className="truncate">{tpl.previewDomain}</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/90 text-[#111827] text-[10px] font-black shrink-0">
+                              <Eye className="w-3 h-3 text-[#C45050]" /> Phóng to
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-5 space-y-2">
+                          <h3 className="text-[18px] font-extrabold text-[#111827] leading-snug group-hover:text-[#C45050] transition-colors">
+                            {tpl.title}
+                          </h3>
+                          <p className="text-[14px] text-[#4B5563] leading-relaxed line-clamp-3">
+                            {tpl.subtitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 pb-5 pt-2 border-t border-[#F2D9D3]/60">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveWebTemplate(tpl);
+                          }}
+                          className="w-full py-2.5 px-4 rounded-full bg-[#0A0317] hover:bg-[#1a0b36] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4 text-[#FF914D]" />
+                          <span>Xem Giao Diện Mẫu</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 3 CỘT CAM KẾT DỊCH VỤ THIẾT KẾ WEB */}
+          <section className="py-16 bg-[#FFF8F6] border-y border-[#F2D9D3]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+                {[
+                  {
+                    icon: <Smartphone className="w-8 h-8 sm:w-10 sm:h-10 text-[#C45050]" strokeWidth={2.2} />,
+                    iconBg: 'bg-gradient-to-br from-[#FFF0ED] via-[#FFE4DE] to-[#FFD5CD] border-[#F2D9D3]',
+                    title: 'Tối Ưu 100% Trên Điện Thoại & PC',
+                    desc: 'Mọi mẫu Landing Page và Website được căn chỉnh sắc nét trên màn hình điện thoại giúp tối đa hóa tỷ lệ chuyển đổi đơn hàng.',
+                  },
+                  {
+                    icon: <Zap className="w-8 h-8 sm:w-10 sm:h-10 text-[#EA580C]" strokeWidth={2.2} />,
+                    iconBg: 'bg-gradient-to-br from-[#FFF7ED] via-[#FFEDD5] to-[#FED7AA] border-[#FDBA74]',
+                    title: 'Tích Hợp Sẵn Phễu Lead & VietQR',
+                    desc: 'Kết nối tự động Form đăng ký về Google Sheet / Zalo và cổng thanh toán VietQR kích hoạt tự động chỉ trong vài giây.',
+                  },
+                  {
+                    icon: <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10 text-[#16A34A]" strokeWidth={2.2} />,
+                    iconBg: 'bg-gradient-to-br from-[#F0FDF4] via-[#DCFCE7] to-[#BBF7D0] border-[#86EFAC]',
+                    title: 'Chuẩn SEO Google & Quản Trị Dễ Dàng',
+                    desc: 'Cấu trúc URL con rõ ràng, tích hợp Sitemap XML, Schema JSON-LD và giao diện quản trị để chủ kênh tự sửa nội dung.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="bg-white rounded-3xl p-8 sm:p-9 border border-[#F2D9D3] shadow-[0_10px_30px_-15px_rgba(17,24,39,0.08)] hover:shadow-xl hover:border-[#D97777] transition-all duration-300 flex flex-col items-center text-center space-y-4 group hover:-translate-y-1"
+                  >
+                    <div className={`w-18 h-18 sm:w-20 sm:h-20 rounded-3xl border flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform duration-300 ${item.iconBg}`}>
+                      {item.icon}
+                    </div>
+                    <h3 className="text-[20px] sm:text-[22px] font-black text-[#111827] leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[15px] sm:text-[16px] text-[#4B5563] leading-relaxed font-normal max-w-sm">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* MODAL PHÓNG TO ẢNH GIAO DIỆN WEB MẪU KHI NGƯỜI DÙNG BẤM VÀO */}
+          {activeWebTemplate && (
+            <div
+              onClick={() => setActiveWebTemplate(null)}
+              className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl border border-[#F2D9D3] my-auto max-h-[92vh] flex flex-col text-slate-900"
+              >
+                {/* Header Modal */}
+                <div className="px-5 py-4 sm:px-6 bg-gradient-to-r from-[#0A0317] via-[#17092E] to-[#0A0317] text-white flex items-center justify-between shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-[11px] font-black shrink-0">
+                      {activeWebTemplate.categoryLabel}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-black truncate">
+                      {activeWebTemplate.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveWebTemplate(null)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    title="Đóng xem mẫu"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Body: Ảnh giao diện web mẫu kích thước lớn + Thông tin */}
+                <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-[#FFF8F6]">
+                  <div className="rounded-2xl overflow-hidden border border-[#F2D9D3] shadow-lg bg-white">
+                    <img
+                      src={activeWebTemplate.image}
+                      alt={`Ảnh giao diện mẫu ${activeWebTemplate.title}`}
+                      className="w-full h-auto max-h-[62vh] object-contain mx-auto bg-slate-100"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5 bg-white p-5 rounded-2xl border border-[#F2D9D3]">
+                    <div className="md:col-span-7 space-y-2.5">
+                      <div className="text-xs font-black uppercase tracking-wider text-[#C45050]">
+                        Điểm Nổi Bật Của Giao Diện Mẫu ({activeWebTemplate.num})
+                      </div>
+                      <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+                        {activeWebTemplate.subtitle}
+                      </p>
+                      <ul className="space-y-1.5 pt-1">
+                        {activeWebTemplate.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2 text-sm text-slate-800 font-medium">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="md:col-span-5 flex flex-col justify-between gap-4 bg-[#FFF0ED]/70 p-4 rounded-xl border border-[#F2D9D3]">
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-black uppercase tracking-wider text-[#C45050]">
+                          Phù hợp nhất cho:
+                        </div>
+                        <p className="text-sm font-semibold text-slate-800 leading-relaxed">
+                          {activeWebTemplate.idealFor}
+                        </p>
+                      </div>
+
+                      <div className="space-y-2">
+                        <a
+                          href="https://zalo.me/0975949538"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>Đặt Thiết Kế Mẫu Này (Zalo 0975949538)</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setActiveWebTemplate(null)}
+                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                        >
+                          Đóng Ảnh Mẫu
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -13010,7 +13526,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     }}
                     className="hover:text-[#FF914D] transition-colors cursor-pointer font-bold text-amber-300"
                   >
-                    🔥 Combo Ưu Đãi 2026
+                    Combo Ưu đãi
                   </Link>
                 </li>
                 <li>
@@ -13027,14 +13543,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 </li>
                 <li>
                   <Link
-                    href="/skills"
+                    href="/thiet-ke-web"
                     onClick={(e) => {
                       e.preventDefault();
                       setCurrentTab('skills');
                     }}
                     className="hover:text-[#FF914D] transition-colors cursor-pointer"
                   >
-                    Bộ SKILL AI Agent
+                    Thiết kế Web &amp; Landing Page
                   </Link>
                 </li>
               </ul>
