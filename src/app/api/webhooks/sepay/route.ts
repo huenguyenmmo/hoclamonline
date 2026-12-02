@@ -70,15 +70,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Empty transfer content." }, { status: 400 });
     }
 
-    // Extract Order Code matching exact pattern (e.g. GVCN 123456, GVCN123456, #GVCN 123456)
-    const match = fullContent.match(/(?:^|\s|#)GVCN\s*(\d{6})(?:\s|$)/i);
+    // Extract Order Code matching exact pattern (e.g. HLO 123456, GVCN 123456, #HLO 123456)
+    const match = fullContent.match(/(?:^|\s|#)(?:HLO|GVCN)\s*(\d{6})(?:\s|$)/i);
     if (!match || !match[1]) {
-      console.info("[SePay Webhook] Ignored non-GVCN transaction content", {
+      console.info("[SePay Webhook] Ignored non-HLO/GVCN transaction content", {
         txIdMasked: rawTxId.length > 4 ? `***${rawTxId.slice(-4)}` : "***",
       });
       return NextResponse.json({
         success: true,
-        message: "No matching GVCN order code found in content.",
+        message: "No matching HLO/GVCN order code found in content.",
       });
     }
 

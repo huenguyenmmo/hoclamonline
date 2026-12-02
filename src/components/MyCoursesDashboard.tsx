@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 import {
   ShoppingBag,
   User,
@@ -81,6 +82,7 @@ export function MyCoursesDashboard({
   onBackToHome,
   onUpdateUser,
 }: MyCoursesDashboardProps) {
+  const { entitlements, refreshEntitlements } = useAuth();
   const [activeTab, setActiveTab] = useState<"purchased" | "profile" | "password">("purchased");
 
   // Profile data state
@@ -160,14 +162,49 @@ export function MyCoursesDashboard({
   };
 
   useEffect(() => {
+    try {
+      refreshEntitlements();
+    } catch {
+      // ignore
+    }
+  }, [refreshEntitlements]);
+
+  useEffect(() => {
     const loadPurchasedItems = () => {
       try {
         const savedCourses = JSON.parse(localStorage.getItem("hoclamonline_purchased_courses") || "[]");
         const savedResources = JSON.parse(localStorage.getItem("hoclamonline_purchased_resources") || "[]");
 
-        // Gộp tất cả và phân loại chuẩn 100%:
+        // Quyền học được cấp từ Supabase DB (do SePay webhook hoặc Admin duyệt / cấp thủ công)
+        const catalogPool = [...(coursesList || []), ...(toolsList || []), ...(skillsList || [])];
+        const dbItems = (entitlements || []).map((ent) => {
+          const matched = catalogPool.find(
+            (c: any) =>
+              c &&
+              (c.id === ent.product_id ||
+                c.slug === ent.product_id ||
+                (c.title && ent.product_title && c.title.toLowerCase() === ent.product_title.toLowerCase()))
+          );
+          return {
+            id: matched?.id || ent.product_id,
+            slug: matched?.slug,
+            title: matched?.title || ent.product_title || "Sản phẩm đã kích hoạt",
+            thumbnail: matched?.thumbnail || "/images/course-placeholder.jpg",
+            category:
+              matched?.category ||
+              (ent.product_type === "course" ? "Khóa học thực chiến" : "Tài nguyên thực chiến"),
+            duration: matched?.duration || "Trọn đời (Video & Tài liệu)",
+            activatedDate: ent.purchased_date || new Date().toLocaleDateString("vi-VN"),
+            driveLink: matched?.driveLink || "https://drive.google.com",
+            curriculum: matched?.curriculum,
+            type: ent.product_type,
+            source: "server_entitlement",
+          };
+        });
+
+        // Gộp localStorage + DB entitlements và phân loại chuẩn 100%
         const allItemsMap = new Map<string, any>();
-        [...savedCourses, ...savedResources].forEach((item: any) => {
+        [...savedCourses, ...savedResources, ...dbItems].forEach((item: any) => {
           if (item && item.id) allItemsMap.set(item.id, item);
         });
         const allItems = Array.from(allItemsMap.values());
@@ -177,10 +214,6 @@ export function MyCoursesDashboard({
 
         setPurchasedCourses(realCourses);
         setPurchasedResources(realResources);
-
-        // Lưu lại chính xác theo 2 mảng riêng biệt vào localStorage
-        localStorage.setItem("hoclamonline_purchased_courses", JSON.stringify(realCourses));
-        localStorage.setItem("hoclamonline_purchased_resources", JSON.stringify(realResources));
       } catch {
         // ignore
       }
@@ -194,7 +227,7 @@ export function MyCoursesDashboard({
         window.removeEventListener("hoclamonline_orders_updated", loadPurchasedItems);
       };
     }
-  }, []);
+  }, [entitlements, coursesList, toolsList, skillsList]);
 
   // Save profile changes
   const handleSaveProfile = (e: React.FormEvent) => {
