@@ -6927,7 +6927,12 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
   const [cartBuyerPhone, setCartBuyerPhone] = useState('');
   const [cartBuyerEmail, setCartBuyerEmail] = useState('');
   const [cartBuyerNote, setCartBuyerNote] = useState('');
-  const [cartOrderCode, setCartOrderCode] = useState('HL2026');
+  const [cartOrderCode, setCartOrderCode] = useState('');
+  const [cartServerOrderCode, setCartServerOrderCode] = useState('');
+  const [cartQrUrl, setCartQrUrl] = useState('');
+  const [cartIsCreatingOrder, setCartIsCreatingOrder] = useState(false);
+  const [cartIsVerifyingPayment, setCartIsVerifyingPayment] = useState(false);
+  const [cartPaymentError, setCartPaymentError] = useState<string | null>(null);
   const [cartTimer, setCartTimer] = useState(900); // 15 mins (900s)
   const [cartCopiedSTK, setCartCopiedSTK] = useState(false);
   const [cartCopiedAmount, setCartCopiedAmount] = useState(false);
@@ -6941,6 +6946,48 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       return () => clearInterval(interval);
     }
   }, [currentTab, cartStep, cartTimer]);
+
+  // Đối soát tự động đơn hàng qua Supabase DB khi đang ở bước thanh toán QR
+  useEffect(() => {
+    if (currentTab !== 'cart' || cartStep !== 3 || !cartServerOrderCode) return;
+    let cancelled = false;
+    let inFlight = false;
+
+    const pollCartPaymentStatus = async () => {
+      if (cancelled || inFlight) return;
+      inFlight = true;
+      try {
+        const res = await fetch(
+          `/api/checkout/check-status?orderCode=${encodeURIComponent(cartServerOrderCode)}`,
+          { cache: 'no-store' }
+        );
+        const data = await res.json();
+        if (!cancelled && res.ok && (data.isPaid || data.status === 'paid')) {
+          setCartPaymentError(null);
+          handleCompleteOrder(cartOrderCode || `HLO ${cartServerOrderCode}`);
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời khi polling ngầm
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    pollCartPaymentStatus();
+    const pollInterval = setInterval(pollCartPaymentStatus, 4000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        pollCartPaymentStatus();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollInterval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [currentTab, cartStep, cartServerOrderCode, cartOrderCode]);
 
   // Thêm sản phẩm vào giỏ hàng (chỉ tăng số lượng giỏ hàng, KHÔNG chuyển trang thanh toán)
   const handleAddToCart = (item: {
@@ -7194,10 +7241,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       return;
     }
 
-    const newOrderCode = `HLO ${Math.floor(100000 + Math.random() * 900000)}`;
-    setCartOrderCode(newOrderCode);
+    setCartIsCreatingOrder(true);
+    setCartPaymentError(null);
 
-    // Cập nhật thông tin mới nhất vào tài khoản người dùng
+    // Cập nhật thông tin liên hệ mới nhất vào profile cục bộ (chưa ghi đơn đã kích hoạt)
     try {
       const updatedUser = {
         ...(currentUser || {}),
@@ -7212,9 +7259,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       setCurrentUser(updatedUser as any);
     } catch {}
 
-    // Lưu đơn hàng vào Supabase DB & gửi thông báo Telegram với thông tin mới nhập
+    // Tạo đơn hàng thật trên Supabase DB & nhận mã orderCode + VietQR chính thức từ server
     try {
-      await fetch('/api/checkout/create-order', {
+      const res = await fetch('/api/checkout/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -7232,37 +7279,102 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           })),
         }),
       });
+
+      const data = await res.json();
+      if (!res.ok || !data?.success || !data?.orderCode) {
+        alert(data?.error || 'Không thể khởi tạo đơn hàng trên hệ thống. Vui lòng thử lại hoặc liên hệ Zalo 0975949538.');
+        return;
+      }
+
+      const serverCode = String(data.orderCode);
+      const displayCode = `HLO ${serverCode}`;
+      const amountToPay = Number(data.totalAmount ?? cartFinalTotal);
+      setCartServerOrderCode(serverCode);
+      setCartOrderCode(displayCode);
+      setCartQrUrl(
+        data.qrUrl ||
+          `https://api.vietqr.io/image/970415-102874136979-compact2.png?amount=${amountToPay}&addInfo=${encodeURIComponent(
+            displayCode
+          )}&accountName=NGUYEN%20THI%20HUE`
+      );
+
+      // Chỉ tự động kích hoạt ngay nếu đơn hàng 0đ đã được server xác nhận isFree
+      if (data.isFree === true || amountToPay === 0) {
+        handleCompleteOrder(displayCode);
+        return;
+      }
+
+      setCartStep(3);
+      setCartTimer(900);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } catch (orderErr) {
       console.warn('Lỗi ghi nhận đơn hàng lên DB:', orderErr);
-    }
-
-    setCartStep(3);
-    setCartTimer(900);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      alert('Không thể kết nối máy chủ để tạo đơn hàng. Vui lòng thử lại hoặc liên hệ Zalo 0975949538.');
+    } finally {
+      setCartIsCreatingOrder(false);
     }
   };
 
   const handleSimulatePaymentSuccess = async () => {
+    if (process.env.NODE_ENV !== 'development') return;
     try {
-      await fetch('/api/dev/simulate-sepay', {
+      const res = await fetch('/api/dev/simulate-sepay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          orderCode: cartOrderCode,
+          orderCode: cartServerOrderCode || cartOrderCode,
           transferAmount: cartFinalTotal,
           accountNumber: '102874136979',
           bankName: 'VietinBank',
         }),
       });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+        return;
+      }
+      setToastMessage(`⚡ Giả lập thanh toán đơn hàng ${cartOrderCode} thành công! Khóa học đã được kích hoạt.`);
+      handleCompleteOrder(cartOrderCode);
     } catch (e) {
       console.warn('Simulate Sepay API warning:', e);
+      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
     }
-    setToastMessage(`⚡ Giả lập thanh toán đơn hàng ${cartOrderCode} thành công! Khóa học đã được kích hoạt.`);
-    handleCompleteOrder();
   };
 
-  const handleCompleteOrder = () => {
+  const handleVerifyCartPayment = async () => {
+    const codeToVerify = cartServerOrderCode || cartOrderCode;
+    if (!codeToVerify) {
+      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+      return;
+    }
+
+    setCartIsVerifyingPayment(true);
+    setCartPaymentError(null);
+    try {
+      const res = await fetch(
+        `/api/checkout/check-status?orderCode=${encodeURIComponent(codeToVerify)}&manualCheck=true`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+
+      if (res.ok && (data.isPaid || data.status === 'paid')) {
+        setToastMessage(`✅ Xác nhận thanh toán đơn hàng ${cartOrderCode} thành công! Khóa học đã được kích hoạt.`);
+        handleCompleteOrder(cartOrderCode || `HLO ${data.orderCode}`);
+      } else {
+        setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+      }
+    } catch {
+      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+    } finally {
+      setCartIsVerifyingPayment(false);
+    }
+  };
+
+  const handleCompleteOrder = (confirmedOrderCode?: string) => {
+    const finalOrderCode = confirmedOrderCode || cartOrderCode;
+    setCartPaymentError(null);
     if (cartItems.length > 0) {
       setCartCompletedItems([...cartItems]);
     }
@@ -7341,7 +7453,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
         const parsedAdmin = savedAdmin ? JSON.parse(savedAdmin) : {};
         const existingOrders = parsedAdmin.orders || [];
         const newOrder = {
-          code: cartOrderCode,
+          code: finalOrderCode,
           name: cartBuyerName.trim(),
           email: cartBuyerEmail.trim(),
           phone: cartBuyerPhone.trim(),
@@ -11205,9 +11317,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
                       <button
                         type="submit"
-                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:brightness-105 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                        disabled={cartIsCreatingOrder}
+                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:brightness-105 disabled:opacity-70 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
                       >
-                        <span>Tiếp tục thanh toán VietQR</span>
+                        <span>{cartIsCreatingOrder ? 'Đang khởi tạo đơn hàng...' : 'Tiếp tục thanh toán VietQR'}</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -11296,7 +11409,12 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                   <div className="md:col-span-5 flex flex-col items-center">
                     <div className="p-4 bg-white rounded-3xl border-2 border-indigo-500/30 shadow-xl relative group">
                       <img
-                        src={`https://api.vietqr.io/image/970415-102874136979-compact2.png?amount=${cartFinalTotal}&addInfo=${cartOrderCode}&accountName=NGUYEN%20THI%20HUE`}
+                        src={
+                          cartQrUrl ||
+                          `https://api.vietqr.io/image/970415-102874136979-compact2.png?amount=${cartFinalTotal}&addInfo=${encodeURIComponent(
+                            cartOrderCode
+                          )}&accountName=NGUYEN%20THI%20HUE`
+                        }
                         alt="Mã VietQR thanh toán"
                         className="w-56 sm:w-64 h-56 sm:h-64 object-contain"
                       />
@@ -11413,20 +11531,53 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       💡 <strong>Lưu ý:</strong> Vui lòng giữ nguyên nội dung chuyển khoản <strong>{cartOrderCode}</strong> để hệ thống tự động kích hoạt tài khoản ngay sau khi chuyển.
                     </div>
 
-                    {/* Nút giả lập thanh toán nhanh cho môi trường test */}
-                    <button
-                      type="button"
-                      onClick={handleSimulatePaymentSuccess}
-                      className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-300 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                    >
-                      <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
-                      <span>⚡ Giả lập chuyển khoản thành công (Kiểm thử tức thì)</span>
-                    </button>
+                    {/* Nút giả lập thanh toán nhanh (chỉ hiển thị ở môi trường dev/local) */}
+                    {process.env.NODE_ENV === 'development' && (
+                      <button
+                        type="button"
+                        onClick={handleSimulatePaymentSuccess}
+                        className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-300 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
+                        <span>⚡ Giả lập chuyển khoản thành công (Kiểm thử tức thì)</span>
+                      </button>
+                    )}
+
+                    {/* Thông báo đối soát nếu bấm xác nhận khi giao dịch chưa về */}
+                    {cartPaymentError && (
+                      <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 space-y-2.5 animate-in fade-in">
+                        <div className="flex items-start gap-2.5 text-xs sm:text-sm font-bold leading-relaxed">
+                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                          <span>{cartPaymentError}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pl-6">
+                          <a
+                            href="https://zalo.me/0975949538"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Nhắn Zalo Hỗ Trợ: 0975949538</span>
+                          </a>
+                          <a
+                            href="tel:0975949538"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-rose-300 hover:bg-rose-100 text-rose-800 text-xs font-bold transition-colors"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Gọi Hotline: 0975949538</span>
+                          </a>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                       <button
                         type="button"
-                        onClick={() => setCartStep(2)}
+                        onClick={() => {
+                          setCartPaymentError(null);
+                          setCartStep(2);
+                        }}
                         className="px-4 py-3 rounded-xl border border-slate-300 text-slate-600 font-bold text-xs hover:bg-slate-50 transition-all cursor-pointer flex items-center gap-1.5"
                       >
                         <ArrowLeft className="w-4 h-4" />
@@ -11435,11 +11586,12 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
                       <button
                         type="button"
-                        onClick={handleCompleteOrder}
-                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
+                        disabled={cartIsVerifyingPayment}
+                        onClick={handleVerifyCartPayment}
+                        className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 disabled:opacity-70 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
                       >
                         <CheckCircle2 className="w-5 h-5" />
-                        <span>Tôi đã chuyển khoản thành công</span>
+                        <span>{cartIsVerifyingPayment ? 'Đang đối soát giao dịch...' : 'Tôi đã chuyển khoản thành công'}</span>
                       </button>
                     </div>
                   </div>

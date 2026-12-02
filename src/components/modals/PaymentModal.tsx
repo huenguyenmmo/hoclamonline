@@ -216,12 +216,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       } else {
         if (isManual) {
           // Báo lỗi theo đúng yêu cầu khi bấm kiểm tra mà chưa thanh toán
-          setStatusCheckError("Thanh toán chưa thành công vui lòng kiểm tra lại hoặc liên hệ với chúng tôi để được xác nhận");
+          setStatusCheckError("Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.");
         }
       }
     } catch {
       if (isManual) {
-        setStatusCheckError("Thanh toán chưa thành công vui lòng kiểm tra lại hoặc liên hệ với chúng tôi để được xác nhận");
+        setStatusCheckError("Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.");
       }
     } finally {
       isPollingRef.current = false;
@@ -229,10 +229,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     }
   }, [isOpen, step, orderCode, paymentStatus, product, addProductToUserAccount, refreshEntitlements]);
 
-  // Trạng thái & Hàm xử lý nút: "⚡ Giả lập thanh toán thành công" (Dành cho môi trường Test / Local)
+  // Trạng thái & Hàm xử lý nút: "⚡ Giả lập thanh toán thành công" (Chỉ dành cho môi trường Dev / Local)
   const [isSimulating, setIsSimulating] = useState(false);
 
   const handleSimulatePaymentSuccess = async () => {
+    if (process.env.NODE_ENV !== "development") return;
     if (!orderCode || !product) return;
     setIsSimulating(true);
     setStatusCheckError(null);
@@ -251,7 +252,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       });
       const data = await res.json();
 
-      // Cả trường hợp API thành công hoặc fallback cục bộ: đều kích hoạt thành công cho học viên
+      if (!res.ok || !data?.success) {
+        setStatusCheckError("Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.");
+        return;
+      }
+
       if (pollingTimeoutRef.current) clearTimeout(pollingTimeoutRef.current);
       isPollingRef.current = false;
       setPaymentStatus("paid");
@@ -264,16 +269,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
       setStep("success");
     } catch {
-      // Fallback kích hoạt ngay
-      if (pollingTimeoutRef.current) clearTimeout(pollingTimeoutRef.current);
-      isPollingRef.current = false;
-      setPaymentStatus("paid");
-      setStatusCheckError(null);
-      addProductToUserAccount(product);
-      if (refreshEntitlements) {
-        try { await refreshEntitlements(); } catch {}
-      }
-      setStep("success");
+      setStatusCheckError("Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.");
     } finally {
       setIsSimulating(false);
     }
@@ -910,12 +906,20 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
                 {/* THÔNG BÁO LỖI NẾU BẤM KIỂM TRA MÀ CHƯA THANH TOÁN (YÊU CẦU CỦA USER) */}
                 {statusCheckError && (
-                  <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl text-rose-800 space-y-2 animate-in fade-in">
-                    <div className="flex items-center gap-2 font-bold text-xs">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl text-rose-800 space-y-2.5 animate-in fade-in">
+                    <div className="flex items-start gap-2 font-bold text-xs leading-relaxed">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                       <span>{statusCheckError}</span>
                     </div>
-                    <div className="flex justify-end pt-1">
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      <a
+                        href="https://zalo.me/0975949538"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+                      >
+                        <span>Liên hệ Zalo: 0975949538</span>
+                      </a>
                       <button
                         type="button"
                         onClick={() => {
@@ -951,24 +955,26 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     </button>
                   </div>
 
-                  {/* NÚT GIẢ LẬP THANH TOÁN THÀNH CÔNG (DÀNH CHO MÔI TRƯỜNG TEST / LOCAL) */}
-                  <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-xs">
-                    <div className="flex items-center gap-2 text-amber-900 font-medium">
-                      <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>
-                        <strong>Môi trường Local / Test:</strong> Ngân hàng không gửi Webhook về localhost. Bấm nút để giả lập duyệt tiền và kiểm tra luồng cấp khóa học:
-                      </span>
+                  {/* NÚT GIẢ LẬP THANH TOÁN THÀNH CÔNG (CHỈ HIỂN THỊ TRÊN MÔI TRƯỜNG DEV / LOCAL) */}
+                  {process.env.NODE_ENV === "development" && (
+                    <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-xs">
+                      <div className="flex items-center gap-2 text-amber-900 font-medium">
+                        <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span>
+                          <strong>Môi trường Local / Test:</strong> Ngân hàng không gửi Webhook về localhost. Bấm nút để giả lập duyệt tiền và kiểm tra luồng cấp khóa học:
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleSimulatePaymentSuccess}
+                        disabled={isSimulating}
+                        className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl transition-all cursor-pointer shrink-0 shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      >
+                        {isSimulating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                        <span>{isSimulating ? "Đang xử lý..." : "⚡ Giả lập thanh toán thành công"}</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleSimulatePaymentSuccess}
-                      disabled={isSimulating}
-                      className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 text-white font-extrabold text-xs rounded-xl transition-all cursor-pointer shrink-0 shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap"
-                    >
-                      {isSimulating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                      <span>{isSimulating ? "Đang xử lý..." : "⚡ Giả lập thanh toán thành công"}</span>
-                    </button>
-                  </div>
+                  )}
 
                   <div className="flex items-center justify-between">
                     <button

@@ -158,14 +158,26 @@ export default function CartPage() {
           setIsSuccess(true);
           return;
         } else {
-          setPollingStatusMsg("Đang chờ xác nhận chuyển khoản từ ngân hàng...");
+          setPollingStatusMsg(
+            isManual
+              ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+              : "Đang chờ xác nhận chuyển khoản từ ngân hàng..."
+          );
         }
       } else {
-        setPollingStatusMsg("Đang chờ hệ thống đối soát...");
+        setPollingStatusMsg(
+          isManual
+            ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+            : "Đang chờ hệ thống đối soát..."
+        );
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
-        setPollingStatusMsg("Đang chờ hệ thống đối soát...");
+        setPollingStatusMsg(
+          isManual
+            ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+            : "Đang chờ hệ thống đối soát..."
+        );
       }
     } finally {
       isPollingRef.current = false;
