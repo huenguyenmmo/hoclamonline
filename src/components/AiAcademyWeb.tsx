@@ -6855,6 +6855,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
         const data = await res.json();
         if (!cancelled && res.ok && (data.isPaid || data.status === 'paid')) {
           setCartPaymentError(null);
+          setToastMessage('Chuyển khoản Thành Công');
           handleCompleteOrder(cartOrderCode || `HLO ${cartServerOrderCode}`);
         }
       } catch {
@@ -7208,36 +7209,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
     }
   };
 
-  const handleSimulatePaymentSuccess = async () => {
-    if (process.env.NODE_ENV !== 'development') return;
-    try {
-      const res = await fetch('/api/dev/simulate-sepay', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderCode: cartServerOrderCode || cartOrderCode,
-          transferAmount: cartFinalTotal,
-          accountNumber: '102874136979',
-          bankName: 'VietinBank',
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
-        return;
-      }
-      setToastMessage(`⚡ Giả lập thanh toán đơn hàng ${cartOrderCode} thành công! Khóa học đã được kích hoạt.`);
-      handleCompleteOrder(cartOrderCode);
-    } catch (e) {
-      console.warn('Simulate Sepay API warning:', e);
-      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
-    }
-  };
-
   const handleVerifyCartPayment = async () => {
     const codeToVerify = cartServerOrderCode || cartOrderCode;
     if (!codeToVerify) {
-      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+      setCartPaymentError('Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ.');
       return;
     }
 
@@ -7251,13 +7226,13 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       const data = await res.json();
 
       if (res.ok && (data.isPaid || data.status === 'paid')) {
-        setToastMessage(`✅ Xác nhận thanh toán đơn hàng ${cartOrderCode} thành công! Khóa học đã được kích hoạt.`);
+        setToastMessage('Chuyển khoản Thành Công');
         handleCompleteOrder(cartOrderCode || `HLO ${data.orderCode}`);
       } else {
-        setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+        setCartPaymentError('Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ.');
       }
     } catch {
-      setCartPaymentError('Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ.');
+      setCartPaymentError('Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ.');
     } finally {
       setCartIsVerifyingPayment(false);
     }
@@ -11546,18 +11521,6 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       💡 <strong>Lưu ý:</strong> Vui lòng giữ nguyên nội dung chuyển khoản <strong>{cartOrderCode}</strong> để hệ thống tự động kích hoạt tài khoản ngay sau khi chuyển.
                     </div>
 
-                    {/* Nút giả lập thanh toán nhanh (chỉ hiển thị ở môi trường dev/local) */}
-                    {process.env.NODE_ENV === 'development' && (
-                      <button
-                        type="button"
-                        onClick={handleSimulatePaymentSuccess}
-                        className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-300 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                      >
-                        <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
-                        <span>⚡ Giả lập chuyển khoản thành công (Kiểm thử tức thì)</span>
-                      </button>
-                    )}
-
                     {/* Thông báo đối soát nếu bấm xác nhận khi giao dịch chưa về */}
                     {cartPaymentError && (
                       <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 space-y-2.5 animate-in fade-in">
@@ -11606,7 +11569,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 disabled:opacity-70 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-all"
                       >
                         <CheckCircle2 className="w-5 h-5" />
-                        <span>{cartIsVerifyingPayment ? 'Đang đối soát giao dịch...' : 'Tôi đã chuyển khoản thành công'}</span>
+                        <span>{cartIsVerifyingPayment ? 'Đang đối soát giao dịch...' : 'Xác nhận Chuyển Khoản'}</span>
                       </button>
                     </div>
                   </div>
@@ -11628,7 +11591,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     ĐÃ XÁC NHẬN ĐƠN HÀNG #{cartOrderCode}
                   </span>
                   <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3">
-                    🎉 Đặt Hàng &amp; Kích Hoạt Thành Công!
+                    🎉 Chuyển khoản Thành Công!
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
                     Chúc mừng bạn đã gia nhập cộng đồng học viên thực chiến tại <strong>HoclamOnline.com</strong>. Khóa học và toàn bộ tài nguyên trọn đời đã được cấp quyền truy cập.

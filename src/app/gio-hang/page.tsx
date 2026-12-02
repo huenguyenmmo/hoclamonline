@@ -160,14 +160,14 @@ export default function CartPage() {
         } else {
           setPollingStatusMsg(
             isManual
-              ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+              ? "Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ."
               : "Đang chờ xác nhận chuyển khoản từ ngân hàng..."
           );
         }
       } else {
         setPollingStatusMsg(
           isManual
-            ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+            ? "Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ."
             : "Đang chờ hệ thống đối soát..."
         );
       }
@@ -175,7 +175,7 @@ export default function CartPage() {
       if (err?.name !== "AbortError") {
         setPollingStatusMsg(
           isManual
-            ? "Hệ thống đang xử lý, vui lòng liên hệ số hotline: 0975949538 (Zalo) để được hỗ trợ."
+            ? "Giao dịch chưa thành công .Vui lòng liên hệ 0975949538 (zalo) để được hỗ trợ."
             : "Đang chờ hệ thống đối soát..."
         );
       }
@@ -669,7 +669,7 @@ export default function CartPage() {
                       disabled={isManualChecking}
                       className="px-3.5 py-1.5 bg-[#1261FF] hover:bg-[#0747C9] disabled:bg-slate-300 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0"
                     >
-                      {isManualChecking ? "Đang kiểm tra..." : "Kiểm tra thanh toán"}
+                      {isManualChecking ? "Đang đối soát..." : "Xác nhận Chuyển Khoản"}
                     </button>
                   </div>
 
