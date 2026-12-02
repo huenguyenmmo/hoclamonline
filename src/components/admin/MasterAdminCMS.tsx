@@ -5,6 +5,7 @@ import { ComboManager } from '@/components/admin/ComboManager';
 import { SiteSettingsManager } from '@/components/admin/SiteSettingsManager';
 import { StudentsManager } from '@/components/admin/StudentsManager';
 import { LeadFormManager } from '@/components/admin/LeadFormManager';
+import { WebTemplatesManager } from '@/components/admin/WebTemplatesManager';
 import { SiteSettings, DEFAULT_SITE_SETTINGS } from '@/types/site-settings';
 import { DEFAULT_SKILLS_DATA, DEFAULT_TOOLS_CATALOG } from '@/data/defaultCatalog';
 import {
@@ -59,6 +60,7 @@ import {
   CheckSquare,
   Bookmark,
   Wand2,
+  Globe,
 } from 'lucide-react';
 
 // Preset ready images in project
@@ -94,7 +96,7 @@ export function MasterAdminCMS({ onBackToSite }: MasterAdminCMSProps) {
   const router = useRouter();
   // Navigation tabs in CMS
   const [activeTab, setActiveTab] = useState<
-    'dashboard' | 'courses' | 'skills' | 'tools' | 'combos' | 'ebooks' | 'blog' | 'orders' | 'students' | 'coupons' | 'settings' | 'media' | 'roles' | 'lead-form'
+    'dashboard' | 'courses' | 'skills' | 'tools' | 'web-templates' | 'combos' | 'ebooks' | 'blog' | 'orders' | 'students' | 'coupons' | 'settings' | 'media' | 'roles' | 'lead-form'
   >('dashboard');
 
   // Phân quyền vai trò hiện tại trong CMS (admin | writer | approver)
@@ -1668,6 +1670,22 @@ Làm chủ **${kw}** là hành trình liên tục cập nhật và thực hành.
                     </span>
                   </button>
                   <button
+                    onClick={() => setActiveTab('web-templates')}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeTab === 'web-templates'
+                        ? 'bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white shadow-md'
+                        : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Globe className="w-4 h-4 text-sky-400" />
+                      <span>Mẫu Thiết Kế Web</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-bold">
+                      Web4s
+                    </span>
+                  </button>
+                  <button
                     onClick={() => setActiveTab('combos')}
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       activeTab === 'combos'
@@ -2488,6 +2506,14 @@ Làm chủ **${kw}** là hành trình liên tục cập nhật và thực hành.
           {/* ========================================================================= */}
           {/* 4B. QUẢN LÝ COMBO ƯU ĐÃI (COMBO PACKAGES CMS)                             */}
           {/* ========================================================================= */}
+          {activeTab === 'web-templates' && (
+            <WebTemplatesManager
+              onDataUpdated={() => {
+                showToast('Đã đồng bộ danh sách mẫu thiết kế web');
+              }}
+            />
+          )}
+
           {activeTab === 'combos' && (
             <ComboManager
               courses={courses}

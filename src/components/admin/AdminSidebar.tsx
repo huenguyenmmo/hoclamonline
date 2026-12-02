@@ -292,6 +292,19 @@ export function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                 <Volume2 className="w-4 h-4 text-orange-400 shrink-0" />
                 <span>Sound Effects Studio</span>
               </Link>
+
+              <Link
+                href="/admin/thiet-ke-web"
+                onClick={onClose}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl font-semibold transition-all ${
+                  isLinkActive("/admin/thiet-ke-web")
+                    ? "bg-[#1261FF] text-white shadow-md shadow-blue-500/20 font-bold"
+                    : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                }`}
+              >
+                <Globe className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>Quản Lý Mẫu Thiết Kế Web</span>
+              </Link>
             </div>
           )}
         </div>
