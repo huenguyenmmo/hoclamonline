@@ -80,7 +80,9 @@ export const metadata: Metadata = {
     canonical: "https://hoclamonline.com",
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "tr7yWl8SgmGD9VnpY9Cgr4g9QcVEuuYtYWuZ-AfLysw",
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
