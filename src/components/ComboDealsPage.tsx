@@ -269,27 +269,44 @@ export function ComboDealsPage({
                       </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(combo)}
-                      className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs ${
-                        isInCart
-                          ? 'bg-[#0D9488] text-white hover:bg-[#0F766E]'
-                          : 'bg-[#111827] hover:bg-[#1F2937] text-white hover:shadow-md'
-                      }`}
-                    >
-                      {isInCart ? (
-                        <>
-                          <Check className="w-4 h-4" />
-                          <span>Đã có trong giỏ</span>
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingCart className="w-4 h-4 text-amber-300" />
-                          <span>Thêm vào giỏ</span>
-                        </>
-                      )}
-                    </button>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(combo)}
+                        className={`w-full py-3 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs ${
+                          isInCart
+                            ? 'bg-[#0D9488] text-white hover:bg-[#0F766E]'
+                            : 'bg-[#111827] hover:bg-[#1F2937] text-white hover:shadow-md'
+                        }`}
+                      >
+                        {isInCart ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 shrink-0" />
+                            <span>Đã có trong giỏ</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingCart className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                            <span>Thêm giỏ hàng</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onDirectBuy) {
+                            onDirectBuy(combo);
+                          } else {
+                            handleAdd(combo);
+                          }
+                        }}
+                        className="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5 fill-white shrink-0" />
+                        <span>Mua ngay</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -447,7 +464,7 @@ export function ComboDealsPage({
                       ) : (
                         <>
                           <ShoppingCart className="w-4 h-4 text-amber-300" />
-                          <span>Thêm vào giỏ</span>
+                          <span>Thêm giỏ hàng</span>
                         </>
                       )}
                     </button>
@@ -461,7 +478,7 @@ export function ComboDealsPage({
                         }}
                         className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white text-xs font-bold shadow-md transition-all cursor-pointer"
                       >
-                        Đăng Ký Ngay
+                        Mua ngay
                       </button>
                     )}
                   </div>

@@ -11153,7 +11153,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                             <div className="flex justify-center mb-1">
                               <Zap className="w-4 h-4 text-amber-400" />
                             </div>
-                            <div className="font-bold text-xs text-white">Nhận Drive</div>
+                            <div className="font-bold text-xs text-white">Nhận File</div>
                             <div className="text-[10px] text-slate-400 mt-0.5">Ngay sau duyệt</div>
                           </div>
                           <div>
@@ -11168,7 +11168,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                               <Headphones className="w-4 h-4 text-indigo-400" />
                             </div>
                             <div className="font-bold text-xs text-white">Hỗ trợ</div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">Mỗi ngày</div>
+                            <div className="text-[10px] text-slate-400 mt-0.5">8h-18h</div>
                           </div>
                         </div>
 
