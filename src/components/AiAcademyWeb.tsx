@@ -5776,7 +5776,7 @@ export interface AiAcademyWebProps {
 }
 
 export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
-  const { user: authUser, loginWithGoogle, refreshEntitlements } = useAuth();
+  const { user: authUser, loginWithGoogle, logout: authLogout, refreshEntitlements } = useAuth();
   // Cấu hình website toàn diện từ trang Quản Trị (Site Settings CMS)
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [activePolicyModal, setActivePolicyModal] = useState<'privacy' | 'terms' | 'refund' | 'payment' | null>(null);
@@ -6546,6 +6546,7 @@ export function AiAcademyWeb({ initialTab }: AiAcademyWebProps = {}) {
     try {
       localStorage.removeItem('hoclamonline_user');
     } catch (e) {}
+    void authLogout().catch(() => {});
     setCurrentUser(null);
     setUserMenuOpen(false);
     setToastMessage('Đã đăng xuất tài khoản thành công.');

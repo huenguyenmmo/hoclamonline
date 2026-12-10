@@ -21,6 +21,7 @@ export interface UserProfile {
   school?: string;
   phone_number?: string;
   phone?: string;
+  avatar_url?: string;
   created_at?: string;
 }
 
@@ -219,6 +220,47 @@ const DEFAULT_RESOURCES: AdminResource[] = [
   },
 ];
 
+function buildFormattedUserProfile(
+  authUser: any,
+  profile: any,
+  permData: any,
+  emailOverride?: string
+): UserProfile {
+  const email = emailOverride || authUser.email || "";
+  const activeRoles = permData?.roles || [];
+  const effectiveRole = permData?.effectiveRole || resolveLegacyRole(activeRoles, profile?.role);
+  const displayRole =
+    permData?.roleDisplayName ||
+    computeRoleDisplayName(activeRoles, Boolean(permData?.isSuperAdmin), profile?.role);
+  const phoneVal = profile?.phone_number || profile?.phone || authUser.user_metadata?.phone || "";
+  const avatarVal =
+    profile?.avatar_url ||
+    authUser.user_metadata?.avatar_url ||
+    authUser.user_metadata?.picture ||
+    "";
+
+  return {
+    id: authUser.id,
+    full_name:
+      profile?.full_name ||
+      authUser.user_metadata?.full_name ||
+      email.split("@")[0] ||
+      "Giáo viên",
+    email,
+    role: effectiveRole,
+    roles: activeRoles,
+    rolesInfo: permData?.rolesInfo || [],
+    roleDisplay: displayRole,
+    school: profile?.school_name || "Giáo viên",
+    phone_number: phoneVal,
+    phone: phoneVal,
+    avatar_url: avatarVal,
+    created_at: authUser.created_at
+      ? new Date(authUser.created_at).toLocaleDateString("vi-VN")
+      : "23/09/2026",
+  };
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -355,23 +397,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             .eq("id", authUser.id)
             .maybeSingle();
 
-          const activeRoles = permData?.roles || [];
-          const effectiveRole = permData?.effectiveRole || resolveLegacyRole(activeRoles, profile?.role);
-          const displayRole = permData?.roleDisplayName || computeRoleDisplayName(activeRoles, Boolean(permData?.isSuperAdmin), profile?.role);
-
-          const formattedProfile: UserProfile = {
-            id: authUser.id,
-            full_name: profile?.full_name || authUser.user_metadata?.full_name || authUser.email?.split("@")[0] || "Giáo viên",
-            email: authUser.email || "",
-            role: effectiveRole,
-            roles: activeRoles,
-            rolesInfo: permData?.rolesInfo || [],
-            roleDisplay: displayRole,
-            school: profile?.school_name || "Giáo viên",
-            phone_number: profile?.phone_number || profile?.phone || authUser.user_metadata?.phone || "",
-            phone: profile?.phone_number || profile?.phone || authUser.user_metadata?.phone || "",
-            created_at: authUser.created_at ? new Date(authUser.created_at).toLocaleDateString("vi-VN") : "23/09/2026",
-          };
+          const formattedProfile = buildFormattedUserProfile(authUser, profile, permData);
 
           if (isSubscribed) {
             setUser(formattedProfile);
@@ -408,23 +434,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .eq("id", authUser.id)
           .maybeSingle();
 
-        const activeRoles = permData?.roles || [];
-        const effectiveRole = permData?.effectiveRole || resolveLegacyRole(activeRoles, profile?.role);
-        const displayRole = permData?.roleDisplayName || computeRoleDisplayName(activeRoles, Boolean(permData?.isSuperAdmin), profile?.role);
-
-        setUser({
-          id: authUser.id,
-          full_name: profile?.full_name || authUser.user_metadata?.full_name || authUser.email?.split("@")[0] || "Giáo viên",
-          email: authUser.email || "",
-          role: effectiveRole,
-          roles: activeRoles,
-          rolesInfo: permData?.rolesInfo || [],
-          roleDisplay: displayRole,
-          school: profile?.school_name || "Giáo viên",
-          phone_number: profile?.phone_number || profile?.phone || authUser.user_metadata?.phone || "",
-          phone: profile?.phone_number || profile?.phone || authUser.user_metadata?.phone || "",
-          created_at: authUser.created_at ? new Date(authUser.created_at).toLocaleDateString("vi-VN") : "23/09/2026",
-        });
+        setUser(buildFormattedUserProfile(authUser, profile, permData));
         await loadEntitlementsFromDb(authUser.id);
       } else {
         setUser(null);
@@ -490,24 +500,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .eq("id", data.user.id)
         .maybeSingle();
 
-      const activeRoles = permData?.roles || [];
-      const effectiveRole = permData?.effectiveRole || resolveLegacyRole(activeRoles, profile?.role);
-      const displayRole = permData?.roleDisplayName || computeRoleDisplayName(activeRoles, Boolean(permData?.isSuperAdmin), profile?.role);
-      const phoneVal = profile?.phone_number || profile?.phone || data.user.user_metadata?.phone || "";
-
-      const loggedInUser: UserProfile = {
-        id: data.user.id,
-        full_name: profile?.full_name || data.user.user_metadata?.full_name || cleanEmail.split("@")[0],
-        email: cleanEmail,
-        role: effectiveRole,
-        roles: activeRoles,
-        rolesInfo: permData?.rolesInfo || [],
-        roleDisplay: displayRole,
-        school: profile?.school_name || "Giáo viên",
-        phone_number: phoneVal,
-        phone: phoneVal,
-        created_at: data.user.created_at ? new Date(data.user.created_at).toLocaleDateString("vi-VN") : "23/09/2026",
-      };
+      const loggedInUser = buildFormattedUserProfile(data.user, profile, permData, cleanEmail);
 
       setUser(loggedInUser);
       await loadEntitlementsFromDb(data.user.id);

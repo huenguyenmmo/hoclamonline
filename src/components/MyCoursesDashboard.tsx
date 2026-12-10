@@ -71,11 +71,13 @@ function triggerFileDownload(filename: string, content: string, mimeType = "text
   URL.revokeObjectURL(url);
 }
 
+const EMPTY_ITEMS: any[] = [];
+
 export function MyCoursesDashboard({
   currentUser,
-  coursesList = [],
-  toolsList = [],
-  skillsList = [],
+  coursesList = EMPTY_ITEMS,
+  toolsList = EMPTY_ITEMS,
+  skillsList = EMPTY_ITEMS,
   onOpenTool,
   onOpenSkill,
   onExploreCourses,
@@ -86,8 +88,8 @@ export function MyCoursesDashboard({
   const [activeTab, setActiveTab] = useState<"purchased" | "profile" | "password">("purchased");
 
   // Profile data state
-  const [name, setName] = useState(currentUser?.name || "Nguyen Hue");
-  const [email, setEmail] = useState(currentUser?.email || "huenguyenvideoai@gmail.com");
+  const [name, setName] = useState(currentUser?.name || "Học viên");
+  const [email, setEmail] = useState(currentUser?.email || "");
   const [phone, setPhone] = useState("0975949538");
   const [career, setCareer] = useState("Kinh doanh Online & Sáng tạo Nội dung AI");
   const [avatar, setAvatar] = useState(currentUser?.avatar || "/images/hue-nguyen-portrait.jpg");
@@ -117,19 +119,16 @@ export function MyCoursesDashboard({
   // Synchronize when currentUser changes or read from localStorage
   useEffect(() => {
     try {
-      const savedUser = localStorage.getItem("hoclamonline_user");
-      if (savedUser) {
-        const u = JSON.parse(savedUser);
-        if (u.name) setName(u.name);
-        if (u.email) setEmail(u.email);
-        if (u.phone) setPhone(u.phone);
-        if (u.career) setCareer(u.career);
-        if (u.avatar) setAvatar(u.avatar);
-      } else if (currentUser) {
-        if (currentUser.name) setName(currentUser.name);
-        if (currentUser.email) setEmail(currentUser.email);
-        if (currentUser.avatar) setAvatar(currentUser.avatar);
-      }
+      const savedRaw = localStorage.getItem("hoclamonline_user");
+      const savedUser = savedRaw ? JSON.parse(savedRaw) : null;
+      const nextName = currentUser?.name || savedUser?.name;
+      const nextEmail = currentUser?.email || savedUser?.email;
+      const nextAvatar = currentUser?.avatar || savedUser?.avatar;
+      if (nextName) setName(nextName);
+      if (nextEmail) setEmail(nextEmail);
+      if (savedUser?.phone) setPhone(savedUser.phone);
+      if (savedUser?.career) setCareer(savedUser.career);
+      if (nextAvatar) setAvatar(nextAvatar);
     } catch {
       // ignore
     }
