@@ -1440,7 +1440,7 @@ export const COURSES_DATA: Course[] = [
     originalPrice: 1290000,
     duration: '5 Buổi thực hành chuyên sâu',
     shortDesc: 'Làm chủ quy trình biến ảnh tĩnh thành video nói AI tiếng Việt cảm xúc, chèn phụ đề karaoke phát sáng và hiệu ứng âm thanh chuẩn thuật toán giữ chân người xem.',
-    thumbnail: '/images/blog-video-automation.jpg',
+    thumbnail: '/images/course-ai-video-editing-real.jpg',
     highlights: [
       'Tạo video 1080x1920 sắc nét không cần lộ mặt hay thiết bị đắt tiền',
       'Kho mẫu hiệu ứng âm thanh CapCut (Whoosh, ASMR, Ting) chuẩn nhịp dựng',
@@ -1453,7 +1453,7 @@ export const COURSES_DATA: Course[] = [
   },
   {
     id: 'pheu-ban-hang-tu-dong-vietqr',
-    title: 'Thiết Lập Phễu Bán Hàng Tự Động 24/7 & VietQR',
+    title: 'Thiết Lập Phễu Bán Hàng Tự Động 24/7 Với Đội Trợ Lý AI Agent',
     category: 'course',
     topic: 'ai-agent',
     categoryLabel: 'AI Agent Automation',
@@ -1461,7 +1461,7 @@ export const COURSES_DATA: Course[] = [
     price: 0,
     originalPrice: 790000,
     duration: '4 Buổi hướng dẫn chi tiết',
-    shortDesc: 'Xây dựng hệ thống thu hút khách hàng bằng quà tặng Ebook mồi câu, tự động chăm sóc qua Zalo/Email và tạo mã QR thanh toán VietQR tức thì 24/7.',
+    shortDesc: 'Xây dựng hệ thống phễu thu hút khách hàng, tự động chăm sóc tin nhắn và tích hợp thanh toán VietQR 24/7 nhờ đội ngũ trợ lý AI Agent, giúp chốt đơn liên tục ngay cả khi bạn đang ngủ.',
     thumbnail: '/images/blog-sales-funnel-vietqr.jpg',
     highlights: [
       'Thiết kế Lead Magnet thu hút đúng tệp khách hàng có nhu cầu mua cao',
@@ -7789,7 +7789,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
       {currentTab === 'home' && (
         <>
           {/* SECTION 1: DARK AMBIENT HERO (#0A0317) + GLASS HYBRID CAROUSEL STAGE + SINGLE CURVED WAVE */}
-          <section className="relative overflow-hidden bg-[#0A0317] text-white pt-10 pb-28 sm:pb-32 lg:pt-14 lg:pb-36">
+          <section className="relative overflow-hidden bg-[#0A0317] text-white pt-7 pb-28 sm:pb-32 lg:pt-10 lg:pb-36">
             {/* Ambient warm coral-orange & subtle violet bokeh auras */}
             <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[340px] bg-gradient-to-r from-[#FF914D]/25 via-[#C45050]/20 to-violet-600/20 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-20 -right-24 w-96 h-96 bg-[#FF914D]/15 rounded-full blur-3xl pointer-events-none" />
@@ -7806,14 +7806,6 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
               
               {/* HERO COPY STACK (CĂN GIỮA NỔI BẬT PHONG CÁCH CLAUDE.GITIHO) */}
               <div className="max-w-4xl mx-auto text-center space-y-5 mb-10 sm:mb-12">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[#FF914D] text-xs sm:text-sm font-bold tracking-wide shadow-sm">
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF914D] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF914D]"></span>
-                  </span>
-                  <span>🤖 HUỆ XÂY KÊNH & HỌC LÀM ONLINE • HỆ THỐNG 1 NGƯỜI VẬN HÀNH</span>
-                </div>
-
                 <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-black text-white tracking-tight leading-[1.16]">
                   Xây Kênh Đa Nền Tảng &amp;{' '}
                   <span className="whitespace-nowrap bg-gradient-to-r from-[#FF914D] via-[#FF7A59] to-[#D97777] bg-clip-text text-transparent underline decoration-[#D97777]/80 decoration-4 underline-offset-8">
@@ -7823,7 +7815,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 </h1>
 
                 <p className="text-[17px] sm:text-[20px] text-slate-200 leading-relaxed font-normal max-w-2xl mx-auto">
-                  Học Làm Online cùng Huệ Xây Kênh: Thiết lập hệ thống 1 người vận hành tự động từ nghiên cứu từ khóa ngách, sản xuất video ngắn triệu view đến bùng nổ doanh số tiếp thị liên kết 24/7.
+                  Thiết lập hệ thống 1 người vận hành tự động từ nghiên cứu từ khóa ngách, sản xuất video ngắn triệu view đến bùng nổ doanh số tiếp thị liên kết 24/7.
                 </p>
 
                 {/* 2 Pill CTAs */}
@@ -8573,19 +8565,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           <section id="courses-section" className="pt-14 pb-16 bg-[#FFF8F6] relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <SectionHeader
-                align="left"
                 eyebrow="Đào Tạo Thực Chiến Cùng Huệ Xây Kênh"
                 title="Khóa Học Xây Kênh Đa Nền Tảng &"
                 highlight="Tiếp Thị Liên Kết Bằng AI"
-                action={
-                  <button
-                    onClick={() => setCurrentTab('courses')}
-                    className="self-start md:self-auto px-5 py-2.5 rounded-full bg-white border border-[#F2D9D3] hover:border-[#D97777] text-sm font-bold text-[#C45050] flex items-center gap-1.5 shadow-2xs transition-all whitespace-nowrap cursor-pointer"
-                  >
-                    <span>Xem các khoá học</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                }
               />
 
               {/* Featured Flagship Course Bento */}
@@ -8667,6 +8649,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           <section id="lead-magnet-section" className="pt-14 pb-16 bg-[#FFF0ED] relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <div className="bg-white border-2 border-[#D97777]/50 rounded-3xl p-6 sm:p-10 lg:p-12 shadow-[0_24px_65px_-20px_rgba(196,80,80,0.26)] relative overflow-hidden">
+                <div className="mb-6 relative z-10">
+                  <span className="inline-block bg-[#FFF0ED] text-[#C45050] font-bold text-xs px-3.5 py-1.5 rounded-full border border-[#D97777]/40">
+                    🎁 QUÀ TẶNG THỰC CHIẾN
+                  </span>
+                </div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
                   
                   {/* CỘT TRÁI 7 CỘT: Quà tặng + Tiêu đề Gradient + Checklist Gitiho */}
@@ -8684,14 +8671,11 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       </div>
 
                       <div className="flex-1">
-                        <span className="inline-block bg-[#FFF0ED] text-[#C45050] font-bold text-xs px-3 py-1 rounded-full border border-[#D97777]/40 mb-2">
-                          🎁 QUÀ TẶNG THỰC CHIẾN 2026
-                        </span>
                         <h2 className="text-[30px] sm:text-[40px] font-black tracking-tight text-[#111827] leading-[1.2]">
-                          Ebook Quy Trình Xây Kênh
+                          Ebook Xây Kênh
                           <br />
                           <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
-                            Thực Chiến Chuẩn SEO
+                            Chuẩn SEO
                           </span>
                         </h2>
                       </div>
@@ -8805,7 +8789,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         className="space-y-4"
                       >
                         <h4 className="font-extrabold text-[#111827] text-[20px] leading-snug">
-                          Điền thông tin để nhận Ebook tức thì:
+                          Điền thông tin để nhận Ebook:
                         </h4>
                         <div>
                           <label className="block text-sm font-bold text-[#111827] mb-1">
