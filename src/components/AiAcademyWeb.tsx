@@ -4568,7 +4568,7 @@ const HERO_SLIDES = [
     image: '/images/slide-ai-agent-workflow.png',
     metricBadge: { icon: '📈', text: '+300% Doanh Số', sub: 'Tăng trưởng tự động' },
     highlightPill: { icon: '🔥', text: '12.500+ Học viên thực chiến' },
-    ctaTarget: 'courses-section',
+    ctaTarget: '/khoa-hoc',
     ctaText: 'Xem Khóa Học Xây Kênh',
   },
   {
@@ -4581,23 +4581,34 @@ const HERO_SLIDES = [
     image: '/images/slide-ai-video-creator.jpg',
     metricBadge: { icon: '⚡', text: 'Xuất Video 60s', sub: 'Tiết kiệm 90% thời gian' },
     highlightPill: { icon: '✨', text: 'Trọn bộ công cụ AI miễn phí' },
-    ctaTarget: 'tools-section',
+    ctaTarget: '/cong-cu',
     ctaText: 'Trải Nghiệm Công Cụ AI',
   },
   {
     id: 2,
     tag: '💰 KIẾM TIỀN ONLINE',
     tagBadge: 'PASSIVE INCOME',
-    title: 'Đội Ngũ AI Agent Bán Hàng Tự Động 24/7 Chi Phí 0đ',
+    title: 'Đội Ngũ AI Agent Bán Hàng Tự Động 24/7',
     desc: 'Xây dựng phễu bán hàng khép kín từ nội dung AI đến trang thanh toán VietQR tự động, biến đam mê công nghệ thành nguồn thu nhập thụ động bền vững.',
     shortDesc: 'Vận hành phễu bán hàng đến thanh toán VietQR 24/7, tạo thu nhập tự động.',
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85',
-    metricBadge: { icon: '💰', text: 'Cỗ Máy Tự Động 24/7', sub: 'Chốt đơn không ngưng nghỉ' },
+    metricBadge: { icon: '💰', text: 'Cỗ Máy Tự Động 24/7', sub: '' },
     highlightPill: { icon: '🎯', text: 'Tối ưu quy trình X3 kết quả' },
-    ctaTarget: 'lead-magnet-section',
+    ctaTarget: '/ebooks',
     ctaText: 'Nhận Ebook Bán Hàng',
   },
 ];
+
+function resolveHeroSlideDestination(slide: any): { tab: WebTab; href: string } {
+  const text = `${slide?.ctaText || ''} ${slide?.ctaTarget || ''}`.toLowerCase();
+  if (text.includes('ebook') || text.includes('lead-magnet')) {
+    return { tab: 'ebook', href: '/ebooks' };
+  }
+  if (text.includes('công cụ') || text.includes('cong-cu') || text.includes('tool')) {
+    return { tab: 'tools', href: '/cong-cu' };
+  }
+  return { tab: 'courses', href: '/khoa-hoc' };
+}
 
 export type WebTab =
   | 'home'
@@ -7835,7 +7846,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     }}
                     className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/20 px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base backdrop-blur-md transition-all cursor-pointer"
                   >
-                    <span>Khám Phá Đội Ngũ AI Agent</span>
+                    <span>Workshop Ứng Dụng AI</span>
                     <ArrowRight className="w-5 h-5 text-[#FF914D]" />
                   </button>
                 </div>
@@ -7890,7 +7901,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                             <span className="text-lg">{slide.metricBadge?.icon || '📈'}</span>
                             <div>
                               <div className="text-xs font-black leading-tight">{slide.metricBadge?.text || ''}</div>
-                              <div className="text-[10px] text-[#5E4E56] font-medium">{slide.metricBadge?.sub || ''}</div>
+                              {slide.metricBadge?.sub && (
+                                <div className="text-[10px] text-[#5E4E56] font-medium">{slide.metricBadge.sub}</div>
+                              )}
                             </div>
                           </div>
 
@@ -7988,16 +8001,22 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                       );
                     })}
 
-                    <button
-                      onClick={() => {
-                        const target = activeHeroSlide.ctaTarget || 'courses-section';
-                        document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="w-full py-3.5 rounded-full bg-white text-[#0A0317] hover:bg-[#FFF0ED] font-extrabold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
-                    >
-                      <span>{activeHeroSlide.ctaText || 'Xem Thêm'}</span>
-                      <ArrowRight className="w-4 h-4 text-[#C45050]" />
-                    </button>
+                    {(() => {
+                      const slideDest = resolveHeroSlideDestination(activeHeroSlide);
+                      return (
+                        <Link
+                          href={slideDest.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCurrentTab(slideDest.tab);
+                          }}
+                          className="w-full py-3.5 rounded-full bg-white text-[#0A0317] hover:bg-[#FFF0ED] font-extrabold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer mt-0.5"
+                        >
+                          <span>{activeHeroSlide.ctaText || 'Xem Thêm'}</span>
+                          <ArrowRight className="w-4 h-4 text-[#C45050]" />
+                        </Link>
+                      );
+                    })()}
                   </div>
 
                 </div>
@@ -8094,10 +8113,9 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <SectionHeader
-                eyebrow="Thực Trạng Doanh Nghiệp & Chủ Shop 2026"
+                eyebrow="Thực Trạng Doanh Nghiệp & Chủ Shop"
                 title="Bạn Có Đang Gặp"
                 highlight="Những Vấn Đề Này?"
-                subtitle="Nếu bạn nhận ra chính mình trong bất kỳ tình huống nào dưới đây, giải pháp AI Agent này được thiết kế dành riêng cho bạn."
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -8120,16 +8138,14 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         {pain.tag}
                       </span>
                     </div>
-                    <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div>
-                        <h3 className="font-extrabold text-[#111827] text-[20px] leading-snug mb-2.5 group-hover:text-[#C45050] transition-colors">
-                          {pain.title}
-                        </h3>
-                        <p className="text-[16px] text-[#111827] leading-relaxed font-normal">
-                          {pain.desc}
-                        </p>
-                      </div>
-                      <div className="pt-3 border-t border-[#F2D9D3]/70 flex items-center gap-1.5 text-sm font-bold text-[#C45050]">
+                    <div className="p-5 sm:p-6 flex-1 flex flex-col">
+                      <h3 className="font-extrabold text-[#111827] text-[19px] leading-snug mb-2.5 lg:min-h-[54px] group-hover:text-[#C45050] transition-colors">
+                        {pain.title}
+                      </h3>
+                      <p className="text-[15px] xl:text-[16px] text-[#111827] leading-relaxed font-normal flex-1">
+                        {pain.desc}
+                      </p>
+                      <div className="mt-4 pt-3 border-t border-[#F2D9D3]/70 flex items-center gap-1.5 text-[13px] xl:text-sm font-bold text-[#C45050]">
                         <AlertTriangle className="w-4 h-4 text-[#FF914D] shrink-0" />
                         <span>{pain.impact}</span>
                       </div>
@@ -8141,16 +8157,16 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
           </section>
 
           {/* ========================================================================= */}
-          {/* SECTION 3 (GITIHO VS SPLIT): AI CŨ 2025 VS AGENTIC AI 2026                */}
+          {/* SECTION 3 (GITIHO VS SPLIT): AI CŨ 2025 VS AGENTIC AI                     */}
           {/* ========================================================================= */}
           <section className="pt-14 pb-16 bg-[#FFF8F6] relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
               <SectionHeader
-                eyebrow="Bước Nhảy Vọt Công Nghệ 2026"
+                eyebrow="Bước Nhảy Vọt Công Nghệ"
                 title="Mô Hình Cũ vs"
                 highlight="Hệ Thống 1 Người Vận Hành AI"
                 highlightOnNewLine={true}
-                subtitle="Học Làm Online cùng Huệ Xây Kênh: Khám phá lý do vì sao hệ thống 1 người vận hành bằng AI Agent thay đổi hoàn toàn cuộc chơi xây kênh và tiếp thị liên kết."
+                subtitle="Khám phá lý do vì sao hệ thống 1 người vận hành bằng AI Agent thay đổi hoàn toàn cuộc chơi xây kênh và tiếp thị liên kết."
               />
 
               <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 max-w-5xl mx-auto items-stretch">
@@ -8201,7 +8217,7 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 {/* CỘT 2: AGENTIC AI 2026 (Giao việc - Tự động thực thi) */}
                 <div className="p-7 sm:p-9 rounded-3xl bg-white border-2 border-[#D97777] shadow-[0_24px_60px_-22px_rgba(196,80,80,0.35)] space-y-6 relative overflow-hidden flex flex-col justify-between">
                   <div className="absolute top-0 right-0 bg-gradient-to-r from-[#FF914D] to-[#C45050] text-white text-[10px] font-black uppercase px-4 py-1.5 rounded-bl-2xl tracking-wider shadow-sm">
-                    Khuyên Dùng 2026
+                    Khuyên Dùng
                   </div>
 
                   <div>

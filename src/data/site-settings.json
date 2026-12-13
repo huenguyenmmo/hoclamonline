@@ -87,7 +87,7 @@
       "title": "Quy Trình Xây Kênh Chuẩn SEO & AI Agent Triệu View",
       "ctaText": "Xem Khóa Học Xây Kênh",
       "tagBadge": "HOT TRENDING",
-      "ctaTarget": "courses-section",
+      "ctaTarget": "/khoa-hoc",
       "shortDesc": "Biến kịch bản thành video viral đa nền tảng, tối ưu SEO hút khách tự nhiên.",
       "metricBadge": {
         "sub": "Tăng trưởng tự động",
@@ -107,7 +107,7 @@
       "title": "AI Biến Ảnh & Kịch Bản Thành Video Tự Động",
       "ctaText": "Trải Nghiệm Công Cụ AI",
       "tagBadge": "FREE 100%",
-      "ctaTarget": "tools-section",
+      "ctaTarget": "/cong-cu",
       "shortDesc": "Chuyển ảnh tĩnh thành video nói mượt mà, ghép nhạc tự động, không cần lộ mặt.",
       "metricBadge": {
         "sub": "Tiết kiệm 90% thời gian",
@@ -124,13 +124,13 @@
       "tag": "💰 KIẾM TIỀN ONLINE",
       "desc": "Xây dựng phễu bán hàng khép kín từ nội dung AI đến trang thanh toán VietQR tự động, biến đam mê công nghệ thành nguồn thu nhập thụ động bền vững.",
       "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85",
-      "title": "Đội Ngũ AI Agent Bán Hàng Tự Động 24/7 Chi Phí 0đ",
+      "title": "Đội Ngũ AI Agent Bán Hàng Tự Động 24/7",
       "ctaText": "Nhận Ebook Bán Hàng",
       "tagBadge": "PASSIVE INCOME",
-      "ctaTarget": "lead-magnet-section",
+      "ctaTarget": "/ebooks",
       "shortDesc": "Vận hành phễu bán hàng đến thanh toán VietQR 24/7, tạo thu nhập tự động.",
       "metricBadge": {
-        "sub": "Chốt đơn không ngưng nghỉ",
+        "sub": "",
         "icon": "💰",
         "text": "Cỗ Máy Tự Động 24/7"
       },
@@ -187,7 +187,7 @@
       "img": "/images/pain-ref-1.jpg",
       "num": "01",
       "tag": "Vấn Đề 01",
-      "desc": "Hỏi AI → Copy nội dung → Chỉnh sửa → Xuất file → Lặp lại mỗi ngày. Quy trình này tốn thời gian và không tự động.",
+      "desc": "Hỏi AI, copy, chỉnh sửa rồi lặp lại mỗi ngày. Quy trình thủ công vẫn rất tốn thời gian.",
       "title": "Dùng AI rồi nhưng vẫn phải tự làm?",
       "impact": "Tốn thời gian gấp đôi"
     },
@@ -196,26 +196,26 @@
       "img": "/images/pain-ref-2.jpg",
       "num": "02",
       "tag": "Vấn Đề 02",
-      "desc": "Email, báo cáo, Excel, PowerPoint, họp hành, tổng hợp dữ liệu. Bạn đuối sức với khối lượng công việc văn phòng.",
+      "desc": "Email, báo cáo, họp hành và tổng hợp số liệu. Khối lượng việc văn phòng khiến bạn quá tải.",
       "title": "Làm cả ngày vẫn không hết việc?",
-      "impact": "Kiệt sức, không thể mở rộng"
+      "impact": "Kiệt sức, khó mở rộng"
     },
     {
-      "alt": "Muốn tự động hóa nhưng sợ code phức tạp",
+      "alt": "Muốn tự động hóa nhưng ngại code",
       "img": "/images/pain-ref-3.jpg",
       "num": "03",
       "tag": "Vấn Đề 03",
-      "desc": "Không biết code, không có IT, không biết bắt đầu từ đâu. Công cụ automation phức tạp không dành cho bạn.",
-      "title": "Muốn tự động hóa nhưng sợ code phức tạp?",
+      "desc": "Không rành code, thiếu nhân sự IT hỗ trợ. Công cụ tự động hóa phức tạp làm bạn chùn bước.",
+      "title": "Muốn tự động hóa nhưng ngại code?",
       "impact": "Rào cản công nghệ"
     },
     {
-      "alt": "AI trả lời hay nhưng kết quả không dùng được",
+      "alt": "AI trả lời hay nhưng khó áp dụng",
       "img": "/images/pain-ref-4.jpg",
       "num": "04",
       "tag": "Vấn Đề 04",
-      "desc": "Sai format, sai quy chuẩn doanh nghiệp, phải làm lại từ đầu. Output của AI chưa đạt tiêu chuẩn công việc thực tế.",
-      "title": "AI trả lời hay nhưng kết quả không dùng được?",
+      "desc": "Sai bố cục, lệch văn phong thương hiệu. Kết quả AI tạo ra chưa đạt chuẩn công việc thực tế.",
+      "title": "AI trả lời hay nhưng khó áp dụng?",
       "impact": "Lãng phí thời gian sửa lỗi"
     }
   ],
