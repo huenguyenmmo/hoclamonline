@@ -7843,10 +7843,10 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         document.getElementById('form-dang-ky')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }, 120);
                     }}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/20 px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base backdrop-blur-md transition-all cursor-pointer"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white px-7 py-3.5 rounded-full font-bold text-sm sm:text-base shadow-[0_12px_32px_-6px_rgba(255,145,77,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
                   >
                     <span>Đăng Ký Workshop Ứng Dụng AI</span>
-                    <ArrowRight className="w-5 h-5 text-[#FF914D]" />
+                    <ArrowRight className="w-5 h-5 text-white" />
                   </Link>
                 </div>
 
@@ -8859,6 +8859,53 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                         </button>
                       </form>
                     )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ========================================================================= */}
+          {/* SECTION 8B: BANNER ĐĂNG KÝ WORKSHOP ỨNG DỤNG AI THỰC CHIẾN               */}
+          {/* ========================================================================= */}
+          <section className="py-10 sm:py-12 bg-[#FFF8F6] relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="rounded-3xl bg-[#0A0317] text-white p-7 sm:p-10 lg:p-12 border border-[#FF914D]/25 shadow-[0_24px_60px_-20px_rgba(10,3,23,0.45)] relative overflow-hidden">
+                <div className="absolute -top-24 -right-24 w-80 h-80 bg-gradient-to-br from-[#FF914D]/20 to-[#C45050]/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
+                  <div className="flex-1 space-y-3">
+                    <span className="inline-block px-3.5 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[#FF914D] text-xs font-black uppercase tracking-wider">
+                      WORKSHOP THỰC CHIẾN
+                    </span>
+                    <h2 className="text-[24px] sm:text-[32px] lg:text-[36px] font-black tracking-tight leading-[1.25] text-white">
+                      Đăng Ký Tham Gia Workshop Chia Sẻ{' '}
+                      <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
+                        Ứng Dụng AI Thực Chiến
+                      </span>
+                    </h2>
+                    <p className="text-[16px] sm:text-[18px] text-slate-200 leading-relaxed font-normal max-w-3xl">
+                      Sở hữu cỗ máy vận hành tự động hóa từ lên ý tưởng, tạo video, edit video, đăng kênh tới chăm sóc khách hàng hoàn toàn tự động.
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <Link
+                      href="/gioi-thieu#form-dang-ky"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setCurrentTab('about', false);
+                        if (typeof window !== 'undefined') {
+                          window.history.pushState({ tab: 'about' }, '', '/gioi-thieu#form-dang-ky');
+                        }
+                        setTimeout(() => {
+                          document.getElementById('form-dang-ky')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 120);
+                      }}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white px-8 py-4 rounded-full font-bold text-sm sm:text-base shadow-[0_12px_32px_-6px_rgba(255,145,77,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Tham gia workshop</span>
+                      <ArrowRight className="w-5 h-5 text-white" />
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -13719,8 +13766,8 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                 <span>{siteSettings.general?.copyrightText || 'Bản quyền thuộc về © Học Làm Online'}</span>
               </div>
 
-              {/* Hướng dẫn thanh toán & Điều khoản sử dụng & Chính sách hoàn tiền (Trên cùng 1 hàng) */}
-              <div className="md:col-span-7 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 md:justify-end text-slate-400 text-xs sm:text-sm whitespace-nowrap">
+              {/* Hướng dẫn thanh toán & Điều khoản sử dụng & Chính sách hoàn tiền (Căn thẳng hàng bên dưới cột menu Footer) */}
+              <div className="md:col-span-7 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 md:justify-start text-slate-400 text-xs sm:text-sm whitespace-nowrap">
                 <button
                   onClick={() => setActivePolicyModal('payment')}
                   className="hover:text-[#FF914D] transition-colors cursor-pointer whitespace-nowrap"

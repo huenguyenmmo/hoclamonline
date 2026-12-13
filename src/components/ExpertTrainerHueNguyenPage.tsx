@@ -1644,10 +1644,6 @@ export function ExpertTrainerHueNguyenPage({
               )}
             </div>
           </div>
-
-          <p className="text-xs text-slate-400 font-medium">
-            Học Làm Online • Website: hoclamonline.com • Hỗ trợ học viên 24/7
-          </p>
         </div>
       </section>
 
