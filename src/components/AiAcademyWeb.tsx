@@ -7831,16 +7831,23 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     <span>Nhận Ebook Quy Trình</span>
                   </button>
 
-                  <button
-                    onClick={() => {
-                      const el = document.getElementById('ai-agent-team-section');
-                      el?.scrollIntoView({ behavior: 'smooth' });
+                  <Link
+                    href="/gioi-thieu#form-dang-ky"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCurrentTab('about', false);
+                      if (typeof window !== 'undefined') {
+                        window.history.pushState({ tab: 'about' }, '', '/gioi-thieu#form-dang-ky');
+                      }
+                      setTimeout(() => {
+                        document.getElementById('form-dang-ky')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 120);
                     }}
                     className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.08] hover:bg-white/[0.15] text-white border border-white/20 px-7 py-3.5 rounded-full font-semibold text-sm sm:text-base backdrop-blur-md transition-all cursor-pointer"
                   >
-                    <span>Workshop Ứng Dụng AI</span>
+                    <span>Đăng Ký Workshop Ứng Dụng AI</span>
                     <ArrowRight className="w-5 h-5 text-[#FF914D]" />
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Cam kết thực tế */}
@@ -8991,57 +8998,6 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ========================================================================= */}
-          {/* SECTION 11 (GITIHO FAQ ACCORDION): CÂU HỎI THƯỜNG GẶP                     */}
-          {/* ========================================================================= */}
-          <section className="pt-14 pb-16 bg-[#FFF8F6] relative overflow-hidden">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <SectionHeader
-                eyebrow="Giải Đáp Thắc Mắc"
-                title="Câu Hỏi Thường Gặp"
-                highlight="(FAQ)"
-                subtitle="Những băn khoăn phổ biến nhất của học viên."
-              />
-
-              <div className="space-y-3.5">
-                {(siteSettings?.faqs && siteSettings.faqs.length > 0 ? siteSettings.faqs : FAQ_DATA).map((item, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  return (
-                    <div
-                      key={idx}
-                      className={`bg-white rounded-2xl border overflow-hidden transition-all ${
-                        isOpen
-                          ? 'border-[#D97777] shadow-[0_12px_32px_-14px_rgba(196,80,80,0.2)]'
-                          : 'border-[#F2D9D3] hover:border-[#D97777]/70 shadow-2xs'
-                      }`}
-                    >
-                      <button
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-[18px] sm:text-[20px] text-[#111827] hover:text-[#C45050] transition-colors cursor-pointer leading-snug"
-                      >
-                        <span className="flex items-center gap-3">
-                          <span className="w-8 h-8 rounded-full bg-[#FFF0ED] text-[#C45050] border border-[#F2D9D3] flex items-center justify-center text-xs font-black shrink-0">
-                            Q{idx + 1}
-                          </span>
-                          <span>{item.q}</span>
-                        </span>
-                        <div className="w-8 h-8 rounded-full bg-[#FFF8F6] flex items-center justify-center shrink-0 text-[#C45050]">
-                          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 sm:px-6 pb-6 text-[16px] text-[#111827] leading-relaxed font-normal border-t border-[#F2D9D3]/60 pt-3.5 animate-in fade-in duration-200">
-                          {item.a}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
               </div>
             </div>
           </section>
@@ -10494,6 +10450,55 @@ Hệ thống AI Agent đã phân tích dữ liệu và khởi tạo kết quả 
             {/* THANH LỢI ÍCH & CAM KẾT 4 TRỤ CỘT (KẾ THỪA TRUST BAR TRANG MẪU) */}
             <CoursesTrustStrip />
           </div>
+
+          {/* MỤC CUỐI CÙNG TRANG KHÓA HỌC: CÂU HỎI THƯỜNG GẶP (FAQ) */}
+          <section className="mt-12 pt-14 pb-6 bg-[#FFF8F6] border-t border-[#F2D9D3] relative overflow-hidden">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <SectionHeader
+                eyebrow="Giải Đáp Thắc Mắc"
+                title="Câu Hỏi Thường Gặp"
+                highlight="(FAQ)"
+                subtitle="Những băn khoăn phổ biến nhất của học viên."
+              />
+
+              <div className="space-y-3.5">
+                {(siteSettings?.faqs && siteSettings.faqs.length > 0 ? siteSettings.faqs : FAQ_DATA).map((item, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className={`bg-white rounded-2xl border overflow-hidden transition-all ${
+                        isOpen
+                          ? 'border-[#D97777] shadow-[0_12px_32px_-14px_rgba(196,80,80,0.2)]'
+                          : 'border-[#F2D9D3] hover:border-[#D97777]/70 shadow-2xs'
+                      }`}
+                    >
+                      <button
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-[18px] sm:text-[20px] text-[#111827] hover:text-[#C45050] transition-colors cursor-pointer leading-snug"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-[#FFF0ED] text-[#C45050] border border-[#F2D9D3] flex items-center justify-center text-xs font-black shrink-0">
+                            Q{idx + 1}
+                          </span>
+                          <span>{item.q}</span>
+                        </span>
+                        <div className="w-8 h-8 rounded-full bg-[#FFF8F6] flex items-center justify-center shrink-0 text-[#C45050]">
+                          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-5 sm:px-6 pb-6 text-[16px] text-[#111827] leading-relaxed font-normal border-t border-[#F2D9D3]/60 pt-3.5 animate-in fade-in duration-200">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
         </div>
       )}
 

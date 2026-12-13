@@ -139,6 +139,13 @@ export function ExpertTrainerHueNguyenPage({
       }
     };
     fetchCourses();
+
+    // 3. Nếu điều hướng tới /gioi-thieu#form-dang-ky thì cuộn mượt tới form đăng ký
+    if (typeof window !== 'undefined' && window.location.hash === '#form-dang-ky') {
+      setTimeout(() => {
+        document.getElementById('form-dang-ky')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 180);
+    }
   }, []);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -1262,29 +1269,27 @@ export function ExpertTrainerHueNguyenPage({
       {/* ========================================================================= */}
       {/* 10. CALL TO ACTION CUỐI TRANG: KẾT NỐI TRỰC TIẾP HUỆ NGUYỄN                */}
       {/* ========================================================================= */}
-      <section className="py-16 sm:py-20 bg-gradient-to-r from-[#111827] via-[#1F2937] to-[#111827] text-white text-center relative overflow-hidden">
+      <section className="py-16 sm:py-20 bg-[#0A0317] text-white text-center relative overflow-hidden">
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[280px] bg-gradient-to-r from-[#FF914D]/20 via-[#C45050]/15 to-violet-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-amber-300 text-xs font-black">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-[#FF914D] text-xs font-black tracking-wide uppercase">
             <span>BẮT ĐẦU NGAY HÔM NAY</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+          <h2 className="text-[28px] sm:text-[38px] lg:text-[44px] font-black tracking-tight leading-[1.2] text-white">
             Đừng Để Đối Thủ Bứt Phá{' '}
-            <span className="bg-gradient-to-r from-[#FF914D] to-amber-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#FF914D] to-[#C45050] bg-clip-text text-transparent">
               Trước Khi Bạn Bắt Đầu
             </span>
           </h2>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto font-normal">
+          <p className="text-[16px] sm:text-[18px] text-slate-300 leading-relaxed max-w-2xl mx-auto font-normal">
             Cơ hội để một cá nhân sở hữu sức mạnh của cả doanh nghiệp chưa bao giờ rõ ràng như lúc này. Hãy để Huệ Nguyễn đồng hành cùng bạn trên con đường tự chủ kinh doanh bằng Trí Tuệ Nhân Tạo.
           </p>
 
-          {/* Form Đăng Ký Khóa Học Theo Mẫu */}
-          <div className="pt-2 max-w-xl mx-auto w-full text-left" id="form-dang-ky">
-            <div
-              className="rounded-2xl p-5 sm:p-7 shadow-2xl border border-sky-400/50 transition-all"
-              style={{ backgroundColor: leadSettings.formBgColor || '#29B6F6' }}
-            >
+          {/* Form Đăng Ký Khóa Học / Workshop Đồng Bộ UI Website */}
+          <div className="pt-2 max-w-xl mx-auto w-full text-left scroll-mt-24" id="form-dang-ky">
+            <div className="rounded-3xl p-6 sm:p-8 bg-white text-[#111827] shadow-[0_28px_70px_-20px_rgba(255,145,77,0.28)] border-2 border-[#D97777]/45 transition-all">
               {formSuccess ? (
                 <div className="bg-white rounded-2xl p-6 sm:p-8 text-center space-y-4 sm:space-y-5 shadow-2xl border border-slate-100">
                   <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
@@ -1345,9 +1350,9 @@ export function ExpertTrainerHueNguyenPage({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleFormSubmit} noValidate className="space-y-3 sm:space-y-3.5">
+                <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
                   {formError && (
-                    <div className="p-3 rounded-lg bg-red-500 text-white text-xs font-bold text-center shadow-xs">
+                    <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-bold text-center">
                       {formError}
                     </div>
                   )}
@@ -1355,10 +1360,10 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 1. Họ và Tên */}
                   {leadSettings.fields?.fullName?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Họ và tên của bạn{' '}
                         {leadSettings.fields?.fullName?.required !== false && (
-                          <span className="text-red-600">*</span>
+                          <span className="text-[#C45050]">*</span>
                         )}
                       </label>
                       <input
@@ -1369,7 +1374,7 @@ export function ExpertTrainerHueNguyenPage({
                         }
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
@@ -1377,10 +1382,10 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 2. Số điện thoại */}
                   {leadSettings.fields?.phone?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Số điện thoại (Zalo){' '}
                         {leadSettings.fields?.phone?.required !== false && (
-                          <span className="text-red-600">*</span>
+                          <span className="text-[#C45050]">*</span>
                         )}
                       </label>
                       <input
@@ -1391,7 +1396,7 @@ export function ExpertTrainerHueNguyenPage({
                         }
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
@@ -1399,10 +1404,10 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 3. Email */}
                   {leadSettings.fields?.email?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Địa chỉ Email{' '}
                         {leadSettings.fields?.email?.required !== false && (
-                          <span className="text-red-600">*</span>
+                          <span className="text-[#C45050]">*</span>
                         )}
                       </label>
                       <input
@@ -1413,7 +1418,7 @@ export function ExpertTrainerHueNguyenPage({
                         }
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
@@ -1421,10 +1426,10 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 4. Địa chỉ */}
                   {leadSettings.fields?.address?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Địa chỉ của bạn{' '}
                         {leadSettings.fields?.address?.required === true && (
-                          <span className="text-red-600">*</span>
+                          <span className="text-[#C45050]">*</span>
                         )}
                       </label>
                       <input
@@ -1435,18 +1440,18 @@ export function ExpertTrainerHueNguyenPage({
                         }
                         value={formData.address}
                         onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
 
                   {/* 5. Chọn khoá học & Nút xem thông tin khóa học */}
                   {leadSettings.fields?.courseSelect?.enabled !== false && (
-                    <div className="space-y-1.5">
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                    <div className="space-y-2">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Khóa học bạn muốn tham gia{' '}
                         {leadSettings.fields?.courseSelect?.required !== false && (
-                          <span className="text-red-600">*</span>
+                          <span className="text-[#C45050]">*</span>
                         )}
                       </label>
                       <select
@@ -1460,7 +1465,7 @@ export function ExpertTrainerHueNguyenPage({
                             if (found) setSelectedCourseForModal(found);
                           }
                         }}
-                        className="w-full px-4 py-3 bg-white text-slate-900 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium cursor-pointer shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] border border-[#F2D9D3] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium cursor-pointer transition-all"
                       >
                         <option value="">
                           {leadSettings.fields?.courseSelect?.placeholder ||
@@ -1487,8 +1492,8 @@ export function ExpertTrainerHueNguyenPage({
                             <option value="Dựng Video Ngắn AI & Edit CapCut Chuyên nghiệp">
                               Dựng Video Ngắn AI &amp; Edit CapCut Chuyên nghiệp
                             </option>
-                            <option value="Thiết Lập Phễu Bán Hàng Tự Động 24/7 & VietQR">
-                              Thiết Lập Phễu Bán Hàng Tự Động 24/7 &amp; VietQR
+                            <option value="Thiết Lập Phễu Bán Hàng Tự Động 24/7 Với Đội Trợ Lý AI Agent">
+                              Thiết Lập Phễu Bán Hàng Tự Động 24/7 Với Đội Trợ Lý AI Agent
                             </option>
                             <option value="Quy Trình Xây Kênh Chuẩn SEO & Viral">
                               Quy Trình Xây Kênh Chuẩn SEO &amp; Viral
@@ -1499,7 +1504,7 @@ export function ExpertTrainerHueNguyenPage({
                             <option value="Set & Forget - Kinh Doanh Sản Phẩm Số">
                               Set &amp; Forget - Kinh Doanh Sản Phẩm Số
                             </option>
-                            <option value="Xây Dựng Đội Ngũ TrỢ Lý AI Agent">
+                            <option value="Xây Dựng Đội Ngũ Trợ Lý AI Agent">
                               Xây Dựng Đội Ngũ Trợ Lý AI Agent
                             </option>
                             <option value="Combo 12 SKILL AI Thực Chiến & Hệ Thống Tự Động">
@@ -1523,9 +1528,9 @@ export function ExpertTrainerHueNguyenPage({
                             setSelectedCourseForModal(cur);
                             setShowCourseInfoModal(true);
                           }}
-                          className="w-full py-2.5 px-3 rounded-lg bg-white/95 hover:bg-white text-sky-900 border border-sky-300 hover:border-sky-500 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs group"
+                          className="w-full py-2.5 px-4 rounded-xl bg-[#FFF0ED] hover:bg-[#FFE4DE] text-[#C45050] border border-[#F2D9D3] hover:border-[#D97777] text-[13px] sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer group"
                         >
-                          <Eye className="w-4 h-4 text-sky-600 group-hover:scale-110 transition-transform" />
+                          <Eye className="w-4 h-4 text-[#C45050] group-hover:scale-110 transition-transform" />
                           <span>
                             {formData.courseName
                               ? 'Xem chi tiết thông tin khóa học đã chọn (Lịch & Địa điểm)'
@@ -1539,7 +1544,7 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 6. Họ Tên Người Giới Thiệu */}
                   {leadSettings.fields?.referrerName?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Họ tên người giới thiệu (Nếu có)
                       </label>
                       <input
@@ -1552,7 +1557,7 @@ export function ExpertTrainerHueNguyenPage({
                         onChange={(e) =>
                           setFormData({ ...formData, referrerName: e.target.value })
                         }
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
@@ -1560,7 +1565,7 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 7. SĐT Người Giới Thiệu */}
                   {leadSettings.fields?.referrerPhone?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         SĐT người giới thiệu (Nếu có)
                       </label>
                       <input
@@ -1573,7 +1578,7 @@ export function ExpertTrainerHueNguyenPage({
                         onChange={(e) =>
                           setFormData({ ...formData, referrerPhone: e.target.value })
                         }
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all"
                       />
                     </div>
                   )}
@@ -1581,7 +1586,7 @@ export function ExpertTrainerHueNguyenPage({
                   {/* 8. Lý do lớn nhất */}
                   {leadSettings.fields?.reason?.enabled !== false && (
                     <div>
-                      <label className="block text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                      <label className="block text-[14px] sm:text-[15px] font-bold text-[#111827] mb-1.5">
                         Lý do lớn nhất bạn muốn tham gia khóa học
                       </label>
                       <textarea
@@ -1592,20 +1597,17 @@ export function ExpertTrainerHueNguyenPage({
                         }
                         value={formData.reason}
                         onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                        className="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-500 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-600 text-sm font-medium shadow-xs resize-none"
+                        className="w-full px-4 py-3 bg-[#FFF8F6] text-[#111827] placeholder-slate-400 rounded-xl border border-[#F2D9D3] focus:outline-none focus:ring-2 focus:ring-[#FF914D] focus:border-[#D97777] text-[15px] font-medium transition-all resize-none"
                       />
                     </div>
                   )}
 
                   {/* 9. Nút Đăng Ký */}
-                  <div className="pt-1">
+                  <div className="pt-2">
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="w-full py-4 text-white font-black text-base tracking-wide rounded cursor-pointer transition-all shadow-lg flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] disabled:opacity-70"
-                      style={{
-                        backgroundColor: leadSettings.submitButtonColor || '#FF0000',
-                      }}
+                      className="w-full py-4 rounded-full bg-gradient-to-r from-[#FF914D] to-[#C45050] hover:opacity-95 text-white font-extrabold text-[15px] sm:text-base tracking-wide cursor-pointer transition-all shadow-[0_12px_30px_-8px_rgba(196,80,80,0.5)] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-70"
                     >
                       {formSubmitting ? (
                         <span className="flex items-center justify-center gap-2">
